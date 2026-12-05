@@ -154,7 +154,7 @@ Teacher replies to 質問 comments; spaced-repetition flashcards from My words; 
 
 ## Decisions made during build
 
-- **Repository.** The scheduled task gave no repository name; the teacher then said the repo is `eigolearn` (owner `olegware`, the connected GitHub account). Code lives at the repo root.
+- **Repository.** Target: `olegware/eigo-lens` (named by the second scheduled run; the first run named none, and the teacher had mentioned `olegware/eigolearn`). Neither repository was attached to the scheduled runs, so nothing could be pushed from them; the full history was delivered as a git bundle to push by hand. Code lives at the repo root.
 - **Design rule (teacher's request).** Simple, clean interface — nothing "AI-ish": no gradients, emoji, sparkle icons or decorative effects. Neutral colours with one accent, plain tables in the instructor area. The dark 10ten-style dictionary popup is the only styled card.
 - **No `wrangler.toml`.** Pages reads bindings from the dashboard (README steps 2–3). A `wrangler.toml` with `pages_build_output_dir` would override the dashboard settings and need a real database id, so local development passes `--d1 DB=eigo-lens` on the command line instead.
 - **Extra columns on `pins`.** `meaning` (first Japanese meaning), `level` (CEFR) and `sentence` (source sentence) are stored when a word is pinned, so My words, CSV export and teacher reports work without loading the dictionary on the server. `pins.detached` mirrors `comments.detached` so pins can also become detached after an edit.
