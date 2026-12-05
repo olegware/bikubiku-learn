@@ -2,7 +2,7 @@ import { get } from '../api';
 import { Reader, type ReaderData } from '../reader/Reader';
 import { useSession } from '../session';
 
-export function ReadPage({ id }: { id: string }) {
+export function ReadPage({ id, focus }: { id: string; focus?: number }) {
   const { me } = useSession();
   const instructor = me?.role === 'instructor';
   return (
@@ -10,6 +10,7 @@ export function ReadPage({ id }: { id: string }) {
       key={id}
       load={() => get<ReaderData>(`/texts/${encodeURIComponent(id)}`)}
       backHref={instructor ? `/admin/texts/${id}` : '/'}
+      focusComment={focus}
       banner={
         instructor ? (
           <div class="preview-banner">

@@ -10,12 +10,14 @@ import { Login } from './pages/Login';
 import { Home } from './pages/Home';
 import { Dashboard } from './admin/Dashboard';
 import { ReadPage } from './pages/ReadPage';
+import { MyComments } from './pages/MyComments';
 
 type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
 
 const studentRoutes: [string, Page][] = [
   ['/', () => <Home />],
-  ['/read/:id', ({ params }) => <ReadPage id={params.id} />],
+  ['/read/:id', ({ params, query }) => <ReadPage id={params.id} focus={Number(query.get('c')) || undefined} />],
+  ['/comments', () => <MyComments />],
 ];
 
 const adminRoutes: [string, Page][] = [['/admin', () => <Dashboard />]];
