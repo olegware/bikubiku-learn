@@ -155,3 +155,14 @@ Teacher replies to 質問 comments; spaced-repetition flashcards from My words; 
 ## Decisions made during build
 
 - **Repository.** The scheduled task gave no repository name; the teacher then said the repo is `eigolearn` (owner `olegware`, the connected GitHub account). Code lives at the repo root.
+- **Design rule (teacher's request).** Simple, clean interface — nothing "AI-ish": no gradients, emoji, sparkle icons or decorative effects. Neutral colours with one accent, plain tables in the instructor area. The dark 10ten-style dictionary popup is the only styled card.
+- **No `wrangler.toml`.** Pages reads bindings from the dashboard (README steps 2–3). A `wrangler.toml` with `pages_build_output_dir` would override the dashboard settings and need a real database id, so local development passes `--d1 DB=eigo-lens` on the command line instead.
+- **Extra columns on `pins`.** `meaning` (first Japanese meaning), `level` (CEFR) and `sentence` (source sentence) are stored when a word is pinned, so My words, CSV export and teacher reports work without loading the dictionary on the server. `pins.detached` mirrors `comments.detached` so pins can also become detached after an edit.
+- **Offsets.** Pins and comments store offsets into the *plain* text (formatting marks removed, blocks joined by a blank line), computed by `shared/textformat.ts` on both server and browser. Timestamps are Unix milliseconds.
+- **Formatting.** `#`, `##`, `###` give three heading sizes; single line breaks inside a paragraph are kept (useful for dialogues and poems).
+- **Comment tags** are stored as `''`, `unclear` (わからない), `question` (質問), `memo` (メモ).
+- **Login rate limit** is per IP as specified, but a whole class often shares one school IP. The limit can be raised with the optional `LOGIN_MAX_FAILURES` variable (default 10); the README explains when to do that.
+- **CSRF.** Every non-GET API request must carry an `Origin` header equal to the site's own origin; POST/PUT/PATCH must be `application/json`.
+- **Instructor sessions** stop working if `INSTRUCTOR_USERNAME` is changed. Disabling a student or issuing a new username signs that student out everywhere.
+- **Archived classes** are hidden from the instructor's main list; their students keep access to the class's texts and their own words.
+- **Instructor preview.** The instructor reads texts in the same reader; their pins/comments are private and are excluded from reports (reports only count students in the class).

@@ -1,0 +1,37 @@
+{
+  "name": "eigo-lens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "English-to-Japanese hover dictionary reader for classes",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite build && wrangler pages dev dist --d1 DB=eigo-lens --port 8788 --compatibility-date=2026-11-01",
+    "dev:ui": "vite",
+    "build": "vite build",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "dict": "node scripts/build-dictionary.mjs",
+    "seed": "node scripts/seed.mjs",
+    "gen:migrations": "node scripts/gen-migrations.mjs"
+  },
+  "dependencies": {
+    "hono": "4.13.23",
+    "preact": "10.29.8",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@playwright/test": "1.63.0",
+    "@preact/preset-vite": "2.10.6",
+    "fflate": "0.8.3",
+    "tar": "7.5.24",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "3.2.7",
+    "wrangler": "4.171.0"
+  }
+}

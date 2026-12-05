@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { get, post, setApiHandlers } from './api';
+import { Session, type Me } from './session';
+import { loadSettings } from './settings';
+import { match, navigate, useLocation } from './router';
+import { AdminNav, StudentNav } from './components/Nav';
+import { Loading } from './components/Status';
+import { Login } from './pages/Login';
+import { Home } from './pages/Home';
+import { Dashboard } from './admin/Dashboard';
+
+type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
+
+const studentRoutes: [string, Page][] = [['/', () => <Home />]];
+
+const adminRoutes: [string, Page][] = [['/admin', () => <Dashboard />]];
+
+const publicRoutes: [string, Page][] = [];
+
+function resolve(routes: [string, Page][], path: string, query: URLSearchParams): ComponentChildren | null {
+  for (const [pattern, page] of routes) {
+    const params = match(pattern, path);
+    if (params) return page({ params, query });
+  }
+  return null;
+}
+
+export function App() {
+  const { path, query } = useLocation();
+  const [me, setMe] = useState<Me | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [limitMessage, setLimitMessage] = useState('');
+
+  useEffect(() => {
+    setApiHandlers({
+      unauthorized: () => {
+        setMe(null);
+        if (location.pathname !== '/login') navigate(`/login?next=${encodeURIComponent(location.pathname)}`, true);
+      },
+      limit: (m) => setLimitMessage(m),
+    });
+    get<{ user: Me; settings: Record<string, unknown> }>('/auth/me')
+      .then((r) => {
+        setMe(r.user);
+        loadSettings(r.settings);
+      })
+      .catch(() => {
+        loadSettings(undefined);
+      })
+      .finally(() => setChecked(true));
+  }, []);
+
+  async function logout() {
+    try {
+      await post('/auth/logout');
+    } catch {
+      /* ignore */
+    }
+    location.replace('/login');
+  }
+
+  if (!checked) return <Loading />;
+
+  const ctx = { me, setMe, logout };
+  const banner = limitMessage ? (
+    <div class="limit-banner" role="alert">
+      {limitMessage}
+      <button type="button" class="btn btn-quiet" onClick={() => setLimitMessage('')}>
+        ×
+      </button>
+    </div>
+  ) : null;
+
+  const pub = resolve(publicRoutes, path, query);
+  if (pub) {
+    return (
+      <Session.Provider value={ctx}>
+        {me && (me.role === 'instructor' ? <AdminNav path={path} /> : <StudentNav path={path} />)}
+        {banner}
+        {pub}
+      </Session.Provider>
+    );
+  }
+
+  if (path === '/login' || !me) {
+    if (path !== '/login') return <Redirect to={`/login?next=${encodeURIComponent(path + location.search)}`} />;
+    if (me) return <Redirect to={me.role === 'instructor' ? '/admin' : '/'} />;
+    return (
+      <Session.Provider value={ctx}>
+        <Login query={query} />
+      </Session.Provider>
+    );
+  }
+
+  let content: ComponentChildren | null = null;
+  const isAdminPath = path === '/admin' || path.startsWith('/admin/');
+  if (me.role === 'instructor') {
+    if (path === '/') return <Redirect to="/admin" />;
+    content = isAdminPath ? resolve(adminRoutes, path, query) : resolve(studentRoutes, path, query);
+  } else if (!isAdminPath) {
+    content = resolve(studentRoutes, path, query);
+  }
+
+  return (
+    <Session.Provider value={ctx}>
+      {isAdminPath ? <AdminNav path={path} /> : <StudentNav path={path} />}
+      {banner}
+      {content ?? <NotFound />}
+    </Session.Provider>
+  );
+}
+
+function Redirect({ to }: { to: string }) {
+  useEffect(() => navigate(to, true), [to]);
+  return null;
+}
+
+function NotFound() {
+  return (
+    <main class="page">
+      <h1 class="page-title">
+        <span lang="ja">ページが見つかりません</span> <span class="en">Page not found</span>
+      </h1>
+      <p>
+        <a href="/">ホーム / Home</a>
+      </p>
+    </main>
+  );
+}

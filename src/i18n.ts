@@ -1,0 +1,204 @@
+// All student-facing UI strings. Japanese first; English is shown as a small
+// sub-label. The instructor area (/admin) is in English only.
+
+export interface Bi {
+  ja: string;
+  en: string;
+}
+
+export const T = {
+  appName: { ja: 'Eigo Lens', en: 'Eigo Lens' },
+
+  // navigation
+  home: { ja: 'ホーム', en: 'Home' },
+  words: { ja: '単語帳', en: 'My words' },
+  comments: { ja: 'コメント', en: 'My comments' },
+  settings: { ja: '設定', en: 'Settings' },
+  help: { ja: '使い方', en: 'Help' },
+  credits: { ja: 'クレジット', en: 'Credits' },
+  logout: { ja: 'ログアウト', en: 'Log out' },
+  back: { ja: '戻る', en: 'Back' },
+
+  // login
+  loginTitle: { ja: 'ログイン', en: 'Sign in' },
+  username: { ja: 'ユーザー名', en: 'Username' },
+  password: { ja: 'パスワード', en: 'Password' },
+  loginButton: { ja: 'ログイン', en: 'Sign in' },
+  loginHint: {
+    ja: 'ユーザー名とパスワードは先生からもらった紙に書いてあります。',
+    en: 'Your username and password are on the slip from your teacher.',
+  },
+
+  // home
+  myTexts: { ja: '読む文章', en: 'Texts to read' },
+  noTexts: { ja: 'まだ文章がありません。', en: 'No texts yet.' },
+  unread: { ja: '未読', en: 'Unread' },
+  reading: { ja: '読書中', en: 'Reading' },
+  pinsCount: { ja: '単語', en: 'words' },
+  commentsCount: { ja: 'コメント', en: 'comments' },
+
+  // reader
+  hoverDict: { ja: 'ホバー辞書', en: 'Hover dictionary' },
+  on: { ja: 'ON', en: 'On' },
+  off: { ja: 'OFF', en: 'Off' },
+  tabWords: { ja: '単語', en: 'Words' },
+  tabComments: { ja: 'コメント', en: 'Comments' },
+  noPins: {
+    ja: '単語をダブルクリック（スマホはダブルタップ）すると、ここに保存されます。',
+    en: 'Double-click (or double-tap) a word to save it here.',
+  },
+  noComments: {
+    ja: '文を選ぶと「コメント」ボタンが出ます。',
+    en: 'Select a sentence to add a comment.',
+  },
+  unpin: { ja: '外す', en: 'Remove' },
+  detachedPins: { ja: '外れた単語', en: 'Detached words' },
+  detachedComments: { ja: '外れたコメント', en: 'Detached comments' },
+  detachedHelp: {
+    ja: '先生が文章を直したため、元の場所が見つかりません。',
+    en: 'The teacher edited the text, so the original place was not found.',
+  },
+  notesJa: { ja: '先生からのメモ', en: "Teacher's notes" },
+  fontSmaller: { ja: '文字を小さく', en: 'Smaller text' },
+  fontLarger: { ja: '文字を大きく', en: 'Larger text' },
+  savedOffline: {
+    ja: 'オフラインです。つながったら保存します。',
+    en: 'Offline. Will save when you reconnect.',
+  },
+  preview: { ja: 'プレビュー（先生用）', en: 'Instructor preview' },
+
+  // popup
+  showMore: { ja: 'もっと見る', en: 'Show more' },
+  showLess: { ja: '閉じる', en: 'Show less' },
+  relatedWords: { ja: '関連する日本語', en: 'Related Japanese words' },
+  properNoun: { ja: '固有名詞（人名・地名など）かもしれません', en: 'Possibly a name (person, place, etc.)' },
+  notFound: { ja: '辞書に見つかりません', en: 'Not in the dictionary' },
+  listen: { ja: '発音を聞く', en: 'Listen' },
+  loading: { ja: '読み込み中…', en: 'Loading…' },
+  pinHint: { ja: 'ダブルクリックで保存', en: 'Double-click to save' },
+  pinned: { ja: '保存済み', en: 'Saved' },
+  yourComment: { ja: 'あなたのコメント', en: 'Your comment' },
+
+  // comments
+  comment: { ja: 'コメント', en: 'Comment' },
+  commentPlaceholder: { ja: 'コメントを書く…', en: 'Write a comment…' },
+  tagNone: { ja: 'なし', en: 'None' },
+  tagUnclear: { ja: 'わからない', en: "Don't understand" },
+  tagQuestion: { ja: '質問', en: 'Question for teacher' },
+  tagMemo: { ja: 'メモ', en: 'Note' },
+  save: { ja: '保存', en: 'Save' },
+  cancel: { ja: 'キャンセル', en: 'Cancel' },
+  edit: { ja: '編集', en: 'Edit' },
+  delete: { ja: '削除', en: 'Delete' },
+  confirmDelete: { ja: 'このコメントを削除しますか？', en: 'Delete this comment?' },
+  teacherCanRead: { ja: 'コメントは先生も読めます。', en: 'Your teacher can read your comments.' },
+  selectionTooLong: {
+    ja: '選択が長すぎます（500文字まで）。',
+    en: 'The selection is too long (500 characters max).',
+  },
+  openInText: { ja: '文章で見る', en: 'Show in text' },
+
+  // my words
+  sortDate: { ja: '日付順', en: 'By date' },
+  sortAlpha: { ja: 'ABC順', en: 'A–Z' },
+  sortLevel: { ja: 'レベル順', en: 'By level' },
+  allTexts: { ja: 'すべての文章', en: 'All texts' },
+  exportCsv: { ja: 'CSVで書き出す', en: 'Export CSV' },
+  csvHelp: {
+    ja: 'Quizlet や Anki に読み込めます（英語, 日本語, 例文）。',
+    en: 'Import into Quizlet or Anki (English, Japanese, sentence).',
+  },
+  noWords: { ja: 'まだ保存した単語がありません。', en: 'No saved words yet.' },
+  word: { ja: '単語', en: 'Word' },
+  meaning: { ja: '意味', en: 'Meaning' },
+  level: { ja: 'レベル', en: 'Level' },
+  sentence: { ja: '例文', en: 'Sentence' },
+  text: { ja: '文章', en: 'Text' },
+  date: { ja: '日付', en: 'Date' },
+
+  // settings
+  fontSize: { ja: '文字の大きさ', en: 'Text size' },
+  lineSpacing: { ja: '行間', en: 'Line spacing' },
+  theme: { ja: '画面の色', en: 'Theme' },
+  themeLight: { ja: 'ライト', en: 'Light' },
+  themeDark: { ja: 'ダーク', en: 'Dark' },
+  voice: { ja: '発音', en: 'Voice' },
+  voiceUs: { ja: 'アメリカ英語', en: 'US English' },
+  voiceUk: { ja: 'イギリス英語', en: 'UK English' },
+  hoverDefault: { ja: 'ホバー辞書（最初の状態）', en: 'Hover dictionary on by default' },
+  dottedUnderline: {
+    ja: '保存した単語の他の場所に点線を引く',
+    en: 'Dotted underline on other places of saved words',
+  },
+  spacingNarrow: { ja: '狭い', en: 'Narrow' },
+  spacingNormal: { ja: '普通', en: 'Normal' },
+  spacingWide: { ja: '広い', en: 'Wide' },
+  savedSettings: { ja: '保存しました', en: 'Saved' },
+  showTourAgain: { ja: '使い方ツアーをもう一度見る', en: 'Show the reader tour again' },
+
+  // tour
+  tour1: {
+    ja: '単語にマウスを乗せる（スマホはタップ）と、日本語の意味が出ます。',
+    en: 'Point at a word (tap on a phone) to see its meaning in Japanese.',
+  },
+  tour2: {
+    ja: '単語をダブルクリック（ダブルタップ）すると、右の「単語」に保存されます。',
+    en: 'Double-click (double-tap) a word to save it to the Words panel.',
+  },
+  tour3: {
+    ja: '文をドラッグして選ぶと「コメント」ボタンが出ます。わからない所や質問を書きましょう。',
+    en: 'Drag to select a sentence and press “Comment” to write a note or question.',
+  },
+  next: { ja: '次へ', en: 'Next' },
+  done: { ja: 'はじめる', en: 'Start' },
+  skip: { ja: 'スキップ', en: 'Skip' },
+
+  // errors
+  error: { ja: 'エラーが発生しました。', en: 'Something went wrong.' },
+  retry: { ja: 'もう一度', en: 'Try again' },
+} satisfies Record<string, Bi>;
+
+export type Key = keyof typeof T;
+
+/** Plain Japanese string (for attributes like title/placeholder). */
+export function ja(key: Key): string {
+  return T[key].ja;
+}
+
+/** "日本語 / English" for places where only a single string fits. */
+export function both(key: Key): string {
+  return `${T[key].ja} / ${T[key].en}`;
+}
+
+export const TAGS: { value: string; key: Key }[] = [
+  { value: '', key: 'tagNone' },
+  { value: 'unclear', key: 'tagUnclear' },
+  { value: 'question', key: 'tagQuestion' },
+  { value: 'memo', key: 'tagMemo' },
+];
+
+export const POS_JA: Record<string, string> = {
+  n: '名詞',
+  v: '動詞',
+  a: '形容詞',
+  r: '副詞',
+  p: '前置詞',
+  c: '接続詞',
+  o: '代名詞',
+  d: '限定詞',
+  i: '間投詞',
+  x: '助動詞',
+  h: '句',
+};
+
+export const FORM_JA: Record<string, string> = {
+  past: '過去形',
+  pp: '過去分詞',
+  pastpp: '過去形・過去分詞',
+  ing: '現在分詞・動名詞',
+  pl: '複数形',
+  s3: '三人称単数現在',
+  pls3: '複数形・三人称単数現在',
+  comp: '比較級',
+  sup: '最上級',
+};

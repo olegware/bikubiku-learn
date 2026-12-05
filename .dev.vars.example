@@ -1,0 +1,7 @@
+# Copy this file to .dev.vars for local development (it is git-ignored).
+# On Cloudflare, set the same names under Pages project > Settings > Variables and Secrets.
+SHARED_PASSWORD=EngToolTest
+INSTRUCTOR_USERNAME=teacher
+INSTRUCTOR_PASSWORD=change-me-to-something-long
+# Optional: failed logins allowed per IP address in 10 minutes (default 10).
+# LOGIN_MAX_FAILURES=10
