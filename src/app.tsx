@@ -16,6 +16,10 @@ import { Reports } from './admin/Reports';
 import { StudentPage, StudentView } from './admin/StudentPage';
 import { ReadPage } from './pages/ReadPage';
 import { MyComments } from './pages/MyComments';
+import { MyWords } from './pages/MyWords';
+import { Settings } from './pages/Settings';
+import { Help } from './pages/Help';
+import { Credits } from './pages/Credits';
 
 type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
 
@@ -23,6 +27,9 @@ const studentRoutes: [string, Page][] = [
   ['/', () => <Home />],
   ['/read/:id', ({ params, query }) => <ReadPage id={params.id} focus={Number(query.get('c')) || undefined} />],
   ['/comments', () => <MyComments />],
+  ['/words', () => <MyWords />],
+  ['/settings', () => <Settings />],
+  ['/help', () => <Help />],
 ];
 
 const adminRoutes: [string, Page][] = [
@@ -36,7 +43,7 @@ const adminRoutes: [string, Page][] = [
   ['/admin/view', ({ query }) => <StudentView query={query} />],
 ];
 
-const publicRoutes: [string, Page][] = [];
+const publicRoutes: [string, Page][] = [['/credits', () => <Credits />]];
 
 function resolve(routes: [string, Page][], path: string, query: URLSearchParams): ComponentChildren | null {
   for (const [pattern, page] of routes) {
