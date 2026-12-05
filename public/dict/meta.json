@@ -1,0 +1,13 @@
+{
+  "version": "7e688fce82ae",
+  "split": [],
+  "entries": 46997,
+  "forms": 3825,
+  "sources": {
+    "ejdict": "d4b521ef23575eab18dc2b5fb40e12ae12a5fc9b",
+    "cmudict": "74790861f652b15e4ac49015a90074ad62a27690",
+    "cefrj": "d4e45b75b38f27b30dfc5c44d8c571aec7e7092f",
+    "wordnet": "3.0.2",
+    "jmdict": "3.6.2+20261201004531 (dictDate 2026-11-30)"
+  }
+}

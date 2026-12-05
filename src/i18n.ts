@@ -188,7 +188,8 @@ export const POS_JA: Record<string, string> = {
   d: '限定詞',
   i: '間投詞',
   x: '助動詞',
-  h: '句',
+  h: '熟語',
+  pv: '句動詞',
 };
 
 export const FORM_JA: Record<string, string> = {
@@ -199,6 +200,7 @@ export const FORM_JA: Record<string, string> = {
   pl: '複数形',
   s3: '三人称単数現在',
   pls3: '複数形・三人称単数現在',
+  pres: '現在形',
   comp: '比較級',
   sup: '最上級',
 };

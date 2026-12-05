@@ -1,0 +1,74 @@
+{
+  "_comment": "Pinned dictionary sources for scripts/build-dictionary.mjs. Change a commit/version here to update a source, then run `npm run dict -- --update-hashes` once to record the new checksums.",
+  "ejdict": {
+    "name": "EJDict-hand",
+    "license": "Public domain (CC0)",
+    "home": "https://github.com/kujirahand/EJDict",
+    "commit": "d4b521ef23575eab18dc2b5fb40e12ae12a5fc9b",
+    "urlTemplate": "https://raw.githubusercontent.com/kujirahand/EJDict/{commit}/src/{letter}.txt"
+  },
+  "cmudict": {
+    "name": "CMU Pronouncing Dictionary",
+    "license": "BSD-style (see LICENSE in the repository)",
+    "home": "https://github.com/cmusphinx/cmudict",
+    "commit": "74790861f652b15e4ac49015a90074ad62a27690",
+    "url": "https://raw.githubusercontent.com/cmusphinx/cmudict/{commit}/cmudict.dict"
+  },
+  "cefrj": {
+    "name": "CEFR-J Wordlist 1.5 + Octanove Vocabulary Profile C1/C2 1.0",
+    "license": "CEFR-J: free incl. commercial use with citation; Octanove: CC BY-SA 4.0",
+    "home": "https://github.com/openlanguageprofiles/olp-en-cefrj",
+    "commit": "d4e45b75b38f27b30dfc5c44d8c571aec7e7092f",
+    "urls": [
+      "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/{commit}/cefrj-vocabulary-profile-1.5.csv",
+      "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/{commit}/octanove-vocabulary-profile-c1c2-1.0.csv"
+    ]
+  },
+  "wordnet": {
+    "name": "WordNet 3.0 (exception lists and word indexes, npm wndb-with-exceptions)",
+    "license": "WordNet 3.0 license (Princeton University)",
+    "home": "https://wordnet.princeton.edu/",
+    "version": "3.0.2",
+    "url": "https://registry.npmjs.org/wndb-with-exceptions/-/wndb-with-exceptions-3.0.2.tgz"
+  },
+  "jmdict": {
+    "name": "JMdict (English) via jmdict-simplified",
+    "license": "CC BY-SA 4.0 (Electronic Dictionary Research and Development Group)",
+    "home": "https://github.com/scriptin/jmdict-simplified",
+    "tag": "3.6.2+20261201004531",
+    "url": "https://github.com/scriptin/jmdict-simplified/releases/download/{tag}/jmdict-eng-{tag}.json.zip"
+  },
+  "sha256": {
+    "wndb-with-exceptions-3.0.2.tgz": "060cd281dc18395a723ff7dac9a9b1a9356b0da95fc29c363c5b4ec95e7a6a43",
+    "cefrj-vocabulary-profile-1.5.csv": "b0dd3c635f1c9a4fdf1490c7e5b7c48e8bbe55b652ad0c9860a95f98e10ae498",
+    "octanove-vocabulary-profile-c1c2-1.0.csv": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+    "ejdict-a.txt": "55abaf5bea1fe241c645e64a3a467512da10faa834d376d4d031635e192a79e6",
+    "ejdict-b.txt": "bf5f63d34262bbbfbc756baa3b632b260e081b7b8707b1cedffc006a87915f8d",
+    "ejdict-c.txt": "5100ee4fa55cc9264f50de20dd4ab2dd207dffc7384649474f902bcb8de90e3e",
+    "ejdict-d.txt": "b55a4965394bdb7ec3040c354c213d5304fd5d1ed01d964ec3a68a6522ee6687",
+    "ejdict-e.txt": "f4f72c2ad1cd1cd5a111d8be4b0a01bc09d6f0f114e772361791df31a3fbf538",
+    "ejdict-f.txt": "a7918ec0e591c1d8e6b15fd771e36dd189db6fc641c4887ca177c1a7acd0ec10",
+    "ejdict-g.txt": "5a3e312a30654942b4b41de4f8bdc42c924f099ff7729a60c7a16155d83ea66d",
+    "ejdict-h.txt": "1fc023da1866df397acfc6cfc91271066964b26637fcab43b2a88eb2f8685c29",
+    "ejdict-i.txt": "df76d84a1472d4d652f5f3e62159068c389ff2fc87284ac4685fb66a5c6b21f7",
+    "ejdict-j.txt": "6402d01e973123531e713590fb6249b0a5566c030964544183e4607620dfa1b2",
+    "ejdict-k.txt": "20294ac7fd1dd518febe9abfd8213a3037f8b22e5b2d5d5c9ead10d4ffce3be3",
+    "ejdict-l.txt": "36284fbef8209fcb84362aa57db648a3f87cd89d8516a31b13213df11196d368",
+    "ejdict-m.txt": "5b6afa352a4781f2bd924309d8401e4c5d178b022b7daa0c5d022c316841ac53",
+    "ejdict-n.txt": "045998f8125ee9a68b122f530b267c9a505291dbc2860d150ee91671228f57d0",
+    "ejdict-o.txt": "95c1d31ac8d394ac5b268506f9ba82a12f23950833a9b32de82ed7f4561e27ea",
+    "ejdict-p.txt": "2ac092fb619f97cc42e2ccb626197b71eea5d20793eeee9b9258120a7144c5cc",
+    "ejdict-q.txt": "0f4bc4e6c0410f31daee9364275d5cc2a4b44a5bb54cb04460aff793124309e7",
+    "ejdict-r.txt": "2ebc25f27f0ea02041488de63359d652bcacd62b015bb2d792fd45442b39cf35",
+    "ejdict-s.txt": "274292d9d2fa7269bd6103ce8e6842a7b8e70e04f08521cc62a5e348f6bcfb57",
+    "ejdict-t.txt": "c5ab6fd12b445532e8000bf2fda4edcee11a494ca5197901636a436deeca0fc6",
+    "ejdict-u.txt": "7ef6006adcae1c7004f53a0f55fa17dbb93d820447ac235dd0edb70ea7a3af67",
+    "ejdict-v.txt": "e61996ddbd085b541594c939c90226ef31f6d2300914a2ee4e8be9702766ca26",
+    "ejdict-w.txt": "3fdad986e53e61e4cf99d732741236a1afed2d031a2c1f020ae83452f6de4e6f",
+    "ejdict-x.txt": "9a1dff2825ce32483145eb85b2e9e7b53c5345ef134b1363cd170330622bff47",
+    "ejdict-y.txt": "98287fbfae363bc5168af666c660f8da7972c7528fed68372da423da91fbd2b6",
+    "ejdict-z.txt": "eafb461cfcaeb9a36e4d7d2cae967fa2b1f61bc0c2ab61c70f26fa06424c1f87",
+    "cmudict.dict": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+    "jmdict-eng-3.6.2+20261201004531.json.zip": "2fcb30973bd818c0202c445f8206901375a1f574a829a350a27c1d5c7688fc3f"
+  }
+}
