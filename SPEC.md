@@ -1,8 +1,8 @@
-# SPEC: Eigo Lens
+# SPEC: Biku Biku Learn
 
 ## Overview
 
-Eigo Lens is a web reader where Japanese students hover over any English word in a teacher-assigned text and see its meaning in Japanese. It's like the 10ten Japanese Reader browser extension (which shows English for hovered Japanese, using JMdict, the dictionary behind Jisho.org), but in reverse. It's hosted free on Cloudflare Pages at a `*.pages.dev` address.
+Biku Biku Learn is a web reader where Japanese students hover over any English word in a teacher-assigned text and see its meaning in Japanese. It's like the 10ten Japanese Reader browser extension (which shows English for hovered Japanese, using JMdict, the dictionary behind Jisho.org), but in reverse. It's hosted free on Cloudflare Pages at a `*.pages.dev` address.
 
 Reference look (the teacher's screenshot of 10ten): a dark rounded popup card under the hovered word; headword large in blue, reading in green, small star icons; a small boxed part-of-speech tag ("noun") followed by the meaning; the hovered word highlighted in yellow in the page. Match this feel: dark card, clear hierarchy, compact.
 
@@ -138,7 +138,7 @@ Seed data for local dev: one class, 3 students, and one sample text (~300 words 
 ## README: deployment for the teacher (plain language, numbered)
 
 1. Cloudflare dashboard → create a Pages project connected to the GitHub repo; build command `npm run build`, output `dist`.
-2. Create a D1 database (e.g. `eigo-lens`) and bind it to the Pages project as `DB`.
+2. Create a D1 database (e.g. `bikubiku-learn`) and bind it to the Pages project as `DB`.
 3. Add variables `SHARED_PASSWORD`, `INSTRUCTOR_USERNAME`, `INSTRUCTOR_PASSWORD` (secret); redeploy.
 4. Open `https://<project>.pages.dev/login` and sign in as instructor.
 Every push to main then redeploys. Also include: how to run locally, how to regenerate the dictionary, and how to change the shared password.
@@ -154,9 +154,9 @@ Teacher replies to 質問 comments; spaced-repetition flashcards from My words; 
 
 ## Decisions made during build
 
-- **Repository.** Target: `olegware/eigo-lens` (named by the second scheduled run; the first run named none, and the teacher had mentioned `olegware/eigolearn`). Neither repository was attached to the scheduled runs, so nothing could be pushed from them; the full history was delivered as a git bundle to push by hand. Code lives at the repo root.
+- **Repository and name.** At the teacher's request the app is called **Biku Biku Learn** (it was specified as "Eigo Lens"); the repository is `olegware/bikubiku-learn`. The scheduled runs had no repository attached and could not create or push to one, so the full history was delivered as a git bundle to push by hand. Code lives at the repo root.
 - **Design rule (teacher's request).** Simple, clean interface — nothing "AI-ish": no gradients, emoji, sparkle icons or decorative effects. Neutral colours with one accent, plain tables in the instructor area. The dark 10ten-style dictionary popup is the only styled card.
-- **No `wrangler.toml`.** Pages reads bindings from the dashboard (README steps 2–3). A `wrangler.toml` with `pages_build_output_dir` would override the dashboard settings and need a real database id, so local development passes `--d1 DB=eigo-lens` on the command line instead.
+- **No `wrangler.toml`.** Pages reads bindings from the dashboard (README steps 2–3). A `wrangler.toml` with `pages_build_output_dir` would override the dashboard settings and need a real database id, so local development passes `--d1 DB=bikubiku-learn` on the command line instead.
 - **Extra columns on `pins`.** `meaning` (first Japanese meaning), `level` (CEFR) and `sentence` (source sentence) are stored when a word is pinned, so My words, CSV export and teacher reports work without loading the dictionary on the server. `pins.detached` mirrors `comments.detached` so pins can also become detached after an edit.
 - **Offsets.** Pins and comments store offsets into the *plain* text (formatting marks removed, blocks joined by a blank line), computed by `shared/textformat.ts` on both server and browser. Timestamps are Unix milliseconds.
 - **Formatting.** `#`, `##`, `###` give three heading sizes; single line breaks inside a paragraph are kept (useful for dialogues and poems).
@@ -179,6 +179,6 @@ Teacher replies to 質問 comments; spaced-repetition flashcards from My words; 
 - **Pinning a phrase.** When the popup shows a phrase ("look up"), double-click pins the phrase (lemma `look up`, highlight covers both words).
 - **Touch.** Tap = popup, double-tap (two taps on the same word within 350 ms) = pin, long-press selection = コメント button placed 30 px below the selection. The bottom sheet is used below 900 px width, which includes iPads in portrait.
 - **E2E on Safari.** Only Chromium is installed in the build environment, so iPhone/iPad are emulated in Chromium (touch events, mobile viewport, device pixel ratio). Headless Chromium has no OS long-press menu, so the long-press test makes a real touch and then sets the selection the way drag handles do. Install WebKit to test real Safari (see README).
-- **Lookup speed check.** The reader records a `performance.measure('eigo-lookup')` from the end of the 120 ms hover delay to the card being on screen; the E2E test asserts it is under 100 ms once the shard is cached (measured 5–17 ms).
+- **Lookup speed check.** The reader records a `performance.measure('bbl-lookup')` from the end of the 120 ms hover delay to the card being on screen; the E2E test asserts it is under 100 ms once the shard is cached (measured 5–17 ms).
 - **Headers.** `public/_headers` adds `nosniff`, `X-Frame-Options: DENY` and a referrer policy; API responses are `no-store`.
 - **Health check.** `GET /api/health` is the only API route that needs no session (used by the E2E server).

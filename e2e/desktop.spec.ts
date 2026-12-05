@@ -19,11 +19,11 @@ test.describe('reader on desktop', () => {
     // move away, then hover again: the shard is cached now
     await page.mouse.move(2, 400);
     await expect(popup).toHaveCount(0, { timeout: 2000 });
-    await page.evaluate(() => performance.clearMeasures('eigo-lookup'));
+    await page.evaluate(() => performance.clearMeasures('bbl-lookup'));
     await word(page, 'went').hover();
     await expect(popup.locator('.hw').first()).toHaveText('go');
     await page.waitForTimeout(100);
-    const ms = await page.evaluate(() => performance.getEntriesByName('eigo-lookup').at(-1)?.duration ?? -1);
+    const ms = await page.evaluate(() => performance.getEntriesByName('bbl-lookup').at(-1)?.duration ?? -1);
     console.log(`lookup + render after the 120 ms hover delay: ${ms.toFixed(1)} ms`);
     expect(ms).toBeGreaterThanOrEqual(0);
     expect(ms).toBeLessThan(100);

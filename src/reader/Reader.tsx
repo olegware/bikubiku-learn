@@ -305,7 +305,7 @@ function ReaderView({
     // time from the end of the hover delay until the card is on screen (used by the E2E check)
     requestAnimationFrame(() => {
       try {
-        performance.measure('eigo-lookup', { start: t0, end: performance.now() });
+        performance.measure('bbl-lookup', { start: t0, end: performance.now() });
       } catch {
         /* older browsers */
       }

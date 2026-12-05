@@ -1,4 +1,4 @@
-/* Eigo Lens — plain, neutral styles. One accent colour; the dictionary
+/* Biku Biku Learn — plain, neutral styles. One accent colour; the dictionary
    popup is the only dark "card". */
 
 :root {
@@ -1746,17 +1746,18 @@ code {
 }
 .slip-top {
   display: flex;
-  justify-content: space-between;
-  gap: 4mm;
-  align-items: baseline;
+  flex-direction: column;
+  min-width: 0;
 }
 .slip-brand {
   font-family: var(--font-reading);
   font-weight: 700;
-  font-size: 13pt;
+  font-size: 12pt;
+  white-space: nowrap;
 }
 .slip-name {
   font-size: 10pt;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

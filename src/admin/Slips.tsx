@@ -71,7 +71,7 @@ export function Slips({ id, query }: { id: string; query: URLSearchParams }) {
               <div class="slip" key={s.id}>
                 <div class="slip-main">
                   <div class="slip-top">
-                    <span class="slip-brand">Eigo Lens</span>
+                    <span class="slip-brand">Biku Biku Learn</span>
                     <span class="slip-name">{s.display_name}</span>
                   </div>
                   <div class="slip-site">{site.replace(/^https?:\/\//, '')}</div>

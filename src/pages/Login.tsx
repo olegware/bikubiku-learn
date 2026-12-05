@@ -27,7 +27,7 @@ export function Login({ query }: { query: URLSearchParams }) {
   return (
     <main class="login-page">
       <div class="login-card">
-        <h1 class="login-brand">Eigo Lens</h1>
+        <h1 class="login-brand">Biku Biku Learn</h1>
         <p class="login-tagline">
           <span lang="ja">英語の文章を、日本語の辞書つきで読もう。</span>
           <span class="en">Read English with a Japanese dictionary.</span>

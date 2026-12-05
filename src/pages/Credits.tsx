@@ -62,7 +62,7 @@ const SOURCES = [
     key: 'wordnet',
   },
   {
-    name: 'Eigo Lens phrase list and irregular verb table',
+    name: 'Biku Biku Learn phrase list and irregular verb table',
     by: 'Written for this app',
     license: 'CC0',
     use: '句動詞・熟語（look up など） / Phrasal verbs and expressions',
@@ -83,8 +83,8 @@ export function Credits() {
       <h1 class="page-title">
         <span lang="ja">クレジット</span> <span class="en">Credits</span>
       </h1>
-      <p lang="ja">Eigo Lens の辞書は、次のオープンなデータを組み合わせて作っています。</p>
-      <p class="en">The Eigo Lens dictionary is built from these open data sources.</p>
+      <p lang="ja">Biku Biku Learn の辞書は、次のオープンなデータを組み合わせて作っています。</p>
+      <p class="en">The Biku Biku Learn dictionary is built from these open data sources.</p>
       <ul class="credit-list">
         {SOURCES.map((s) => (
           <li key={s.name} class="credit">

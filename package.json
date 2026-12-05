@@ -1,5 +1,5 @@
 {
-  "name": "eigo-lens",
+  "name": "bikubiku-learn",
   "version": "1.0.0",
   "private": true,
   "description": "English-to-Japanese hover dictionary reader for classes",
@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite build && wrangler pages dev dist --d1 DB=eigo-lens --port 8788 --compatibility-date=2026-11-01",
+    "dev": "vite build && wrangler pages dev dist --d1 DB=bikubiku-learn --port 8788 --compatibility-date=2026-11-01",
     "dev:ui": "vite",
     "build": "vite build",
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",

@@ -18,7 +18,7 @@ export interface SyncEvents {
   pending?: (count: number, offline: boolean) => void;
 }
 
-const STORE_KEY = 'eigo-lens-queue';
+const STORE_KEY = 'bbl-queue';
 let queue: Op[] = load();
 let running = false;
 let retryTimer: number | undefined;

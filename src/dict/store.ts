@@ -7,7 +7,7 @@ import { normalizeWord } from './tokenizer';
 import { wordsNeeded } from './lookup';
 
 const BASE = '/dict/';
-const CACHE_PREFIX = 'eigo-dict-';
+const CACHE_PREFIX = 'bbl-dict-';
 
 let meta: Meta | null = null;
 let forms: Record<string, [string, FormCode][]> = {};

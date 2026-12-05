@@ -1,11 +1,11 @@
 # Configuration used only by the API tests (local D1 in a temp folder).
 # The passwords below are throwaway test values, not real credentials.
-name = "eigo-lens-test"
+name = "bikubiku-learn-test"
 compatibility_date = "2026-11-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "eigo-lens-test"
+database_name = "bikubiku-learn-test"
 database_id = "00000000-0000-0000-0000-000000000000"
 
 [vars]

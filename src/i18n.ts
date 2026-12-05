@@ -7,7 +7,7 @@ export interface Bi {
 }
 
 export const T = {
-  appName: { ja: 'Eigo Lens', en: 'Eigo Lens' },
+  appName: { ja: 'Biku Biku Learn', en: 'Biku Biku Learn' },
 
   // navigation
   home: { ja: 'ホーム', en: 'Home' },

@@ -1,4 +1,4 @@
-# Eigo Lens
+# Biku Biku Learn
 
 An English reader for Japanese students. Students open a text their teacher assigned and:
 
@@ -29,9 +29,9 @@ You need a free Cloudflare account and this code in a GitHub repository.
    The first deploy works, but nobody can sign in until steps 2 and 3 are done.
 
 2. **Create the database and connect it.**
-   In the dashboard open **D1 SQL database** (under *Storage & databases*) and select **Create Database**. Name it `eigo-lens` and select **Create**.
+   In the dashboard open **D1 SQL database** (under *Storage & databases*) and select **Create Database**. Name it `bikubiku-learn` and select **Create**.
    Then open **Workers & Pages →** your project **→ Settings → Bindings → Add → D1 database bindings**.
-   Variable name: `DB` (exactly, in capitals). D1 database: `eigo-lens`. Save.
+   Variable name: `DB` (exactly, in capitals). D1 database: `bikubiku-learn`. Save.
    You do not need to create any tables: the app does that by itself the first time it runs.
 
 3. **Add the passwords.**

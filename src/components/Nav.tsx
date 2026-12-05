@@ -19,7 +19,7 @@ export function StudentNav({ path }: { path: string }) {
   return (
     <header class="topbar">
       <a class="brand" href="/">
-        Eigo Lens
+        Biku Biku Learn
       </a>
       <nav class="topnav">
         {STUDENT_LINKS.map((l) => (
@@ -56,7 +56,7 @@ export function AdminNav({ path }: { path: string }) {
   return (
     <header class="topbar">
       <a class="brand" href="/admin">
-        Eigo Lens <span class="brand-sub">Instructor</span>
+        Biku Biku Learn <span class="brand-sub">Instructor</span>
       </a>
       <nav class="topnav">
         {ADMIN_LINKS.map((l) => (

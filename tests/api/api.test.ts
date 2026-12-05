@@ -14,7 +14,7 @@ let dispose: () => Promise<void>;
 let dir: string;
 
 beforeAll(async () => {
-  dir = mkdtempSync(path.join(tmpdir(), 'eigo-d1-'));
+  dir = mkdtempSync(path.join(tmpdir(), 'bbl-d1-'));
   const proxy = await getPlatformProxy<Env>({
     configPath: path.join(__dirname, 'wrangler.test.toml'),
     persist: { path: dir },
