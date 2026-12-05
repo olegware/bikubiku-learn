@@ -9,10 +9,14 @@ import { Loading } from './components/Status';
 import { Login } from './pages/Login';
 import { Home } from './pages/Home';
 import { Dashboard } from './admin/Dashboard';
+import { ReadPage } from './pages/ReadPage';
 
 type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
 
-const studentRoutes: [string, Page][] = [['/', () => <Home />]];
+const studentRoutes: [string, Page][] = [
+  ['/', () => <Home />],
+  ['/read/:id', ({ params }) => <ReadPage id={params.id} />],
+];
 
 const adminRoutes: [string, Page][] = [['/admin', () => <Dashboard />]];
 
