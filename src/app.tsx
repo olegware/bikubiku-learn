@@ -9,6 +9,11 @@ import { Loading } from './components/Status';
 import { Login } from './pages/Login';
 import { Home } from './pages/Home';
 import { Dashboard } from './admin/Dashboard';
+import { ClassPage } from './admin/ClassPage';
+import { Slips } from './admin/Slips';
+import { TextEditor } from './admin/TextEditor';
+import { Reports } from './admin/Reports';
+import { StudentPage, StudentView } from './admin/StudentPage';
 import { ReadPage } from './pages/ReadPage';
 import { MyComments } from './pages/MyComments';
 
@@ -20,7 +25,16 @@ const studentRoutes: [string, Page][] = [
   ['/comments', () => <MyComments />],
 ];
 
-const adminRoutes: [string, Page][] = [['/admin', () => <Dashboard />]];
+const adminRoutes: [string, Page][] = [
+  ['/admin', () => <Dashboard />],
+  ['/admin/classes/:id', ({ params }) => <ClassPage id={params.id} />],
+  ['/admin/classes/:id/slips', ({ params, query }) => <Slips id={params.id} query={query} />],
+  ['/admin/texts/new', () => <TextEditor key="new" />],
+  ['/admin/texts/:id', ({ params }) => <TextEditor key={params.id} id={params.id} />],
+  ['/admin/reports', ({ query }) => <Reports query={query} />],
+  ['/admin/students/:id', ({ params }) => <StudentPage id={params.id} />],
+  ['/admin/view', ({ query }) => <StudentView query={query} />],
+];
 
 const publicRoutes: [string, Page][] = [];
 
