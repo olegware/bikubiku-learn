@@ -174,3 +174,11 @@ Teacher replies to 質問 comments; spaced-repetition flashcards from My words; 
 - **IPA** is American English from CMUdict, in learner-dictionary style (/ˈɪŋ.ɡlɪʃ/). The UK voice setting changes speech only.
 - **Shards** are keyed by the first two letters (5.2 MB of JSON in 522 files, largest 324 kB, ≈9 MB on disk). The build automatically splits any shard over 900 kB by a third letter (none needed today). The reader prefetches the shards for every word of the open text in the background and keeps them in Cache Storage, keyed by dictionary version.
 - **Proper nouns.** A capitalized word mid-sentence whose dictionary entry is only lower-case (e.g. "Rose", "Tom") shows the 固有名詞かもしれません hint above the entry.
+- **Student-facing extras.** `/credits` is public (no sign-in). Student pages show the username in the top bar; Settings also has a logout button for phones. Help uses small CSS mock-ups of the popup/panel instead of screenshots so it stays accurate.
+- **My words CSV** has no header row (English, Japanese, sentence), which Quizlet and Anki import directly. It is UTF-8 with a BOM so Excel opens Japanese correctly.
+- **Pinning a phrase.** When the popup shows a phrase ("look up"), double-click pins the phrase (lemma `look up`, highlight covers both words).
+- **Touch.** Tap = popup, double-tap (two taps on the same word within 350 ms) = pin, long-press selection = コメント button placed 30 px below the selection. The bottom sheet is used below 900 px width, which includes iPads in portrait.
+- **E2E on Safari.** Only Chromium is installed in the build environment, so iPhone/iPad are emulated in Chromium (touch events, mobile viewport, device pixel ratio). Headless Chromium has no OS long-press menu, so the long-press test makes a real touch and then sets the selection the way drag handles do. Install WebKit to test real Safari (see README).
+- **Lookup speed check.** The reader records a `performance.measure('eigo-lookup')` from the end of the 120 ms hover delay to the card being on screen; the E2E test asserts it is under 100 ms once the shard is cached (measured 5–17 ms).
+- **Headers.** `public/_headers` adds `nosniff`, `X-Frame-Options: DENY` and a referrer policy; API responses are `no-store`.
+- **Health check.** `GET /api/health` is the only API route that needs no session (used by the E2E server).

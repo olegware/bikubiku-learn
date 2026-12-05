@@ -13,6 +13,7 @@
     "build": "vite build",
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "test": "vitest run",
+    "test:all": "vitest run && playwright test",
     "test:e2e": "playwright test",
     "dict": "node scripts/build-dictionary.mjs",
     "seed": "node scripts/seed.mjs",

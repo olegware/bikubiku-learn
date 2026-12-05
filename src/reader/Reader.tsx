@@ -282,6 +282,7 @@ function ReaderView({
       return;
     }
     const seq = ++lookupSeq.current;
+    const t0 = performance.now();
     hoverK.current = k;
     const el = tokenEl(k);
     if (!el) return;
@@ -301,6 +302,14 @@ function ReaderView({
     }
     highlight(res.start, res.end);
     setPopup({ result: res, rect: rectOf(el), comments: commentsOver(t.start, t.end), touch });
+    // time from the end of the hover delay until the card is on screen (used by the E2E check)
+    requestAnimationFrame(() => {
+      try {
+        performance.measure('eigo-lookup', { start: t0, end: performance.now() });
+      } catch {
+        /* older browsers */
+      }
+    });
   }
 
   // ---- pinning -------------------------------------------------------------

@@ -133,7 +133,10 @@ export async function recordFailure(c: Context<AppEnv>, ip: string): Promise<voi
 }
 
 export async function clearFailures(c: Context<AppEnv>, ip: string): Promise<void> {
-  await c.env.DB.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
+  // forget this address, and any address whose window ended more than a day ago
+  await c.env.DB.prepare('DELETE FROM login_attempts WHERE ip = ? OR window_start < ?')
+    .bind(ip, Date.now() - 24 * 60 * 60 * 1000)
+    .run();
 }
 
 // ---------- password check ----------

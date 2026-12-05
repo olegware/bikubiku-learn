@@ -29,6 +29,13 @@ app.onError((err, c) => {
 
 app.notFound((c) => c.json({ error: 'not_found', message: 'Not found' }, 404));
 
+// API responses are private and never cached.
+app.use('*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'no-store');
+  c.header('X-Content-Type-Options', 'nosniff');
+});
+
 // Database schema (runs once per isolate).
 app.use('*', async (c, next) => {
   if (!c.env.DB) {

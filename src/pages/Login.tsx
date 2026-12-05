@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
 import { post, ApiError } from '../api';
 import { L } from '../components/Bi';
-import { useSession, type Me } from '../session';
+import type { Me } from '../session';
 
 export function Login({ query }: { query: URLSearchParams }) {
-  const { setMe } = useSession();
   const [username, setUsername] = useState(query.get('u') ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -16,7 +15,6 @@ export function Login({ query }: { query: URLSearchParams }) {
     setError('');
     try {
       const res = await post<{ user: Me }>('/auth/login', { username: username.trim(), password });
-      setMe(res.user);
       const next = query.get('next');
       const target = next && next.startsWith('/') && !next.startsWith('//') ? next : res.user.role === 'instructor' ? '/admin' : '/';
       location.replace(target); // full load so settings and data belong to this account

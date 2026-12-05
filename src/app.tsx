@@ -63,7 +63,8 @@ export function App() {
     setApiHandlers({
       unauthorized: () => {
         setMe(null);
-        if (location.pathname !== '/login') navigate(`/login?next=${encodeURIComponent(location.pathname)}`, true);
+        const publicPage = publicRoutes.some(([pattern]) => match(pattern, location.pathname));
+        if (location.pathname !== '/login' && !publicPage) navigate(`/login?next=${encodeURIComponent(location.pathname)}`, true);
       },
       limit: (m) => setLimitMessage(m),
     });
