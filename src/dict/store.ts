@@ -39,6 +39,11 @@ async function cachedJson<T>(file: string): Promise<T> {
   return res.json();
 }
 
+/** The loaded dictionary's version ('' until it is loaded). */
+export function dictVersion(): string {
+  return meta?.version ?? '';
+}
+
 export function initDictionary(): Promise<void> {
   if (!initPromise) {
     initPromise = (async () => {

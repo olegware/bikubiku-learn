@@ -6,6 +6,10 @@ import { isNumberLike, normalizeWord, tokenAt, tokenize } from '../dict/tokenize
 import { lookupToken, mainMeaning, type LookupResult, type ResultEntry } from '../dict/lookup';
 import { lemmaCandidates } from '../dict/morph';
 import { browserDict, isPrepared, prefetchText, prepareWords } from '../dict/store';
+import { profileText } from '../dict/profile';
+import { profileOutdated, saveProfile } from '../dict/useProfile';
+import { StudentProfile } from '../components/LevelProfile';
+import { L } from '../components/Bi';
 import { put } from '../api';
 import { getSettings, onSettings, updateSettings, FONT_SIZES } from '../settings';
 import { ErrorBox, Loading } from '../components/Status';
@@ -39,6 +43,7 @@ export function Reader({
   savePosition = true,
   tools,
   canReply = false,
+  canStoreProfile,
 }: {
   load: () => Promise<ReaderData>;
   readOnly?: boolean;
@@ -50,6 +55,8 @@ export function Reader({
   tools?: (text: TextData) => ComponentChildren;
   /** Instructor viewing a student's comments: allow replying. */
   canReply?: boolean;
+  /** Whether this user may store the text's word-level summary (instructor, or the reading's owner). */
+  canStoreProfile?: (text: TextData) => boolean;
 }) {
   const [data, setData] = useState<ReaderData | null>(null);
   const [error, setError] = useState('');
@@ -89,6 +96,7 @@ export function Reader({
       savePosition={savePosition && !readOnly}
       tools={tools}
       canReply={canReply}
+      canStoreProfile={canStoreProfile}
     />
   );
 }
@@ -117,6 +125,7 @@ function ReaderView({
   savePosition,
   tools,
   canReply,
+  canStoreProfile,
 }: {
   data: ReaderData;
   readOnly: boolean;
@@ -126,6 +135,7 @@ function ReaderView({
   savePosition: boolean;
   tools?: (text: TextData) => ComponentChildren;
   canReply: boolean;
+  canStoreProfile?: (text: TextData) => boolean;
 }) {
   const text = data.text;
   const parsed = useMemo(() => parseText(text.body), [text.body]);
@@ -202,6 +212,14 @@ function ReaderView({
       cancelled = true;
     };
   }, [tokens]);
+
+  // ---- word-level profile (counted once the dictionary is loaded) ------------
+  const profile = useMemo(() => (dictReady ? profileText(plain, browserDict) : null), [dictReady, plain]);
+  useEffect(() => {
+    if (!profile || !canStoreProfile?.(text)) return;
+    if (profileOutdated(text.version, text.profile_text_version, text.profile_dict_version)) void saveProfile(text.id, text.version, profile);
+  }, [profile]);
+  const savedLemmas = useMemo(() => new Set(pins.filter((p) => !p.detached).map((p) => p.lemma)), [pins]);
 
   // ---- decorations ---------------------------------------------------------
   const decos = useMemo<Deco[]>(() => {
@@ -728,6 +746,18 @@ function ReaderView({
                 先生からのメモ <span class="en">Teacher's notes</span>
               </summary>
               <p lang="ja">{text.notes_ja}</p>
+            </details>
+          )}
+          {profile && profile.tokens > 0 && (
+            <details class="notes-ja level-panel">
+              <summary lang="ja">
+                <L k="wordLevels" inline />
+                <span class="level-panel-brief">
+                  A1〜B1 {Math.round(profile.within * 100)}%
+                  {profile.above.length > 0 && ` ・ B2以上 ${profile.above.length}語`}
+                </span>
+              </summary>
+              <StudentProfile profile={profile} saved={savedLemmas} onJump={(offset) => scrollToRange(offset, offset + 1)} />
             </details>
           )}
           <div

@@ -48,4 +48,7 @@ export interface TextData {
   updated_at: number;
   /** Set when this is someone's own reading: whose it is. */
   owner_id?: number | null;
+  /** What the stored word-level summary was counted from. */
+  profile_text_version?: number | null;
+  profile_dict_version?: string | null;
 }

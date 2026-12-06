@@ -4,6 +4,8 @@ import { ErrorBox, Loading } from '../components/Status';
 import { formatDateTime } from '../format';
 import { navigate } from '../router';
 import { MAX_TEXT_CHARS, parseText } from '../../shared/textformat';
+import { countAndSave, useTextProfile } from '../dict/useProfile';
+import { TeacherProfile } from '../components/LevelProfile';
 
 interface ClassInfo {
   id: number;
@@ -19,6 +21,8 @@ interface TextRow {
   published: number;
   created_at: number;
   updated_at: number;
+  profile_text_version: number | null;
+  profile_dict_version: string | null;
 }
 interface Loaded {
   text: TextRow;
@@ -67,8 +71,18 @@ export function TextEditor({ id }: { id?: string }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const plainLength = useMemo(() => parseText(body).plain.length, [body]);
+  const plain = useMemo(() => parseText(body).plain, [body]);
+  const plainLength = plain.length;
   const tooLong = plainLength > MAX_TEXT_CHARS;
+  const { profile, loading: profiling } = useTextProfile(plain, 500);
+
+  // keep the stored word-level summary (shown in lists) current
+  useEffect(() => {
+    if (loaded) void countAndSave(loaded.text.id, loaded.text.version, parseText(loaded.text.body).plain, {
+      text_version: loaded.text.profile_text_version,
+      dict_version: loaded.text.profile_dict_version,
+    });
+  }, [loaded?.text.id, loaded?.text.version]);
   const change = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
     setDirty(true);
@@ -85,6 +99,7 @@ export function TextEditor({ id }: { id?: string }) {
       if (isNew) {
         const r = await post<{ id: number }>('/admin/texts', payload);
         setDirty(false);
+        void countAndSave(r.id, 1, plain);
         navigate(`/admin/texts/${r.id}`, true);
       } else {
         const r = await put<{ changed: boolean; reanchor: { kept: number; moved: number; detached: number } }>(`/admin/texts/${id}`, payload);
@@ -214,6 +229,10 @@ export function TextEditor({ id }: { id?: string }) {
               {plainLength.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()} characters
             </span>
           </div>
+          <section class="editor-profile" aria-label="Word levels">
+            <h2>Word levels</h2>
+            <TeacherProfile profile={profile} loading={profiling} />
+          </section>
           {!isNew && dirty && loaded && loaded.stats.pins + loaded.stats.comments > 0 && (
             <p class="field-hint">
               Students have {loaded.stats.pins} pins and {loaded.stats.comments} comments on this text. When you save, they are moved to follow your edits;

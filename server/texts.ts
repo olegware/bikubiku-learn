@@ -76,6 +76,7 @@ export function deleteTextsStatements(db: D1Database, idsSql: string, ...binds: 
     db.prepare(`DELETE FROM pins WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM comments WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM reading_state WHERE text_id IN (${idsSql})`).bind(...binds),
+    db.prepare(`DELETE FROM text_profiles WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM text_classes WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM texts WHERE id IN (${idsSql})`).bind(...binds),
   ];

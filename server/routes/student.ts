@@ -25,10 +25,16 @@ interface TextRow {
   updated_at: number;
   /** Set when this is someone's own reading: whose it is. */
   owner_id: number | null;
+  /** What the stored word-level profile was counted from (null = none yet). */
+  profile_text_version: number | null;
+  profile_dict_version: string | null;
 }
 
-const TEXT_SELECT = `SELECT t.id, t.title, t.notes_ja, t.body, t.version, t.published, t.updated_at, o.user_id AS owner_id
-                       FROM texts t LEFT JOIN text_owners o ON o.text_id = t.id`;
+const TEXT_SELECT = `SELECT t.id, t.title, t.notes_ja, t.body, t.version, t.published, t.updated_at, o.user_id AS owner_id,
+                            pr.text_version AS profile_text_version, pr.dict_version AS profile_dict_version
+                       FROM texts t
+                       LEFT JOIN text_owners o ON o.text_id = t.id
+                       LEFT JOIN text_profiles pr ON pr.text_id = t.id`;
 
 /**
  * Load a text if this user may read it. Students: their own readings, and
@@ -81,6 +87,8 @@ studentRoutes.get('/texts', async (c) => {
         : 'SELECT text_id FROM text_classes';
   const cols = `t.id, t.title, t.notes_ja, t.created_at, t.updated_at, t.published,
                 rs.first_opened_at, rs.last_opened_at,
+                (SELECT pr.within_b1 FROM text_profiles pr WHERE pr.text_id = t.id AND pr.text_version = t.version) AS within_b1,
+                (SELECT pr.above_b1 FROM text_profiles pr WHERE pr.text_id = t.id AND pr.text_version = t.version) AS above_b1,
                 (SELECT COUNT(*) FROM pins p WHERE p.user_id = ?1 AND p.text_id = t.id) AS pin_count,
                 (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id) AS comment_count`;
   // Two indexed halves instead of one OR, so neither scans the whole table.
@@ -97,6 +105,41 @@ studentRoutes.get('/texts', async (c) => {
   );
   const { results } = await (classId ? stmt.bind(user.id, classId) : stmt.bind(user.id)).all();
   return c.json({ texts: results });
+});
+
+// ---------- word-level profile (counted in the browser) ----------
+
+const PROFILE_KEYS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'none'] as const;
+
+/**
+ * Store a text's word-level profile. Only the instructor (any text) or the
+ * owner of a personal reading may store it, and only for the current version.
+ */
+studentRoutes.put('/texts/:id/profile', async (c) => {
+  const user = c.get('user');
+  const id = idParam(c);
+  const text = await readableText(c, user, id);
+  if (user.role !== 'instructor' && text.owner_id !== user.id) throw forbidden();
+  const body = await readJson(c);
+  const version = int(body.text_version, 'text_version', { min: 1 });
+  if (version !== text.version) return c.json({ ok: false, stale: true }, 409);
+  const dict = str(body.dict_version, 'dict_version', { max: 40, min: 1 });
+  const tokens = int(body.tokens, 'tokens', { min: 0, max: 200_000 });
+  const above = int(body.above_b1, 'above_b1', { min: 0, max: 200_000 });
+  const within = Number(body.within_b1);
+  if (!Number.isFinite(within) || within < 0 || within > 1) throw bad('within_b1 must be between 0 and 1');
+  const raw = (body.counts ?? {}) as Record<string, unknown>;
+  const counts: Record<string, number> = {};
+  for (const k of PROFILE_KEYS) counts[k] = int(raw[k] ?? 0, `counts.${k}`, { min: 0, max: 200_000 });
+  await c.env.DB.prepare(
+    `INSERT INTO text_profiles (text_id, text_version, dict_version, tokens, within_b1, above_b1, counts, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+     ON CONFLICT (text_id) DO UPDATE SET text_version = ?2, dict_version = ?3, tokens = ?4, within_b1 = ?5, above_b1 = ?6,
+                                          counts = ?7, updated_at = ?8`,
+  )
+    .bind(id, version, dict, tokens, within, above, JSON.stringify(counts), Date.now())
+    .run();
+  return c.json({ ok: true });
 });
 
 // ---------- my readings (texts a user adds for themselves) ----------

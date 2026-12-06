@@ -464,6 +464,55 @@ describe('replies and lesson prep', () => {
   });
 });
 
+describe('word-level profiles', () => {
+  const summary = (v: number) => ({
+    text_version: v,
+    dict_version: 'test-dict',
+    tokens: 20,
+    within_b1: 0.95,
+    above_b1: 1,
+    counts: { A1: 15, A2: 2, B1: 2, B2: 1, C1: 0, C2: 0, none: 0 },
+  });
+
+  it('the instructor stores a text’s summary; lists show it while it matches the text version', async () => {
+    const t = await call('GET', `/admin/texts/${textA}`, undefined, { cookie: teacher });
+    const v = t.body.text.version;
+    expect(t.body.text.profile_text_version).toBeNull();
+    expect((await call('PUT', `/texts/${textA}/profile`, summary(v), { cookie: teacher })).status).toBe(200);
+    const ov = await call('GET', '/admin/overview', undefined, { cookie: teacher });
+    expect(ov.body.texts.find((x: { id: number }) => x.id === textA)).toMatchObject({ within_b1: 0.95, above_b1: 1 });
+    const s = await login(studentA.username, 'shared-test-pw', '10.9.1.1');
+    const home = await call('GET', '/texts', undefined, { cookie: s });
+    expect(home.body.texts.find((x: { id: number }) => x.id === textA)).toMatchObject({ within_b1: 0.95, above_b1: 1 });
+    const read = await call('GET', `/texts/${textA}`, undefined, { cookie: s });
+    expect(read.body.text).toMatchObject({ profile_text_version: v, profile_dict_version: 'test-dict' });
+  });
+
+  it('refuses an outdated version, bad numbers, and students storing class texts', async () => {
+    const v = (await call('GET', `/admin/texts/${textA}`, undefined, { cookie: teacher })).body.text.version;
+    expect((await call('PUT', `/texts/${textA}/profile`, summary(v - 1), { cookie: teacher })).status).toBe(409);
+    expect((await call('PUT', `/texts/${textA}/profile`, { ...summary(v), within_b1: 1.5 }, { cookie: teacher })).status).toBe(400);
+    expect((await call('PUT', `/texts/${textA}/profile`, { ...summary(v), counts: { A1: -1 } }, { cookie: teacher })).status).toBe(400);
+    const s = await login(studentA.username, 'shared-test-pw', '10.9.1.2');
+    expect((await call('PUT', `/texts/${textA}/profile`, summary(v), { cookie: s })).status).toBe(403);
+  });
+
+  it('a student stores the summary of their own reading', async () => {
+    const s = await login(studentA.username, 'shared-test-pw', '10.9.1.3');
+    const id = (await call('POST', '/my-texts', { title: 'Profiled', body: 'A short page.' }, { cookie: s })).body.id;
+    expect((await call('PUT', `/texts/${id}/profile`, summary(1), { cookie: s })).status).toBe(200);
+    const home = await call('GET', '/texts', undefined, { cookie: s });
+    expect(home.body.texts.find((x: { id: number }) => x.id === id)).toMatchObject({ personal: 1, above_b1: 1 });
+    // editing the reading makes the stored summary out of date (lists stop showing it)
+    await call('PUT', `/my-texts/${id}`, { title: 'Profiled', body: 'A longer page now.' }, { cookie: s });
+    const after = await call('GET', '/texts', undefined, { cookie: s });
+    expect(after.body.texts.find((x: { id: number }) => x.id === id).above_b1).toBeNull();
+    await call('DELETE', `/my-texts/${id}`, undefined, { cookie: s });
+    const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM text_profiles WHERE text_id = ?').bind(id).first<{ n: number }>();
+    expect(left!.n).toBe(0);
+  });
+});
+
 describe('review (FSRS)', () => {
   const PLAIN = 'Library Day\n\nOn Monday, Ken went to the big library. He needed to look up a word.\n\nThe library was busy, and the word was easy.';
   let r: string;

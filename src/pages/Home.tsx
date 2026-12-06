@@ -16,6 +16,9 @@ interface TextItem {
   pin_count: number;
   comment_count: number;
   personal: number;
+  /** word-level summary (null until the text has been counted) */
+  within_b1: number | null;
+  above_b1: number | null;
 }
 
 export function Home() {
@@ -156,6 +159,15 @@ function TextList({ texts, editable = false }: { texts: TextItem[]; editable?: b
               <span class={t.first_opened_at ? 'status status-reading' : 'status status-unread'}>
                 {t.first_opened_at ? <L k="reading" inline /> : <L k="unread" inline />}
               </span>
+              {t.above_b1 !== null && (
+                <span
+                  class="level-chip"
+                  lang="ja"
+                  title={`共通テストの範囲（A1〜B1）の単語 ${Math.round((t.within_b1 ?? 0) * 100)}% / Words in the A1–B1 range`}
+                >
+                  B2以上 {t.above_b1}語
+                </span>
+              )}
               <span class="counts">
                 <span lang="ja">単語 {t.pin_count}</span>
                 <span lang="ja">コメント {t.comment_count}</span>
