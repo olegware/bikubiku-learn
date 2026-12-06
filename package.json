@@ -8,9 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite build && wrangler pages dev dist --d1 DB=bikubiku-learn --port 8788 --compatibility-date=2026-11-01",
-    "dev:ui": "vite",
-    "build": "vite build",
+    "dev": "node scripts/copy-ocr.mjs && vite build && wrangler pages dev dist --d1 DB=bikubiku-learn --port 8788 --compatibility-date=2026-11-01",
+    "dev:ui": "node scripts/copy-ocr.mjs && vite",
+    "build": "node scripts/copy-ocr.mjs && vite build",
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "test": "vitest run",
     "test:all": "vitest run && playwright test",
@@ -20,9 +20,11 @@
     "gen:migrations": "node scripts/gen-migrations.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
     "hono": "4.13.23",
     "preact": "10.29.8",
-    "qrcode-generator": "2.0.4"
+    "qrcode-generator": "2.0.4",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",

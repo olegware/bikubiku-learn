@@ -20,12 +20,16 @@ import { MyWords } from './pages/MyWords';
 import { Settings } from './pages/Settings';
 import { Help } from './pages/Help';
 import { Credits } from './pages/Credits';
+import { ReadingEditor } from './pages/ReadingEditor';
+import { setStudentMode, useStudentMode } from './studentMode';
 
 type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
 
 const studentRoutes: [string, Page][] = [
   ['/', () => <Home />],
   ['/read/:id', ({ params, query }) => <ReadPage id={params.id} focus={Number(query.get('c')) || undefined} />],
+  ['/readings/new', () => <ReadingEditor key="new" />],
+  ['/readings/:id', ({ params }) => <ReadingEditor key={params.id} id={params.id} />],
   ['/comments', () => <MyComments />],
   ['/words', () => <MyWords />],
   ['/settings', () => <Settings />],
@@ -55,6 +59,7 @@ function resolve(routes: [string, Page][], path: string, query: URLSearchParams)
 
 export function App() {
   const { path, query } = useLocation();
+  const studentMode = useStudentMode();
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [limitMessage, setLimitMessage] = useState('');
@@ -85,6 +90,7 @@ export function App() {
     } catch {
       /* ignore */
     }
+    setStudentMode(false);
     location.replace('/login');
   }
 
@@ -124,7 +130,8 @@ export function App() {
   let content: ComponentChildren | null = null;
   const isAdminPath = path === '/admin' || path.startsWith('/admin/');
   if (me.role === 'instructor') {
-    if (path === '/') return <Redirect to="/admin" />;
+    // outside student mode the instructor's home is the instructor area
+    if (path === '/' && !studentMode.on) return <Redirect to="/admin" />;
     content = isAdminPath ? resolve(adminRoutes, path, query) : resolve(studentRoutes, path, query);
   } else if (!isAdminPath) {
     content = resolve(studentRoutes, path, query);

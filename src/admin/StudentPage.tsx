@@ -15,6 +15,7 @@ interface StudentData {
     last_opened_at: number | null;
     pin_count: number;
     comment_count: number;
+    personal: number;
   }[];
 }
 
@@ -46,8 +47,11 @@ export function StudentPage({ id }: { id: string }) {
         Username <span class="mono">{s.username}</span> · last login {formatDateTime(s.last_login_at)}
       </p>
       <h2>Texts</h2>
+      <p class="muted small">
+        Texts from this student's classes, and readings they added themselves (marked <span class="tag">Own reading</span>).
+      </p>
       {data.texts.length === 0 ? (
-        <p class="empty">No texts assigned to this student's classes.</p>
+        <p class="empty">No texts assigned to this student's classes, and no readings of their own yet.</p>
       ) : (
         <table class="table">
           <thead>
@@ -64,17 +68,23 @@ export function StudentPage({ id }: { id: string }) {
             {data.texts.map((t) => (
               <tr key={t.id}>
                 <td>
-                  {t.title} {!t.published && <span class="tag">Draft</span>}
+                  {t.title} {t.personal ? <span class="tag">Own reading</span> : !t.published && <span class="tag">Draft</span>}
                 </td>
                 <td class="muted">{t.first_opened_at ? formatDateTime(t.first_opened_at) : 'Not opened'}</td>
                 <td class="muted">{formatDateTime(t.last_opened_at)}</td>
                 <td class="num">{t.pin_count}</td>
                 <td class="num">{t.comment_count}</td>
                 <td>
-                  {(t.pin_count > 0 || t.comment_count > 0) && (
+                  {t.personal ? (
                     <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
-                      View pins &amp; comments
+                      Open reading
                     </a>
+                  ) : (
+                    (t.pin_count > 0 || t.comment_count > 0) && (
+                      <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
+                        View pins &amp; comments
+                      </a>
+                    )
                   )}
                 </td>
               </tr>

@@ -245,6 +245,112 @@ describe('texts and access control', () => {
   });
 });
 
+describe('my readings', () => {
+  let a: string;
+  let a2: string;
+  let mine: number;
+  const BODY = 'Tom found a key under the old bench.\n\nHe gave it to his teacher.';
+  const PLAIN = BODY;
+
+  beforeAll(async () => {
+    a = await login(studentA.username, 'shared-test-pw', '10.4.4.1');
+    a2 = await login(studentA2.username, 'shared-test-pw', '10.4.4.2');
+  });
+
+  it('a student adds a reading; it is listed on Home as their own', async () => {
+    const r = await call('POST', '/my-texts', { title: 'Textbook p.12', body: BODY }, { cookie: a });
+    expect(r.status).toBe(201);
+    mine = r.body.id;
+    const list = await call('GET', '/texts', undefined, { cookie: a });
+    const texts: { id: number; personal: number; title: string }[] = list.body.texts;
+    expect(texts.find((t) => t.id === mine)).toMatchObject({ personal: 1, title: 'Textbook p.12' });
+    expect(texts.find((t) => t.id === textA)).toMatchObject({ personal: 0 });
+    const read = await call('GET', `/texts/${mine}`, undefined, { cookie: a });
+    expect(read.body.text).toMatchObject({ id: mine, owner_id: studentA.id });
+  });
+
+  it('saved words and comments work on it, and it shows in My words', async () => {
+    const pin = await call('POST', `/texts/${mine}/pins`, { lemma: 'find', ...span(PLAIN, 'found'), meaning: '見つける', level: 'A1' }, { cookie: a });
+    expect(pin.status).toBe(201);
+    const q = await call('POST', `/texts/${mine}/comments`, { ...span(PLAIN, 'old bench'), body: 'bench?', tag: 'question' }, { cookie: a });
+    expect(q.status).toBe(201);
+    const words = await call('GET', '/pins', undefined, { cookie: a });
+    expect(words.body.pins.find((p: { text_id: number }) => p.text_id === mine)).toMatchObject({ lemma: 'find', text_title: 'Textbook p.12' });
+  });
+
+  it("nobody else can read, change or delete a student's reading", async () => {
+    expect((await call('GET', `/texts/${mine}`, undefined, { cookie: a2 })).status).toBe(404);
+    expect((await call('GET', `/my-texts/${mine}`, undefined, { cookie: a2 })).status).toBe(404);
+    expect((await call('PUT', `/my-texts/${mine}`, { title: 'x', body: 'hacked' }, { cookie: a2 })).status).toBe(404);
+    expect((await call('DELETE', `/my-texts/${mine}`, undefined, { cookie: a2 })).status).toBe(404);
+    expect((await call('POST', `/texts/${mine}/pins`, { lemma: 'tom', start: 0, end: 3 }, { cookie: a2 })).status).toBe(404);
+    const list = await call('GET', '/texts', undefined, { cookie: a2 });
+    expect(list.body.texts.map((t: { id: number }) => t.id)).not.toContain(mine);
+    // the teacher can't edit or delete it from the instructor area either
+    expect((await call('GET', `/admin/texts/${mine}`, undefined, { cookie: teacher })).status).toBe(404);
+    expect((await call('PUT', `/admin/texts/${mine}`, { title: 'x', body: 'y', class_ids: [classA], published: true }, { cookie: teacher })).status).toBe(404);
+    await call('DELETE', `/admin/texts/${mine}`, undefined, { cookie: teacher });
+    expect((await call('GET', `/texts/${mine}`, undefined, { cookie: a })).status).toBe(200);
+  });
+
+  it('the teacher sees it on the student page and its question in the inbox, not in the texts list', async () => {
+    const overview = await call('GET', '/admin/overview', undefined, { cookie: teacher });
+    expect(overview.body.texts.map((t: { id: number }) => t.id)).not.toContain(mine);
+    const page = await call('GET', `/admin/students/${studentA.id}`, undefined, { cookie: teacher });
+    expect(page.body.texts.find((t: { id: number }) => t.id === mine)).toMatchObject({ personal: 1, pin_count: 1, comment_count: 1 });
+    const view = await call('GET', `/admin/view?user_id=${studentA.id}&text_id=${mine}`, undefined, { cookie: teacher });
+    expect(view.body.text.body).toBe(BODY);
+    const inbox = await call('GET', '/admin/reports/questions', undefined, { cookie: teacher });
+    expect(inbox.body.questions[0]).toMatchObject({ text_id: mine, body: 'bench?', text_title: 'Textbook p.12' });
+    const roster = await call('GET', `/admin/classes/${classA}`, undefined, { cookie: teacher });
+    expect(roster.body.students.find((s: { id: number }) => s.id === studentA.id).reading_count).toBe(1);
+  });
+
+  it('editing a reading keeps saved words on their words', async () => {
+    const edited = 'Yesterday Tom found a small key under the old bench.\n\nHe gave it to his teacher.';
+    const r = await call('PUT', `/my-texts/${mine}`, { title: 'Textbook p.12-13', body: edited }, { cookie: a });
+    expect(r.body).toMatchObject({ changed: true, version: 2 });
+    const after = await call('GET', `/texts/${mine}`, undefined, { cookie: a });
+    expect(after.body.text.title).toBe('Textbook p.12-13');
+    expect(edited.slice(after.body.pins[0].start, after.body.pins[0].end)).toBe('found');
+    expect(edited.slice(after.body.comments[0].start, after.body.comments[0].end)).toBe('old bench');
+  });
+
+  it('rejects empty and overlong readings', async () => {
+    expect((await call('POST', '/my-texts', { title: 'Empty', body: '   ' }, { cookie: a })).status).toBe(400);
+    expect((await call('POST', '/my-texts', { title: '', body: 'Some text.' }, { cookie: a })).status).toBe(400);
+    expect((await call('POST', '/my-texts', { title: 'Long', body: 'word '.repeat(10_001) }, { cookie: a })).status).toBe(400);
+  });
+
+  it('in student mode the instructor sees published class texts and their own readings, never drafts or students’ readings', async () => {
+    const own = (await call('POST', '/my-texts', { title: 'Teacher reading', body: 'Hello there.' }, { cookie: teacher })).body.id;
+    const all = await call('GET', '/texts', undefined, { cookie: teacher });
+    const ids: number[] = all.body.texts.map((t: { id: number }) => t.id);
+    expect(ids).toEqual(expect.arrayContaining([textA, textB, own]));
+    expect(ids).not.toContain(draftA);
+    expect(ids).not.toContain(mine);
+    const onlyB = await call('GET', `/texts?class=${classB}`, undefined, { cookie: teacher });
+    expect(onlyB.body.texts.filter((t: { personal: number }) => !t.personal).map((t: { id: number }) => t.id)).toEqual([textB]);
+    expect(onlyB.body.texts.filter((t: { personal: number }) => t.personal).map((t: { id: number }) => t.id)).toEqual([own]);
+    // the instructor's own reading is not one of the class texts either
+    const overview = await call('GET', '/admin/overview', undefined, { cookie: teacher });
+    expect(overview.body.texts.map((t: { id: number }) => t.id)).not.toContain(own);
+    await call('DELETE', `/my-texts/${own}`, undefined, { cookie: teacher });
+  });
+
+  it('deleting a reading removes it with its words and comments', async () => {
+    expect((await call('DELETE', `/my-texts/${mine}`, undefined, { cookie: a })).status).toBe(200);
+    expect((await call('GET', `/texts/${mine}`, undefined, { cookie: a })).status).toBe(404);
+    const left = await env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM pins WHERE text_id = ?1) + (SELECT COUNT(*) FROM comments WHERE text_id = ?1)
+            + (SELECT COUNT(*) FROM text_owners WHERE text_id = ?1) + (SELECT COUNT(*) FROM texts WHERE id = ?1) AS n`,
+    )
+      .bind(mine)
+      .first<{ n: number }>();
+    expect(left!.n).toBe(0);
+  });
+});
+
 describe('managing students', () => {
   it('a disabled student cannot sign in but keeps their data', async () => {
     await call('PATCH', `/admin/students/${studentA.id}`, { disabled: true }, { cookie: teacher });
@@ -272,9 +378,19 @@ describe('managing students', () => {
     expect(list.body.texts.map((t: { id: number }) => t.id)).toEqual([textB]);
   });
 
-  it('deleting a student removes their pins and comments', async () => {
+  it('deleting a student removes their pins, comments and own readings', async () => {
+    const b = await login(studentB.username, 'shared-test-pw', '10.5.5.5');
+    const reading = (await call('POST', '/my-texts', { title: 'B reading', body: 'A short page.' }, { cookie: b })).body.id;
+    await call('POST', `/texts/${reading}/pins`, { lemma: 'short', start: 2, end: 7 }, { cookie: b });
+    const impact = await call('GET', `/admin/students/${studentB.id}/impact`, undefined, { cookie: teacher });
+    expect(impact.body.readings).toBe(1);
     await call('DELETE', `/admin/students/${studentB.id}`, undefined, { cookie: teacher });
-    const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').bind(studentB.id).first<{ n: number }>();
+    const left = await env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM users WHERE id = ?1) + (SELECT COUNT(*) FROM text_owners WHERE user_id = ?1)
+            + (SELECT COUNT(*) FROM texts WHERE id = ?2) + (SELECT COUNT(*) FROM pins WHERE text_id = ?2) AS n`,
+    )
+      .bind(studentB.id, reading)
+      .first<{ n: number }>();
     expect(left!.n).toBe(0);
   });
 });

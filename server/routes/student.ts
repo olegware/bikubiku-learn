@@ -4,12 +4,15 @@ import type { AppEnv, SessionUser } from '../env';
 import { bad, forbidden, idParam, int, notFound, readJson, str } from '../util';
 import { parseText } from '../../shared/textformat';
 import { makeAnchor } from '../../shared/anchor';
+import { deleteTextsStatements, reanchorStatements, textBody, textTitle } from '../texts';
 
 export const studentRoutes = new Hono<AppEnv>();
 
 export const COMMENT_TAGS = ['', 'unclear', 'question', 'memo'] as const;
 export const MAX_COMMENT_SPAN = 500;
 export const MAX_COMMENT_BODY = 2000;
+/** Most "My readings" one person can keep (keeps the free database tier safe). */
+export const MAX_READINGS = 300;
 
 interface TextRow {
   id: number;
@@ -19,25 +22,32 @@ interface TextRow {
   version: number;
   published: number;
   updated_at: number;
+  /** Set when this is someone's own reading: whose it is. */
+  owner_id: number | null;
 }
 
-/** Load a text if this user may read it (students: published + in one of their classes). */
+const TEXT_SELECT = `SELECT t.id, t.title, t.notes_ja, t.body, t.version, t.published, t.updated_at, o.user_id AS owner_id
+                       FROM texts t LEFT JOIN text_owners o ON o.text_id = t.id`;
+
+/**
+ * Load a text if this user may read it. Students: their own readings, and
+ * published texts in one of their classes. The instructor can open any text
+ * (needed to look at a student's own reading from the instructor area).
+ */
 export async function readableText(c: Context<AppEnv>, user: SessionUser, textId: number): Promise<TextRow> {
   const db = c.env.DB;
   const row =
     user.role === 'instructor'
-      ? await db
-          .prepare('SELECT id, title, notes_ja, body, version, published, updated_at FROM texts WHERE id = ?')
-          .bind(textId)
-          .first<TextRow>()
+      ? await db.prepare(`${TEXT_SELECT} WHERE t.id = ?`).bind(textId).first<TextRow>()
       : await db
           .prepare(
-            `SELECT t.id, t.title, t.notes_ja, t.body, t.version, t.published, t.updated_at
-               FROM texts t
-              WHERE t.id = ?1 AND t.published = 1
-                AND EXISTS (SELECT 1 FROM text_classes tc
-                              JOIN class_members cm ON cm.class_id = tc.class_id
-                             WHERE tc.text_id = t.id AND cm.user_id = ?2)`,
+            `${TEXT_SELECT}
+              WHERE t.id = ?1
+                AND (o.user_id = ?2
+                     OR (o.user_id IS NULL AND t.published = 1
+                         AND EXISTS (SELECT 1 FROM text_classes tc
+                                       JOIN class_members cm ON cm.class_id = tc.class_id
+                                      WHERE tc.text_id = t.id AND cm.user_id = ?2)))`,
           )
           .bind(textId, user.id)
           .first<TextRow>();
@@ -52,30 +62,111 @@ export const COMMENT_COLUMNS =
 
 // ---------- texts ----------
 
+/**
+ * The Home list: published texts from the user's classes, plus their own
+ * readings (`personal = 1`). In student mode the instructor sees what a
+ * student sees: published class texts (of one class with ?class=ID, else of
+ * every class), never drafts, plus the instructor's own readings.
+ */
 studentRoutes.get('/texts', async (c) => {
   const user = c.get('user');
   const db = c.env.DB;
-  const filter =
-    user.role === 'instructor'
-      ? '1 = 1'
-      : `t.published = 1 AND t.id IN (SELECT tc.text_id FROM text_classes tc
-                                      JOIN class_members cm ON cm.class_id = tc.class_id
-                                     WHERE cm.user_id = ?1)`;
-  const { results } = await db
-    .prepare(
-      `SELECT t.id, t.title, t.notes_ja, t.created_at, t.updated_at, t.published,
-              rs.first_opened_at, rs.last_opened_at,
-              (SELECT COUNT(*) FROM pins p WHERE p.user_id = ?1 AND p.text_id = t.id) AS pin_count,
-              (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id) AS comment_count
-         FROM texts t
-         LEFT JOIN reading_state rs ON rs.user_id = ?1 AND rs.text_id = t.id
-        WHERE ${filter}
-        ORDER BY t.created_at DESC
-        LIMIT 500`,
-    )
-    .bind(user.id)
-    .all();
+  const classId = user.role === 'instructor' ? int(c.req.query('class') || undefined, 'class', { min: 1, optional: true }) : 0;
+  const classTexts =
+    user.role === 'student'
+      ? `SELECT tc.text_id FROM text_classes tc JOIN class_members cm ON cm.class_id = tc.class_id WHERE cm.user_id = ?1`
+      : classId
+        ? 'SELECT text_id FROM text_classes WHERE class_id = ?2'
+        : 'SELECT text_id FROM text_classes';
+  const cols = `t.id, t.title, t.notes_ja, t.created_at, t.updated_at, t.published,
+                rs.first_opened_at, rs.last_opened_at,
+                (SELECT COUNT(*) FROM pins p WHERE p.user_id = ?1 AND p.text_id = t.id) AS pin_count,
+                (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id) AS comment_count`;
+  // Two indexed halves instead of one OR, so neither scans the whole table.
+  const stmt = db.prepare(
+    `SELECT ${cols}, 1 AS personal
+       FROM texts t LEFT JOIN reading_state rs ON rs.user_id = ?1 AND rs.text_id = t.id
+      WHERE t.id IN (SELECT text_id FROM text_owners WHERE user_id = ?1)
+     UNION ALL
+     SELECT ${cols}, 0 AS personal
+       FROM texts t LEFT JOIN reading_state rs ON rs.user_id = ?1 AND rs.text_id = t.id
+      WHERE t.published = 1 AND t.id IN (${classTexts})
+     ORDER BY created_at DESC
+     LIMIT 1000`,
+  );
+  const { results } = await (classId ? stmt.bind(user.id, classId) : stmt.bind(user.id)).all();
   return c.json({ texts: results });
+});
+
+// ---------- my readings (texts a user adds for themselves) ----------
+
+async function ownReading(db: D1Database, userId: number, id: number) {
+  const row = await db
+    .prepare(
+      `SELECT t.id, t.title, t.body, t.version, t.created_at, t.updated_at
+         FROM texts t JOIN text_owners o ON o.text_id = t.id
+        WHERE t.id = ? AND o.user_id = ?`,
+    )
+    .bind(id, userId)
+    .first<{ id: number; title: string; body: string; version: number; created_at: number; updated_at: number }>();
+  if (!row) throw notFound('Text not found');
+  return row;
+}
+
+studentRoutes.post('/my-texts', async (c) => {
+  const user = c.get('user');
+  const body = await readJson(c);
+  const title = textTitle(body.title);
+  const text = textBody(body.body);
+  const db = c.env.DB;
+  const have = await db.prepare('SELECT COUNT(*) AS n FROM text_owners WHERE user_id = ?').bind(user.id).first<{ n: number }>();
+  if ((have?.n ?? 0) >= MAX_READINGS) {
+    throw bad(
+      `文章は${MAX_READINGS}件まで保存できます。古い文章を削除してください。 / You can keep up to ${MAX_READINGS} readings. Please delete an old one first.`,
+      'too_many',
+    );
+  }
+  const now = Date.now();
+  // One batch = one transaction, so the text and its owner row are created together.
+  const [inserted] = await db.batch([
+    db
+      .prepare(`INSERT INTO texts (title, notes_ja, body, version, published, created_at, updated_at) VALUES (?, '', ?, 1, 1, ?, ?) RETURNING id`)
+      .bind(title, text, now, now),
+    db.prepare('INSERT INTO text_owners (text_id, user_id) VALUES (last_insert_rowid(), ?)').bind(user.id),
+  ]);
+  return c.json({ id: (inserted.results[0] as { id: number }).id }, 201);
+});
+
+studentRoutes.get('/my-texts/:id', async (c) => {
+  const text = await ownReading(c.env.DB, c.get('user').id, idParam(c));
+  return c.json({ text });
+});
+
+studentRoutes.put('/my-texts/:id', async (c) => {
+  const user = c.get('user');
+  const id = idParam(c);
+  const body = await readJson(c);
+  const title = textTitle(body.title);
+  const text = textBody(body.body);
+  const db = c.env.DB;
+  const current = await ownReading(db, user.id, id);
+  const oldPlain = parseText(current.body).plain;
+  const newPlain = parseText(text).plain;
+  const changed = oldPlain !== newPlain;
+  const version = changed ? current.version + 1 : current.version;
+  const stmts = [db.prepare('UPDATE texts SET title = ?, body = ?, version = ?, updated_at = ? WHERE id = ?').bind(title, text, version, Date.now(), id)];
+  if (changed) stmts.push(...(await reanchorStatements(db, id, oldPlain, newPlain, version)).stmts);
+  await db.batch(stmts);
+  return c.json({ ok: true, version, changed });
+});
+
+studentRoutes.delete('/my-texts/:id', async (c) => {
+  const user = c.get('user');
+  const id = idParam(c);
+  const db = c.env.DB;
+  await ownReading(db, user.id, id);
+  await db.batch([...deleteTextsStatements(db, '?', id), db.prepare('DELETE FROM text_owners WHERE text_id = ?').bind(id)]);
+  return c.json({ ok: true });
 });
 
 studentRoutes.get('/texts/:id', async (c) => {

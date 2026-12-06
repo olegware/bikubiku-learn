@@ -10,6 +10,7 @@ interface Student {
   disabled: number;
   last_login_at: number | null;
   texts_opened: number;
+  reading_count: number;
   pin_count: number;
   comment_count: number;
   class_ids: number[];
@@ -255,6 +256,7 @@ export function ClassPage({ id }: { id: string }) {
                   <th>Username</th>
                   <th>Last login</th>
                   <th class="num">Texts opened</th>
+                  <th class="num" title="Readings the student added themselves">Own readings</th>
                   <th class="num">Pins</th>
                   <th class="num">Comments</th>
                   <th />
@@ -270,6 +272,7 @@ export function ClassPage({ id }: { id: string }) {
                       <td class="mono">{s.username}</td>
                       <td class="muted">{formatDateTime(s.last_login_at)}</td>
                       <td class="num">{s.texts_opened}</td>
+                      <td class="num">{s.reading_count}</td>
                       <td class="num">{s.pin_count}</td>
                       <td class="num">{s.comment_count}</td>
                       <td>
@@ -280,7 +283,7 @@ export function ClassPage({ id }: { id: string }) {
                     </tr>
                     {open === s.id && (
                       <tr class="manage-row">
-                        <td colSpan={7}>
+                        <td colSpan={8}>
                           <ManageStudent student={s} classId={c.id} others={others} run={run} onDeleted={() => setOpen(null)} />
                         </td>
                       </tr>
@@ -333,9 +336,9 @@ function ManageStudent({
   const [target, setTarget] = useState(others[0]?.id ?? 0);
 
   async function remove() {
-    const impact = await get<{ pins: number; comments: number; texts_opened: number }>(`/admin/students/${s.id}/impact`);
+    const impact = await get<{ pins: number; comments: number; texts_opened: number; readings: number }>(`/admin/students/${s.id}/impact`);
     const ok = confirm(
-      `Delete ${s.display_name} (${s.username})?\n\nThis permanently deletes their account, ${impact.pins} saved word(s), ${impact.comments} comment(s) and reading progress for ${impact.texts_opened} text(s). This cannot be undone.\n\nTo keep their data, choose "Disable" instead.`,
+      `Delete ${s.display_name} (${s.username})?\n\nThis permanently deletes their account, ${impact.readings} reading(s) they added themselves, ${impact.pins} saved word(s), ${impact.comments} comment(s) and reading progress for ${impact.texts_opened} text(s). This cannot be undone.\n\nTo keep their data, choose "Disable" instead.`,
     );
     if (!ok) return;
     await run(() => del(`/admin/students/${s.id}`), `${s.display_name} was deleted.`);

@@ -36,7 +36,9 @@ Every push to `main` redeploys on Cloudflare Pages (build `npm run build`, outpu
 
 - `functions/api/[[route]].ts` → Hono app in `server/` (auth, student routes, admin routes, schema + auto-migration).
 - `shared/` → text format parser and pin/comment anchoring, used by both server and browser. Offsets are into the *plain* text.
-- `src/` → Preact app: `reader/` (popup, pins, comments, side panel), `admin/` (instructor area, English UI), `pages/` (student pages), `dict/` (tokenizer, lemmatizer, lookup, shard loader).
+- `src/` → Preact app: `reader/` (popup, pins, comments, side panel), `admin/` (instructor area, English UI), `pages/` (student pages, incl. `ReadingEditor` for My readings), `dict/` (tokenizer, lemmatizer, lookup, shard loader), `ocr/` (photo scanning with Tesseract.js + text clean-up), `studentMode.ts` (instructor's student-view switch).
+- `public/ocr/` → OCR engine copied from node_modules by `scripts/copy-ocr.mjs` on every build (git-ignored; `npm run build` does it).
+- Students' own readings = normal `texts` rows + a `text_owners` row; admin queries exclude them with `NOT_PERSONAL` from `server/texts.ts`.
 - `public/dict/` → generated dictionary (commit it after `npm run dict`). Licence CC BY-SA 4.0 because of JMdict/Octanove material.
 - `scripts/` → dictionary build, seed, migration generator; `scripts/data/` hand-written phrase list and irregular verbs.
 - `tests/` Vitest, `e2e/` Playwright.

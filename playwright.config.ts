@@ -19,7 +19,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      `node -e "require('fs').rmSync('.wrangler/e2e',{recursive:true,force:true})" && npx vite build && ` +
+      `node -e "require('fs').rmSync('.wrangler/e2e',{recursive:true,force:true})" && npm run build && ` +
       `npx wrangler pages dev dist --port ${PORT} --d1 DB=bikubiku-learn-e2e --persist-to .wrangler/e2e --compatibility-date=2026-11-01 ` +
       // throwaway test credentials, used only by this local test server
       `--binding SHARED_PASSWORD=e2e-shared-pw --binding INSTRUCTOR_USERNAME=e2e-teacher --binding INSTRUCTOR_PASSWORD=e2e-instructor-pw`,

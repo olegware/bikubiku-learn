@@ -129,6 +129,13 @@ export function Credits() {
         </p>
       )}
       <p class="muted small">Pronunciation audio uses your browser's built-in speech voices. Links open Weblio and 英辞郎 on the WEB (ALC) in a new tab.</p>
+      <p class="muted small">
+        Reading text from photos uses{' '}
+        <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">
+          Tesseract.js
+        </a>{' '}
+        and the Tesseract OCR engine and English model (Apache License 2.0), running on your own device.
+      </p>
     </main>
   );
 }

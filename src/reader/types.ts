@@ -34,4 +34,6 @@ export interface TextData {
   version: number;
   published: number;
   updated_at: number;
+  /** Set when this is someone's own reading: whose it is. */
+  owner_id?: number | null;
 }

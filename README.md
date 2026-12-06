@@ -50,6 +50,10 @@ You need a free Cloudflare account and this code in a GitHub repository.
 
 From now on, every push to `main` on GitHub deploys a new version automatically (about one minute).
 
+5. **Your own address (optional).**
+   If you have a domain in the same Cloudflare account, open the project's **Custom domains** tab → **Set up a custom domain**, type an unused sub-address such as `learn.yourdomain.com`, then **Continue → Activate domain**. Cloudflare adds the DNS record itself; the address usually works within a few minutes.
+   The `pages.dev` address keeps working, but each address has its own sign-in. Print login slips while signed in on the address you want students to use: the slips show the address you are on.
+
 ### Your first lesson
 
 1. On **Classes & texts**, type a class name and click **Create class**.
@@ -58,6 +62,21 @@ From now on, every push to `main` on GitHub deploys a new version automatically 
 4. Click **New text**, paste or upload a `.txt`/`.md` file, tick the class, choose **Published**, and save.
    Formatting: a blank line starts a new paragraph, `# ` makes a heading, `**bold**`, `*italic*`.
 5. Click **Preview as student** to see what students see. Pins and comments you make there are private to you.
+
+### Student mode
+
+Click **Student mode** at the top right of the instructor area to use the whole app exactly as a student does: Home, the reader, My words, My comments, My readings, Settings and Help. A thin bar at the top lets you choose which class's texts to show (or all classes) and has **Back to teacher view**. Words, comments and readings you add in student mode are yours alone and never appear in reports. Drafts are not shown, because students can't see them; use **Preview as student** in the text editor for those.
+
+### My readings (texts students add themselves)
+
+On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
+
+- **scan photos** of a textbook page or handout (several pages at once); the text is read on their own phone or computer, the photo is never uploaded, and they check and fix the text before saving;
+- **paste text**, or open a `.txt` file.
+
+A reading works like one of your texts: dictionary, saved words and comments. You can see each student's readings on their student page (**Own reading**, with **Open reading**), the **Own readings** count on the class page, and 質問 questions on them in the Questions inbox. Only the student can edit or delete a reading. Deleting a student also deletes their readings. Each student can keep up to 300 readings.
+
+Scanning works best with one page per photo, good light, and the camera straight above the page. The first scan downloads the reading engine (about 7 MB) once; after that it is cached.
 
 ### Changing passwords
 
@@ -145,6 +164,7 @@ This downloads the pinned versions listed in `scripts/dict-sources.json` into `.
 - **No `wrangler.toml`** on purpose: Cloudflare would then take bindings from the file instead of the dashboard. Local development passes the database on the command line (see `npm run dev`).
 - **Sessions:** a random token in an HttpOnly, Secure, SameSite=Lax cookie (30 days); the database stores only its SHA-256 hash. State-changing requests must be JSON and come from the site's own origin.
 - **Positions of pins and comments** are character offsets plus the quoted text and 32 characters of context on each side (W3C Web Annotation TextQuote + TextPosition), so they can be found again after the teacher edits a text (`shared/anchor.ts`).
+- **Photo scanning** uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) in the browser. `scripts/copy-ocr.mjs` copies its worker, WebAssembly engine and English model into `public/ocr/` before every build, so the site serves them itself (no CDN). `src/ocr/clean.ts` joins the printed lines back into paragraphs.
 
 ```
 functions/api/[[route]].ts   Pages Function entry
@@ -152,7 +172,8 @@ server/                      Hono API: auth, student routes, admin routes, schem
 shared/                      text format parser and anchoring (used by server and browser)
 src/                         Preact app: reader/, admin/, pages/, dict/ (lookup library)
 public/dict/                 generated dictionary
-scripts/                     dictionary build, seed, migrations
+public/ocr/                  photo-to-text engine, copied from node_modules at build time (git-ignored)
+scripts/                     dictionary build, OCR copy, seed, migrations
 tests/                       Vitest unit + API tests       e2e/  Playwright tests
 ```
 

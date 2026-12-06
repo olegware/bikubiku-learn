@@ -30,12 +30,58 @@ export const T = {
   },
 
   // home
-  myTexts: { ja: '読む文章', en: 'Texts to read' },
   noTexts: { ja: 'まだ文章がありません。', en: 'No texts yet.' },
   unread: { ja: '未読', en: 'Unread' },
   reading: { ja: '読書中', en: 'Reading' },
   pinsCount: { ja: '単語', en: 'words' },
   commentsCount: { ja: 'コメント', en: 'comments' },
+  fromTeacher: { ja: '先生からの文章', en: 'From your teacher' },
+
+  // my readings
+  myReadings: { ja: '自分の文章', en: 'My readings' },
+  myReadingsHelp: {
+    ja: '教科書やプリントの文章を、写真で読み取るか貼り付けると、辞書つきで読めます。',
+    en: 'Add a textbook page or handout — scan a photo or paste the text — and read it with the dictionary.',
+  },
+  noReadings: { ja: 'まだ自分の文章はありません。', en: 'No readings of your own yet.' },
+  addReading: { ja: '文章を追加', en: 'Add a reading' },
+  editReading: { ja: '文章を編集', en: 'Edit reading' },
+  readingTitle: { ja: 'タイトル', en: 'Title' },
+  readingBody: { ja: '本文', en: 'Text' },
+  scanPhoto: { ja: '写真から読み取る', en: 'Scan a photo' },
+  openFile: { ja: 'ファイルを開く', en: 'Open a .txt file' },
+  scanHint: {
+    ja: '1ページずつ、明るい場所で、真上から撮ってください。何枚でも選べます。写真はこの端末の中だけで読み取ります。',
+    en: 'One page per photo, in good light, taken from straight above. You can choose several. Photos are read on this device and are not uploaded.',
+  },
+  scanPreparing: { ja: '読み取りの準備中…（初回は少し時間がかかります）', en: 'Getting ready… (the first time takes a little longer)' },
+  scanReading: { ja: '読み取り中…', en: 'Reading the photo…' },
+  scanDone: {
+    ja: '読み取りました。まちがいがないか確認して、直してから保存してください。',
+    en: 'Done. Check the text for mistakes and fix them before saving.',
+  },
+  scanNothing: {
+    ja: '文字が見つかりませんでした。明るい場所で、文字が大きく写るように撮り直してください。',
+    en: 'No text was found. Try again in good light, with the text large in the photo.',
+  },
+  scanFailed: {
+    ja: '写真を読み取れませんでした。別の写真で試すか、文章を貼り付けてください。',
+    en: 'Could not read the photo. Try another photo, or paste the text instead.',
+  },
+  liveTextTip: {
+    ja: 'ヒント：スマホのカメラの文字認識（iPhoneの「テキスト認識表示」など）でコピーして、ここに貼り付けることもできます。',
+    en: "Tip: you can also copy text with your phone camera's text recognition (such as Live Text on iPhone) and paste it here.",
+  },
+  paragraphHelp: { ja: '空行で段落が分かれます。', en: 'A blank line starts a new paragraph.' },
+  characters: { ja: '文字', en: 'characters' },
+  teacherCanSeeReadings: { ja: '先生もこの文章を見ることができます。', en: 'Your teacher can see your readings.' },
+  saveAndRead: { ja: '保存して読む', en: 'Save and read' },
+  deleteReading: { ja: 'この文章を削除', en: 'Delete this reading' },
+  confirmDeleteReading: {
+    ja: 'この文章を削除しますか？この文章で保存した単語とコメントも消えます。',
+    en: 'Delete this reading? The words and comments you saved on it will be deleted too.',
+  },
+  unsavedChanges: { ja: '保存していない変更があります', en: 'Unsaved changes' },
 
   // reader
   hoverDict: { ja: 'ホバー辞書', en: 'Hover dictionary' },

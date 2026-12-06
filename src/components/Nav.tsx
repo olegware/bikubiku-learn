@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'preact/hooks';
 import { L } from './Bi';
+import { get } from '../api';
 import { useSession } from '../session';
+import { navigate } from '../router';
+import { setStudentMode, setStudentModeClass, useStudentMode } from '../studentMode';
 import type { Key } from '../i18n';
 
 const STUDENT_LINKS: { href: string; k: Key }[] = [
@@ -11,37 +15,94 @@ const STUDENT_LINKS: { href: string; k: Key }[] = [
 ];
 
 function isActive(href: string, path: string): boolean {
-  return href === '/' ? path === '/' : path.startsWith(href);
+  return href === '/' ? path === '/' || path.startsWith('/readings') : path.startsWith(href);
 }
 
 export function StudentNav({ path }: { path: string }) {
   const { me, logout } = useSession();
+  const mode = useStudentMode();
+  const instructor = me?.role === 'instructor';
   return (
-    <header class="topbar">
-      <a class="brand" href="/">
-        Biku Biku Learn
-      </a>
-      <nav class="topnav">
-        {STUDENT_LINKS.map((l) => (
-          <a href={l.href} class={isActive(l.href, path) ? 'active' : ''}>
-            <L k={l.k} />
-          </a>
-        ))}
-      </nav>
-      <div class="topbar-right">
-        {me?.role === 'instructor' && (
-          <a class="small" href="/admin">
-            Admin
-          </a>
-        )}
-        <span class="whoami" title={me?.username}>
-          {me?.username}
-        </span>
-        <button type="button" class="btn btn-quiet" onClick={() => logout()}>
-          <L k="logout" />
+    <>
+      <header class="topbar">
+        <a class="brand" href="/">
+          Biku Biku Learn
+        </a>
+        <nav class="topnav">
+          {STUDENT_LINKS.map((l) => (
+            <a href={l.href} class={isActive(l.href, path) ? 'active' : ''}>
+              <L k={l.k} />
+            </a>
+          ))}
+        </nav>
+        <div class="topbar-right">
+          {instructor && !mode.on && (
+            <a class="small" href="/admin">
+              Admin
+            </a>
+          )}
+          <span class="whoami" title={me?.username}>
+            {me?.username}
+          </span>
+          <button type="button" class="btn btn-quiet" onClick={() => logout()}>
+            <L k="logout" />
+          </button>
+        </div>
+      </header>
+      {instructor && mode.on && <StudentModeBar />}
+    </>
+  );
+}
+
+interface ClassOption {
+  id: number;
+  name: string;
+  archived: number;
+}
+
+/** Instructor-only strip shown in student mode: pick a class, or go back. */
+function StudentModeBar() {
+  const mode = useStudentMode();
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  useEffect(() => {
+    get<{ classes: ClassOption[] }>('/admin/overview')
+      .then((r) => setClasses(r.classes))
+      .catch(() => setClasses([]));
+  }, []);
+  const shown = classes.filter((c) => !c.archived || c.id === mode.classId);
+  return (
+    <div class="student-mode-bar" role="note">
+      <span>
+        <strong>Student mode</strong> — this is what your students see. Words and comments you add here are private to you.
+      </span>
+      <span class="student-mode-actions">
+        <label class="student-mode-class">
+          Texts of
+          <select
+            value={String(mode.classId)}
+            onChange={(e) => setStudentModeClass(Number((e.target as HTMLSelectElement).value))}
+            aria-label="Show the texts of this class"
+          >
+            <option value="0">all classes</option>
+            {shown.map((c) => (
+              <option value={String(c.id)} key={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn-small"
+          onClick={() => {
+            setStudentMode(false);
+            navigate('/admin');
+          }}
+        >
+          Back to teacher view
         </button>
-      </div>
-    </header>
+      </span>
+    </div>
   );
 }
 
@@ -69,6 +130,17 @@ export function AdminNav({ path }: { path: string }) {
         ))}
       </nav>
       <div class="topbar-right">
+        <button
+          type="button"
+          class="btn btn-small"
+          title="See and use the app exactly as a student does"
+          onClick={() => {
+            setStudentMode(true);
+            navigate('/');
+          }}
+        >
+          Student mode
+        </button>
         <button type="button" class="btn btn-quiet" onClick={() => logout()}>
           Log out
         </button>

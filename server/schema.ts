@@ -137,6 +137,22 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 ) WITHOUT ROWID;
 `,
   },
+  {
+    // "My readings": texts a user added for themselves. The text itself is a
+    // normal row in `texts` (so the reader, pins and comments work unchanged);
+    // this table marks it as personal and says whose it is. A separate table
+    // (not a new column) keeps the migration idempotent.
+    version: 2,
+    name: 'personal_readings',
+    sql: `
+CREATE TABLE IF NOT EXISTS text_owners (
+  text_id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_text_owners_user ON text_owners (user_id, text_id);
+`,
+  },
 ];
 
 /** Split a migration into single statements (no semicolons inside our SQL strings). */

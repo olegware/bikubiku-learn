@@ -37,6 +37,7 @@ export function Reader({
   backHref = '/',
   focusComment,
   savePosition = true,
+  tools,
 }: {
   load: () => Promise<ReaderData>;
   readOnly?: boolean;
@@ -44,6 +45,8 @@ export function Reader({
   backHref?: string;
   focusComment?: number;
   savePosition?: boolean;
+  /** Extra buttons for the toolbar, given the loaded text. */
+  tools?: (text: TextData) => ComponentChildren;
 }) {
   const [data, setData] = useState<ReaderData | null>(null);
   const [error, setError] = useState('');
@@ -81,6 +84,7 @@ export function Reader({
       backHref={backHref}
       focusComment={focusComment}
       savePosition={savePosition && !readOnly}
+      tools={tools}
     />
   );
 }
@@ -107,6 +111,7 @@ function ReaderView({
   backHref,
   focusComment,
   savePosition,
+  tools,
 }: {
   data: ReaderData;
   readOnly: boolean;
@@ -114,6 +119,7 @@ function ReaderView({
   backHref: string;
   focusComment?: number;
   savePosition: boolean;
+  tools?: (text: TextData) => ComponentChildren;
 }) {
   const text = data.text;
   const parsed = useMemo(() => parseText(text.body), [text.body]);
@@ -669,6 +675,7 @@ function ReaderView({
         </a>
         <h1 class="reader-title">{text.title}</h1>
         <div class="reader-tools">
+          {tools?.(text)}
           <button
             type="button"
             class={`toggle${hoverOn ? ' on' : ''}`}

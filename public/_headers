@@ -9,3 +9,6 @@
 
 /dict/*
   Cache-Control: public, max-age=86400
+
+/ocr/*
+  Cache-Control: public, max-age=604800

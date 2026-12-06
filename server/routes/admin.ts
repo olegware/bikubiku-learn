@@ -4,9 +4,9 @@ import { DEFAULT_SHARED_PASSWORD } from '../env';
 import { bad, bool, idParam, int, intArray, notFound, readJson, str } from '../util';
 import { generateUniqueUsernames } from '../usernames';
 import { instructorUsername } from '../auth';
-import { MAX_TEXT_CHARS, parseText } from '../../shared/textformat';
-import { reanchorAll, type StoredAnnotation } from '../../shared/anchor';
+import { parseText } from '../../shared/textformat';
 import { COMMENT_COLUMNS, PIN_COLUMNS } from './student';
+import { deleteTextsStatements, NOT_PERSONAL, reanchorStatements, textBody, textTitle } from '../texts';
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -25,7 +25,7 @@ adminRoutes.get('/overview', async (c) => {
     db.prepare(
       `SELECT t.id, t.title, t.published, t.version, t.created_at, t.updated_at, length(t.body) AS chars,
               (SELECT json_group_array(tc.class_id) FROM text_classes tc WHERE tc.text_id = t.id) AS class_ids
-         FROM texts t ORDER BY t.created_at DESC LIMIT 500`,
+         FROM texts t WHERE ${NOT_PERSONAL} ORDER BY t.created_at DESC LIMIT 500`,
     ),
     db.prepare("SELECT COUNT(*) AS n FROM comments WHERE tag = 'question'"),
   ]);
@@ -56,6 +56,7 @@ adminRoutes.get('/classes/:id', async (c) => {
       .prepare(
         `SELECT u.id, u.username, u.display_name, u.disabled, u.last_login_at, u.created_at,
                 (SELECT COUNT(*) FROM reading_state r WHERE r.user_id = u.id) AS texts_opened,
+                (SELECT COUNT(*) FROM text_owners o WHERE o.user_id = u.id) AS reading_count,
                 (SELECT COUNT(*) FROM pins p WHERE p.user_id = u.id) AS pin_count,
                 (SELECT COUNT(*) FROM comments m WHERE m.user_id = u.id) AS comment_count,
                 (SELECT json_group_array(cm2.class_id) FROM class_members cm2 WHERE cm2.user_id = u.id) AS class_ids
@@ -203,13 +204,16 @@ adminRoutes.get('/students/:id', async (c) => {
       .bind(id),
     db
       .prepare(
-        `SELECT t.id, t.title, t.published, rs.first_opened_at, rs.last_opened_at,
+        `SELECT t.id, t.title, t.published, t.created_at, rs.first_opened_at, rs.last_opened_at,
                 (SELECT COUNT(*) FROM pins p WHERE p.user_id = ?1 AND p.text_id = t.id) AS pin_count,
-                (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id) AS comment_count
+                (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id) AS comment_count,
+                (o.user_id IS NOT NULL) AS personal
            FROM texts t
            LEFT JOIN reading_state rs ON rs.user_id = ?1 AND rs.text_id = t.id
+           LEFT JOIN text_owners o ON o.text_id = t.id
           WHERE t.id IN (SELECT tc.text_id FROM text_classes tc JOIN class_members cm ON cm.class_id = tc.class_id
                           WHERE cm.user_id = ?1)
+             OR t.id IN (SELECT text_id FROM text_owners WHERE user_id = ?1)
              OR rs.user_id IS NOT NULL
           ORDER BY t.created_at DESC`,
       )
@@ -291,7 +295,8 @@ adminRoutes.get('/students/:id/impact', async (c) => {
   const row = await c.env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM pins WHERE user_id = ?1) AS pins,
             (SELECT COUNT(*) FROM comments WHERE user_id = ?1) AS comments,
-            (SELECT COUNT(*) FROM reading_state WHERE user_id = ?1) AS texts_opened`,
+            (SELECT COUNT(*) FROM reading_state WHERE user_id = ?1) AS texts_opened,
+            (SELECT COUNT(*) FROM text_owners WHERE user_id = ?1) AS readings`,
   )
     .bind(id)
     .first();
@@ -304,6 +309,9 @@ adminRoutes.delete('/students/:id', async (c) => {
   const exists = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(id).first();
   if (!exists) throw notFound('Student not found');
   await db.batch([
+    // their own readings, and anything anyone attached to them
+    ...deleteTextsStatements(db, 'SELECT text_id FROM text_owners WHERE user_id = ?', id),
+    db.prepare('DELETE FROM text_owners WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM pins WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM reading_state WHERE user_id = ?').bind(id),
@@ -326,13 +334,10 @@ interface TextInput {
 }
 
 function textInput(body: Record<string, unknown>): TextInput {
-  const text = str(body.body, 'body', { max: MAX_TEXT_CHARS * 2, min: 1 });
-  if (parseText(text).plain.length > MAX_TEXT_CHARS) throw bad(`The text is too long (max ${MAX_TEXT_CHARS} characters).`);
-  if (text.length > MAX_TEXT_CHARS + 10_000) throw bad(`The text is too long (max ${MAX_TEXT_CHARS} characters).`);
   return {
-    title: str(body.title, 'title', { max: 200, min: 1 }).trim(),
+    title: textTitle(body.title),
     notes_ja: str(body.notes_ja, 'notes_ja', { max: 5000, optional: true }).trim(),
-    body: text,
+    body: textBody(body.body),
     class_ids: intArray(body.class_ids, 'class_ids'),
     published: bool(body.published) ? 1 : 0,
   };
@@ -369,7 +374,8 @@ adminRoutes.get('/texts/:id', async (c) => {
   const id = idParam(c);
   const db = c.env.DB;
   const [text, classes, stats] = await db.batch([
-    db.prepare('SELECT * FROM texts WHERE id = ?').bind(id),
+    // students' own readings are not edited from here
+    db.prepare(`SELECT * FROM texts t WHERE t.id = ? AND ${NOT_PERSONAL}`).bind(id),
     db.prepare('SELECT class_id FROM text_classes WHERE text_id = ?').bind(id),
     db.prepare(
       `SELECT (SELECT COUNT(*) FROM pins WHERE text_id = ?1) AS pins,
@@ -389,7 +395,10 @@ adminRoutes.put('/texts/:id', async (c) => {
   const id = idParam(c);
   const input = textInput(await readJson(c));
   const db = c.env.DB;
-  const current = await db.prepare('SELECT body, version FROM texts WHERE id = ?').bind(id).first<{ body: string; version: number }>();
+  const current = await db
+    .prepare(`SELECT t.body, t.version FROM texts t WHERE t.id = ? AND ${NOT_PERSONAL}`)
+    .bind(id)
+    .first<{ body: string; version: number }>();
   if (!current) throw notFound('Text not found');
   const now = Date.now();
   const oldPlain = parseText(current.body).plain;
@@ -404,34 +413,11 @@ adminRoutes.put('/texts/:id', async (c) => {
     ...classLinks(db, id, input.class_ids),
   ];
 
-  const summary = { kept: 0, moved: 0, detached: 0 };
+  let summary = { kept: 0, moved: 0, detached: 0 };
   if (changed) {
-    const [pins, comments] = await db.batch([
-      db.prepare('SELECT id, start, "end", quote, prefix, suffix, detached FROM pins WHERE text_id = ?').bind(id),
-      db.prepare('SELECT id, start, "end", quote, prefix, suffix, detached FROM comments WHERE text_id = ?').bind(id),
-    ]);
-    for (const [table, rows] of [
-      ['pins', pins.results],
-      ['comments', comments.results],
-    ] as const) {
-      const r = reanchorAll(rows as unknown as StoredAnnotation[], oldPlain, newPlain);
-      summary.kept += r.kept;
-      summary.moved += r.moved;
-      summary.detached += r.detached;
-      if (r.updates.length === 0) continue;
-      const payload = r.updates.map((u) => ({ id: u.id, s: u.start, e: u.end, p: u.prefix, x: u.suffix, d: u.detached }));
-      stmts.push(
-        db
-          .prepare(
-            `UPDATE ${table} SET start = json_extract(j.value, '$.s'), "end" = json_extract(j.value, '$.e'),
-                    prefix = json_extract(j.value, '$.p'), suffix = json_extract(j.value, '$.x'),
-                    detached = json_extract(j.value, '$.d'), text_version = ?2
-               FROM json_each(?1) AS j
-              WHERE ${table}.id = json_extract(j.value, '$.id')`,
-          )
-          .bind(JSON.stringify(payload), version),
-      );
-    }
+    const r = await reanchorStatements(db, id, oldPlain, newPlain, version);
+    stmts.push(...r.stmts);
+    summary = r.summary;
   }
   await db.batch(stmts);
   return c.json({ ok: true, version, changed, reanchor: summary });
@@ -444,7 +430,7 @@ adminRoutes.post('/texts/:id/duplicate', async (c) => {
   const row = await db
     .prepare(
       `INSERT INTO texts (title, notes_ja, body, version, published, created_at, updated_at)
-       SELECT title || ' (copy)', notes_ja, body, 1, 0, ?2, ?2 FROM texts WHERE id = ?1 RETURNING id`,
+       SELECT t.title || ' (copy)', t.notes_ja, t.body, 1, 0, ?2, ?2 FROM texts t WHERE t.id = ?1 AND ${NOT_PERSONAL} RETURNING id`,
     )
     .bind(id, now)
     .first<{ id: number }>();
@@ -459,13 +445,8 @@ adminRoutes.post('/texts/:id/duplicate', async (c) => {
 adminRoutes.delete('/texts/:id', async (c) => {
   const id = idParam(c);
   const db = c.env.DB;
-  await db.batch([
-    db.prepare('DELETE FROM pins WHERE text_id = ?').bind(id),
-    db.prepare('DELETE FROM comments WHERE text_id = ?').bind(id),
-    db.prepare('DELETE FROM reading_state WHERE text_id = ?').bind(id),
-    db.prepare('DELETE FROM text_classes WHERE text_id = ?').bind(id),
-    db.prepare('DELETE FROM texts WHERE id = ?').bind(id),
-  ]);
+  // a student's own reading is theirs to delete, not removed from here
+  await db.batch(deleteTextsStatements(db, `SELECT t.id FROM texts t WHERE t.id = ? AND ${NOT_PERSONAL}`, id));
   return c.json({ ok: true });
 });
 

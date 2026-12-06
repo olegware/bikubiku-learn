@@ -52,6 +52,19 @@ export function Help() {
 
       <section class="help-step">
         <h2>
+          <span lang="ja">自分の文章を読む</span> <span class="en">Read your own texts</span>
+        </h2>
+        <p lang="ja">
+          ホームの「自分の文章」→「文章を追加」で、教科書やプリントのページを写真で読み取るか、文章を貼り付けます。読み取った文字はまちがえることがあるので、確認してから保存しましょう。保存した文章も、先生の文章と同じように辞書・単語の保存・コメントが使えます。
+        </p>
+        <p class="en">
+          On Home, under “My readings”, press “Add a reading” to scan a textbook page with your camera or paste text. Scanning can make mistakes, so check the text
+          before saving. Your own readings work just like your teacher’s texts: dictionary, saved words and comments.
+        </p>
+      </section>
+
+      <section class="help-step">
+        <h2>
           <span lang="ja">便利な機能</span> <span class="en">Tips</span>
         </h2>
         <ul lang="ja">
