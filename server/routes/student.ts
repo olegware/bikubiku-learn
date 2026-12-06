@@ -235,23 +235,42 @@ studentRoutes.post('/texts/:id/pins', async (c) => {
     .first();
   if (existing) return c.json({ pin: existing });
 
-  const pin = await db
-    .prepare(
-      `INSERT INTO pins (user_id, text_id, lemma, surface, start, "end", quote, prefix, suffix, text_version,
-                         meaning, level, sentence, detached, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
-       RETURNING ${PIN_COLUMNS}`,
-    )
-    .bind(user.id, id, lemma, a.quote, start, end, a.quote, a.prefix, a.suffix, text.version, meaning, level, sentence, Date.now())
-    .first();
-  return c.json({ pin }, 201);
+  const now = Date.now();
+  const [inserted] = await db.batch([
+    db
+      .prepare(
+        `INSERT INTO pins (user_id, text_id, lemma, surface, start, "end", quote, prefix, suffix, text_version,
+                           meaning, level, sentence, detached, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+         RETURNING ${PIN_COLUMNS}`,
+      )
+      .bind(user.id, id, lemma, a.quote, start, end, a.quote, a.prefix, a.suffix, text.version, meaning, level, sentence, now),
+    // every saved word is a review card; saving it again brings a removed or "覚えた" card back
+    db
+      .prepare(
+        `INSERT INTO review_cards (user_id, lemma, due, created_at) VALUES (?1, ?2, ?3, ?3)
+         ON CONFLICT (user_id, lemma) DO UPDATE SET suspended = 0 WHERE suspended != 0`,
+      )
+      .bind(user.id, lemma, now),
+  ]);
+  return c.json({ pin: inserted.results[0] }, 201);
 });
 
 studentRoutes.delete('/pins/:id', async (c) => {
   const user = c.get('user');
   const id = idParam(c);
-  const res = await c.env.DB.prepare('DELETE FROM pins WHERE id = ? AND user_id = ?').bind(id, user.id).run();
-  if (!res.meta.changes) throw notFound('Pin not found');
+  const db = c.env.DB;
+  const gone = await db.prepare('DELETE FROM pins WHERE id = ? AND user_id = ? RETURNING lemma').bind(id, user.id).first<{ lemma: string }>();
+  if (!gone) throw notFound('Pin not found');
+  // the word left the 単語帳 everywhere: its card leaves the review (its history is kept)
+  await db
+    .prepare(
+      `UPDATE review_cards SET suspended = 2
+        WHERE user_id = ?1 AND lemma = ?2 AND suspended = 0
+          AND NOT EXISTS (SELECT 1 FROM pins WHERE user_id = ?1 AND lemma = ?2)`,
+    )
+    .bind(user.id, gone.lemma)
+    .run();
   return c.json({ ok: true });
 });
 

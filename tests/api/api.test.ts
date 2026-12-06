@@ -464,6 +464,112 @@ describe('replies and lesson prep', () => {
   });
 });
 
+describe('review (FSRS)', () => {
+  const PLAIN = 'Library Day\n\nOn Monday, Ken went to the big library. He needed to look up a word.\n\nThe library was busy, and the word was easy.';
+  let r: string;
+  let reviewer: { id: number; username: string };
+  const pins: Record<string, number> = {};
+
+  beforeAll(async () => {
+    reviewer = (await call('POST', `/admin/classes/${classA}/students`, { names: ['Reviewer'] }, { cookie: teacher })).body.students[0];
+    r = await login(reviewer.username, 'shared-test-pw', '10.8.8.1');
+    for (const [w, lemma, meaning] of [
+      ['library', 'library', '図書館'],
+      ['needed', 'need', '必要とする'],
+      ['busy', 'busy', '忙しい'],
+    ]) {
+      const p = await call('POST', `/texts/${textA}/pins`, { lemma, ...span(PLAIN, w), meaning, level: 'A1', sentence: `sentence with ${w}` }, { cookie: r });
+      pins[lemma] = p.body.pin.id;
+    }
+  });
+
+  const queue = async () => (await call('GET', '/review/queue', undefined, { cookie: r })).body;
+  const summary = async () => (await call('GET', '/review/summary', undefined, { cookie: r })).body;
+
+  it('every saved word becomes a new card with its sentence', async () => {
+    const s = await summary();
+    expect(s).toMatchObject({ has_cards: true, new: 3, due: 0, done_today: 0, streak: 0 });
+    const q = await queue();
+    expect(q.cards.map((c: { lemma: string }) => c.lemma)).toEqual(['library', 'need', 'busy']);
+    expect(q.cards[0]).toMatchObject({ state: 0, info: { meaning: '図書館', sentence: 'sentence with library', quote: 'library' } });
+    expect(Object.keys(q.cards[0].preview)).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('answering moves a card through learning to review, logging every answer', async () => {
+    const card = (await queue()).cards[0];
+    const a1 = await call('POST', `/review/${card.id}/answer`, { rating: 3, duration_ms: 2500 }, { cookie: r });
+    expect(a1.status).toBe(200);
+    expect(a1.body.card.state).toBe(1); // learning: back in 10 minutes
+    expect(a1.body.card.due - a1.body.now).toBe(10 * 60_000);
+    const a2 = await call('POST', `/review/${card.id}/answer`, { rating: 4 }, { cookie: r });
+    expect(a2.body.card.state).toBe(2); // review: days later
+    expect(a2.body.card.due - a2.body.now).toBeGreaterThan(86_400_000);
+    const logs = await env.DB.prepare('SELECT rating, state, duration_ms FROM review_logs WHERE card_id = ? ORDER BY id').bind(card.id).all();
+    expect(logs.results).toEqual([
+      { rating: 3, state: 0, duration_ms: 2500 },
+      { rating: 4, state: 1, duration_ms: 0 },
+    ]);
+    const s = await summary();
+    expect(s).toMatchObject({ done_today: 2, streak: 1, new: 2 });
+  });
+
+  it('respects the daily limit for new cards', async () => {
+    await call('PUT', '/me/settings', { settings: { reviewNew: 2 } }, { cookie: r });
+    let q = await queue();
+    expect(q.cards.filter((c: { state: number }) => c.state === 0)).toHaveLength(1); // one of two already used today
+    await call('POST', `/review/${q.cards.find((c: { state: number }) => c.state === 0).id}/answer`, { rating: 1 }, { cookie: r });
+    q = await queue();
+    expect(q.cards.filter((c: { state: number }) => c.state === 0)).toHaveLength(0);
+    // the card answered もう一度 is still in today's queue (learning)
+    expect(q.cards.filter((c: { state: number }) => c.state === 1)).toHaveLength(1);
+    await call('PUT', '/me/settings', { settings: {} }, { cookie: r });
+  });
+
+  it('rejects bad answers and other people’s cards', async () => {
+    const card = (await queue()).cards[0];
+    expect((await call('POST', `/review/${card.id}/answer`, { rating: 5 }, { cookie: r })).status).toBe(400);
+    const other = await login(studentA2.username, 'shared-test-pw', '10.8.8.2');
+    expect((await call('POST', `/review/${card.id}/answer`, { rating: 3 }, { cookie: other })).status).toBe(404);
+    expect((await call('POST', `/review/${card.id}/suspend`, { suspended: true }, { cookie: other })).status).toBe(404);
+  });
+
+  it('覚えた takes a card out; saving the word again brings it back', async () => {
+    const busy = (await queue()).cards.find((c: { lemma: string }) => c.lemma === 'busy');
+    await call('POST', `/review/${busy.id}/suspend`, { suspended: true }, { cookie: r });
+    expect((await queue()).cards.map((c: { lemma: string }) => c.lemma)).not.toContain('busy');
+    await call('POST', `/texts/${textA}/pins`, { lemma: 'busy', start: PLAIN.lastIndexOf('easy'), end: PLAIN.lastIndexOf('easy') + 4 }, { cookie: r });
+    const card = await env.DB.prepare('SELECT suspended FROM review_cards WHERE id = ?').bind(busy.id).first<{ suspended: number }>();
+    expect(card!.suspended).toBe(0);
+  });
+
+  it('removing the last saved copy of a word takes its card out of review, keeping its history', async () => {
+    await call('DELETE', `/pins/${pins.library}`, undefined, { cookie: r });
+    const card = await env.DB.prepare("SELECT suspended, reps FROM review_cards WHERE user_id = ? AND lemma = 'library'")
+      .bind(reviewer.id)
+      .first<{ suspended: number; reps: number }>();
+    expect(card).toEqual({ suspended: 2, reps: 2 });
+    expect((await queue()).cards.map((c: { lemma: string }) => c.lemma)).not.toContain('library');
+  });
+
+  it('the teacher sees review numbers in lesson prep', async () => {
+    const p = await call('GET', `/admin/students/${reviewer.id}/prep?range=all`, undefined, { cookie: teacher });
+    expect(p.body.review).toMatchObject({ answers: 3, days: 1, review_answers: 0 });
+    expect(p.body.review.cards).toBe(2); // library left the review
+    expect(p.body.review.struggling).toEqual([]); // no lapses yet (a lapse = forgetting a learned card)
+  });
+
+  it('deleting a student deletes their review data', async () => {
+    await call('DELETE', `/admin/students/${reviewer.id}`, undefined, { cookie: teacher });
+    const left = await env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM review_cards WHERE user_id = ?1) + (SELECT COUNT(*) FROM review_logs WHERE user_id = ?1)
+            + (SELECT COUNT(*) FROM review_days WHERE user_id = ?1) AS n`,
+    )
+      .bind(reviewer.id)
+      .first<{ n: number }>();
+    expect(left!.n).toBe(0);
+  });
+});
+
 describe('managing students', () => {
   it('a disabled student cannot sign in but keeps their data', async () => {
     await call('PATCH', `/admin/students/${studentA.id}`, { disabled: true }, { cookie: teacher });

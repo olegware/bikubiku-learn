@@ -21,6 +21,7 @@ import { Settings } from './pages/Settings';
 import { Help } from './pages/Help';
 import { Credits } from './pages/Credits';
 import { ReadingEditor } from './pages/ReadingEditor';
+import { Review } from './pages/Review';
 import { setStudentMode, useStudentMode } from './studentMode';
 
 type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => ComponentChildren;
@@ -28,6 +29,7 @@ type Page = (p: { params: Record<string, string>; query: URLSearchParams }) => C
 const studentRoutes: [string, Page][] = [
   ['/', () => <Home />],
   ['/read/:id', ({ params, query }) => <ReadPage id={params.id} focus={Number(query.get('c')) || undefined} />],
+  ['/review', () => <Review />],
   ['/readings/new', () => <ReadingEditor key="new" />],
   ['/readings/:id', ({ params }) => <ReadingEditor key={params.id} id={params.id} />],
   ['/comments', () => <MyComments />],

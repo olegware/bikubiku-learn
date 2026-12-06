@@ -52,6 +52,20 @@ export function Help() {
 
       <section class="help-step">
         <h2>
+          <span lang="ja">復習する</span> <span class="en">Review your words</span>
+        </h2>
+        <p lang="ja">
+          保存した単語は「復習」で練習できます。単語と例文を見て意味を思い出し、「答えを見る」を押します。思い出せなかったら「もう一度」、時間がかかったら「難しい」、思い出せたら「正解」、すぐ分かったら「簡単」。忘れそうなころにまた出てくるので、毎日少しずつ続けましょう（Anki と同じ FSRS という方法です）。
+        </p>
+        <p class="en">
+          Practise your saved words in “Review”. Look at the word and sentence, remember the meaning, then press “Show answer”. Choose Again if you
+          couldn’t remember, Hard if it took a while, Good if you remembered, Easy if you knew it at once. Words come back just before you would forget
+          them (FSRS, the method Anki uses), so a few minutes every day is best.
+        </p>
+      </section>
+
+      <section class="help-step">
+        <h2>
           <span lang="ja">自分の文章を読む</span> <span class="en">Read your own texts</span>
         </h2>
         <p lang="ja">

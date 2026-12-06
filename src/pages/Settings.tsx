@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { L } from '../components/Bi';
-import { FONT_SIZES, getSettings, onSettings, updateSettings, type Settings as S } from '../settings';
+import { FONT_SIZES, getSettings, onSettings, REVIEW_MAX_CHOICES, REVIEW_NEW_CHOICES, updateSettings, type Settings as S } from '../settings';
 import { canSpeak, speak } from '../reader/speech';
 import { useSession } from '../session';
 
@@ -86,6 +86,34 @@ export function Settings() {
           )}
         </div>
         {!canSpeak() && <p class="muted small">このブラウザは音声読み上げに対応していません。 / This browser cannot speak.</p>}
+      </section>
+
+      <section class="setting">
+        <h2>
+          <L k="reviewNewPerDay" />
+        </h2>
+        <div class="seg" role="radiogroup">
+          {REVIEW_NEW_CHOICES.map((n) => (
+            <label key={n} class={`seg-opt${s.reviewNew === n ? ' selected' : ''}`}>
+              <input type="radio" name="review-new" checked={s.reviewNew === n} onChange={() => set({ reviewNew: n })} />
+              {n}
+            </label>
+          ))}
+        </div>
+        <h2>
+          <L k="reviewMaxPerDay" />
+        </h2>
+        <div class="seg" role="radiogroup">
+          {REVIEW_MAX_CHOICES.map((n) => (
+            <label key={n} class={`seg-opt${s.reviewMax === n ? ' selected' : ''}`}>
+              <input type="radio" name="review-max" checked={s.reviewMax === n} onChange={() => set({ reviewMax: n })} />
+              {n}
+            </label>
+          ))}
+        </div>
+        <p class="muted small">
+          <L k="reviewHow" />
+        </p>
       </section>
 
       <section class="setting">

@@ -26,12 +26,20 @@ export function Home() {
   // in student mode the instructor can look at one class's texts
   const query = me?.role === 'instructor' && mode.classId ? `?class=${mode.classId}` : '';
 
+  const [review, setReview] = useState<ReviewSummary | null>(null);
+
   useEffect(() => {
     setTexts(null);
     get<{ texts: TextItem[] }>(`/texts${query}`)
       .then((r) => setTexts(r.texts))
       .catch((e) => setError(e.message));
   }, [query]);
+
+  useEffect(() => {
+    get<ReviewSummary>('/review/summary')
+      .then(setReview)
+      .catch(() => setReview(null));
+  }, []);
 
   const assigned = texts?.filter((t) => !t.personal) ?? [];
   const mine = texts?.filter((t) => t.personal) ?? [];
@@ -40,6 +48,7 @@ export function Home() {
     <main class="page">
       {error && <ErrorBox message={error} />}
       {!texts && !error && <Loading />}
+      {review && <ReviewPanel s={review} />}
       {texts && (
         <>
           <section class="section">
@@ -75,6 +84,57 @@ export function Home() {
         </>
       )}
     </main>
+  );
+}
+
+interface ReviewSummary {
+  due: number;
+  new: number;
+  done_today: number;
+  streak: number;
+  has_cards: boolean;
+}
+
+/** "今日の復習": what is waiting today, with one button to start. */
+function ReviewPanel({ s }: { s: ReviewSummary }) {
+  if (!s.has_cards) {
+    return (
+      <p class="review-panel review-panel-empty muted small">
+        <L k="reviewNoCards" />
+      </p>
+    );
+  }
+  const waiting = s.due + s.new;
+  return (
+    <section class="review-panel" aria-label="今日の復習 / Today's review">
+      <div class="review-panel-main">
+        <h2>
+          <L k="todayReview" inline />
+        </h2>
+        <p class="review-panel-counts" lang="ja">
+          <span>
+            <b>{s.due}</b> <L k="reviewCards" inline />
+          </span>
+          <span>
+            <b>{s.new}</b> <L k="newWords" inline />
+          </span>
+          {s.streak > 0 && (
+            <span>
+              <b>{s.streak}</b> <L k="streakDays" inline />
+            </span>
+          )}
+        </p>
+      </div>
+      {waiting > 0 ? (
+        <a class="btn btn-primary" href="/review">
+          <L k="startReview" inline />
+        </a>
+      ) : (
+        <span class="muted small" lang="ja">
+          <L k="reviewFinished" inline />
+        </span>
+      )}
+    </section>
   );
 }
 

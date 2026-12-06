@@ -9,6 +9,10 @@ import { COMMENT_COLUMNS, PIN_COLUMNS } from './student';
 import { deleteTextsStatements, NOT_PERSONAL, reanchorStatements, textBody, textTitle } from '../texts';
 import { MAX_REPLY_BODY, REPLY_COLUMNS, withReplies, type ReplyRow } from '../replies';
 import { sentenceAround } from '../../shared/anchor';
+import { nextDayStart } from '../review';
+
+/** Shift that makes a review day start at 04:00 Japan time (see server/review.ts). */
+const DAY_OFFSET_SQL = (9 - 4) * 3_600_000;
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -322,6 +326,9 @@ adminRoutes.delete('/students/:id', async (c) => {
     db.prepare('DELETE FROM text_owners WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM comment_replies WHERE comment_id IN (SELECT id FROM comments WHERE user_id = ?)').bind(id),
     db.prepare('DELETE FROM lesson_marks WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM review_logs WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM review_cards WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM review_days WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM student_notes WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM pins WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id),
@@ -565,7 +572,7 @@ adminRoutes.get('/students/:id/prep', async (c) => {
     range === 'all' ? 0 : range === '30' ? now - 30 * DAY : range === '7' ? now - 7 * DAY : (lastLesson ?? now - 7 * DAY);
 
   const commentsSince = 'SELECT id FROM comments WHERE user_id = ?1 AND (created_at >= ?2 OR updated_at >= ?2)';
-  const [notes, texts, words, comments, replies] = await db.batch([
+  const [notes, texts, words, comments, replies, reviewLog, reviewCards, struggling] = await db.batch([
     db.prepare('SELECT body, updated_at FROM student_notes WHERE user_id = ?').bind(id),
     db
       .prepare(
@@ -602,6 +609,35 @@ adminRoutes.get('/students/:id/prep', async (c) => {
       )
       .bind(id, since),
     db.prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (${commentsSince})`).bind(id, since),
+    // review in the period; "remembered" counts answers on cards that were already learned
+    // (state 2 = Review), the same way Anki reports true retention
+    db
+      .prepare(
+        `SELECT COUNT(*) AS answers,
+                COALESCE(SUM(CASE WHEN state = 2 THEN 1 ELSE 0 END), 0) AS review_answers,
+                COALESCE(SUM(CASE WHEN state = 2 AND rating > 1 THEN 1 ELSE 0 END), 0) AS remembered,
+                COUNT(DISTINCT CAST((review_at + ${DAY_OFFSET_SQL}) / 86400000 AS INTEGER)) AS days
+           FROM review_logs WHERE user_id = ?1 AND review_at >= ?2`,
+      )
+      .bind(id, since),
+    db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM review_cards WHERE user_id = ?1 AND suspended = 0 AND state IN (1, 2, 3) AND due < ?2) AS due,
+                (SELECT COUNT(*) FROM review_cards WHERE user_id = ?1 AND suspended = 0) AS cards,
+                (SELECT COUNT(*) FROM review_cards WHERE user_id = ?1 AND suspended = 0 AND state = 0) AS unseen`,
+      )
+      .bind(id, nextDayStart(now)),
+    db
+      .prepare(
+        `SELECT c.lemma, c.lapses, c.reps,
+                (SELECT p.meaning FROM pins p WHERE p.user_id = c.user_id AND p.lemma = c.lemma LIMIT 1) AS meaning,
+                (SELECT p.level FROM pins p WHERE p.user_id = c.user_id AND p.lemma = c.lemma LIMIT 1) AS level
+           FROM review_cards c
+          WHERE c.user_id = ?1 AND c.suspended = 0 AND c.lapses > 0
+          ORDER BY c.lapses DESC, c.reps DESC
+          LIMIT 10`,
+      )
+      .bind(id),
   ]);
 
   // the whole sentence around each comment, so the teacher sees the context
@@ -630,6 +666,11 @@ adminRoutes.get('/students/:id/prep', async (c) => {
     texts: texts.results,
     words: words.results,
     comments: withReplies(withSentence, replies.results as ReplyRow[]),
+    review: {
+      ...(reviewLog.results[0] as { answers: number; review_answers: number; remembered: number; days: number }),
+      ...(reviewCards.results[0] as { due: number; cards: number; unseen: number }),
+      struggling: struggling.results,
+    },
   });
 });
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { del, get, post, put } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { TeacherReplies } from '../components/Replies';
+import { InContext } from '../components/InContext';
 import { downloadCsv, formatDate, formatDateTime } from '../format';
 import { Level } from '../reader/EntryView';
 import type { Reply } from '../reader/types';
@@ -23,18 +24,6 @@ interface PrepComment {
   replies: Reply[];
 }
 
-/** The sentence with the student's selection in bold (or just the selection). */
-function InContext({ sentence, quote }: { sentence: string; quote: string }) {
-  const at = sentence ? sentence.indexOf(quote) : -1;
-  if (at < 0) return <>{quote.length > 240 ? `${quote.slice(0, 240)}…` : quote}</>;
-  return (
-    <>
-      {sentence.slice(0, at)}
-      <b>{quote}</b>
-      {sentence.slice(at + quote.length)}
-    </>
-  );
-}
 interface PrepWord {
   id: number;
   text_id: number;
@@ -64,6 +53,67 @@ interface Prep {
   texts: PrepText[];
   words: PrepWord[];
   comments: PrepComment[];
+  review: {
+    answers: number;
+    review_answers: number;
+    remembered: number;
+    days: number;
+    due: number;
+    cards: number;
+    unseen: number;
+    struggling: { lemma: string; lapses: number; reps: number; meaning: string | null; level: string | null }[];
+  };
+}
+
+/** Word review (復習) numbers for the period, and the words most often forgotten. */
+function ReviewStats({ r, name }: { r: Prep['review']; name: string }) {
+  const pct = r.review_answers > 0 ? Math.round((100 * r.remembered) / r.review_answers) : null;
+  return (
+    <div class="prep-review">
+      <h3>Word review (復習)</h3>
+      {r.cards === 0 ? (
+        <p class="empty">{name} has no saved words to review yet.</p>
+      ) : (
+        <>
+          <p class="prep-review-numbers">
+            <span>
+              <b>{r.answers}</b> answer{r.answers === 1 ? '' : 's'} on <b>{r.days}</b> day{r.days === 1 ? '' : 's'}
+            </span>
+            <span title="Share of answers on already-learned words that were not もう一度 (Anki's “true retention”)">
+              remembered <b>{pct === null ? '—' : `${pct}%`}</b>
+              {pct !== null && <span class="muted"> of learned words</span>}
+            </span>
+            <span>
+              <b>{r.due}</b> due today
+            </span>
+            <span>
+              <b>{r.cards}</b> words in review ({r.unseen} not started)
+            </span>
+          </p>
+          {r.struggling.length > 0 && (
+            <>
+              <p class="muted small">Words {name} keeps forgetting (times forgotten after learning them):</p>
+              <table class="table prep-words">
+                <tbody>
+                  {r.struggling.map((w) => (
+                    <tr key={w.lemma}>
+                      <td class="prep-word">
+                        <b lang="en">{w.lemma}</b> <Level level={w.level ?? undefined} />
+                      </td>
+                      <td lang="ja" class="small">
+                        {w.meaning}
+                      </td>
+                      <td class="num">{w.lapses}×</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
 
 const LEVEL_ORDER = ['C2', 'C1', 'B2', 'B1', 'A2', 'A1'];
@@ -245,6 +295,7 @@ export function LessonPrep({ studentId }: { studentId: number }) {
         </div>
 
         <div class="prep-col">
+          <ReviewStats r={data.review} name={name} />
           <div class="section-head">
             <h3>Words saved ({words.length})</h3>
             {words.length > 0 && (

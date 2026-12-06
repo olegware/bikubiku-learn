@@ -73,6 +73,17 @@ Click **Student mode** at the top right of the instructor area to use the whole 
 - **Before the lesson** (top of each student's page; on a class with one student there is a **Before the lesson →** button). Everything the student did since your last lesson: their questions and わからない comments with the whole sentence, the words they saved (hardest first, with **Copy list** and **CSV**), and the texts they opened. Your private notes for the next lesson are saved there too. After the lesson press **Lesson done — start a new period**; the next summary starts from then (**Undo** if pressed by mistake). You can also look at the last 7 or 30 days, or everything.
 - **For bigger classes**, **Reports** shows, for a text and class, the **sentences students found hard** (marked わからない or 質問), most students first, with what each student wrote — a ready list of what to go over in class.
 
+### Review (復習) — built-in flashcards
+
+Every word a student saves becomes a flashcard automatically (words saved before this feature were added too). **復習 / Review** in the menu, and **今日の復習** on Home, show today's cards:
+
+- the front shows the word, a pronunciation button and the student's own sentence from the text; **答えを見る** shows the meaning and the full dictionary entry;
+- four buttons like Anki — **もう一度 / 難しい / 正解 / 簡単** — each showing when the card will come back (for example 1分, 10分, 3日); on a computer Space and the keys 1–4 work;
+- scheduling uses **FSRS-6**, the algorithm in current Anki, with Anki's default settings (90% target, learning steps of 1 and 10 minutes); the review day starts at 04:00 Japan time;
+- students start with **10 new words a day** and up to 100 reviews (changeable in 設定); **もう覚えた** takes a word out of review (saving it again brings it back); removing a word from 単語帳 also removes its card, keeping its history.
+
+In **Before the lesson** you see, for the period: how many cards the student answered and on how many days, how much they remembered of words they had already learned (Anki's "true retention"), how many cards are due, and the words they keep forgetting.
+
 ### My readings (texts students add themselves)
 
 On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
@@ -191,8 +202,8 @@ Design decisions made while building are listed at the end of [SPEC.md](SPEC.md)
 
 ## Roadmap (not built yet)
 
-- Spaced-repetition flashcards / a short daily quiz from My words (sentence with the word blanked out).
-- 英検 grades next to CEFR levels; a difficulty check (level profile, words to pre-teach) when adding a text.
+- Accurate word and text levels for 大学受験 (see `docs/plan-review-and-levels.md`, Part B).
+- Review: Japanese → English cards as an option; class-wide review summary; fitting FSRS parameters per student once enough reviews exist.
 - A live "stuck words" screen for the projector (needs look-ups to be recorded, not only saved words).
 - Optional sentence translation per text.
 - Read-aloud with word highlighting, or teacher-recorded audio.

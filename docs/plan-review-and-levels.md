@@ -29,6 +29,8 @@ Everything under "Verified facts" was checked against the sources listed. Anythi
 
 ## Part A — Built-in review (復習)
 
+**Status: built 2026-12-06** (see SPEC.md "Built-in review"). Not yet done from this part: the class-wide review summary in Reports, a per-class default for the daily limits, Japanese → English cards, fitting personal FSRS parameters.
+
 **Why:** students won't export to Anki; retrieval practice with spacing is the best-supported way to remember vocabulary.
 
 - **Algorithm:** FSRS-6 via `ts-fsrs@5.4.2` (exact pin), run **on the server** (Worker) so every device agrees and results can't be edited in the browser. `request_retention 0.9`, fuzz on, Anki's default learning steps. Every review is logged with everything the optimizer needs, so per-student parameters can be fitted later (FSRS's optimizer needs a few hundred to a thousand reviews; until then, default parameters — as Anki does).

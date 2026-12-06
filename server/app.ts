@@ -5,6 +5,7 @@ import { loadSession } from './auth';
 import { authRoutes } from './routes/auth';
 import { studentRoutes } from './routes/student';
 import { adminRoutes } from './routes/admin';
+import { reviewRoutes } from './routes/review';
 import { HttpError } from './util';
 
 const app = new Hono<AppEnv>().basePath('/api');
@@ -90,6 +91,7 @@ app.use('/admin/*', async (c, next) => {
 
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/auth', authRoutes);
+app.route('/review', reviewRoutes);
 app.route('/', studentRoutes);
 app.route('/admin', adminRoutes);
 

@@ -97,7 +97,7 @@ test.describe('student mode', () => {
     await page.getByRole('button', { name: 'Student mode' }).click();
     await page.waitForURL('/');
     await expect(page.locator('.student-mode-bar')).toBeVisible();
-    await expect(page.locator('.topnav a')).toHaveCount(5); // the student menu
+    await expect(page.locator('.topnav a')).toHaveCount(6); // the student menu
     await expect(page.locator('.text-item-title', { hasText: 'A Rainy Saturday' })).toBeVisible();
     await expect(page.getByRole('link', { name: /文章を追加/ })).toBeVisible();
 

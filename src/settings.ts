@@ -8,6 +8,10 @@ export interface Settings {
   hoverDefault: boolean;
   dottedUnderline: boolean;
   tourDone: boolean;
+  /** Review: new words per day (the server reads this too). */
+  reviewNew: number;
+  /** Review: most review cards per day. */
+  reviewMax: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,7 +22,12 @@ export const DEFAULT_SETTINGS: Settings = {
   hoverDefault: true,
   dottedUnderline: true,
   tourDone: false,
+  reviewNew: 10,
+  reviewMax: 100,
 };
+
+export const REVIEW_NEW_CHOICES = [5, 10, 20, 30];
+export const REVIEW_MAX_CHOICES = [50, 100, 200];
 
 export const FONT_SIZES = [16, 19, 22, 26];
 export const LINE_SPACINGS = [1.55, 1.8, 2.1];

@@ -25,7 +25,7 @@ export default async function globalSetup() {
   await call('POST', '/auth/login', { username: CREDS.teacher, password: CREDS.teacherPw });
   const { class: cls } = await call('POST', '/admin/classes', { name: 'E2E class' });
   const { students } = await call('POST', `/admin/classes/${cls.id}/students`, {
-    names: ['Desktop student', 'Phone student', 'Tablet student', 'Edit student', 'Reading student'],
+    names: ['Desktop student', 'Phone student', 'Tablet student', 'Edit student', 'Reading student', 'Review student'],
   });
   const body = readFileSync(path.join(HERE, '..', 'scripts', 'data', 'sample-text.md'), 'utf8');
   const { id } = await call('POST', '/admin/texts', {

@@ -24,7 +24,8 @@
     "hono": "4.13.23",
     "preact": "10.29.8",
     "qrcode-generator": "2.0.4",
-    "tesseract.js": "7.0.0"
+    "tesseract.js": "7.0.0",
+    "ts-fsrs": "5.4.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",

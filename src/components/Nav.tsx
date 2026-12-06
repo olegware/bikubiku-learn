@@ -9,6 +9,7 @@ import type { Key } from '../i18n';
 
 const STUDENT_LINKS: { href: string; k: Key }[] = [
   { href: '/', k: 'home' },
+  { href: '/review', k: 'review' },
   { href: '/words', k: 'words' },
   { href: '/comments', k: 'comments' },
   { href: '/settings', k: 'settings' },

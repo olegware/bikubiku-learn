@@ -11,6 +11,7 @@ export const T = {
 
   // navigation
   home: { ja: 'ホーム', en: 'Home' },
+  review: { ja: '復習', en: 'Review' },
   words: { ja: '単語帳', en: 'My words' },
   comments: { ja: 'コメント', en: 'My comments' },
   settings: { ja: '設定', en: 'Settings' },
@@ -213,6 +214,44 @@ export const T = {
   next: { ja: '次へ', en: 'Next' },
   done: { ja: 'はじめる', en: 'Start' },
   skip: { ja: 'スキップ', en: 'Skip' },
+
+  // review (built-in spaced repetition)
+  todayReview: { ja: '今日の復習', en: "Today's review" },
+  reviewCards: { ja: '復習', en: 'to review' },
+  newWords: { ja: '新しい単語', en: 'new words' },
+  streakDays: { ja: '日連続', en: 'day streak' },
+  startReview: { ja: '復習する', en: 'Start' },
+  reviewNoCards: {
+    ja: '単語をダブルクリック（タップ）で保存すると、ここで復習できます。',
+    en: 'Save words (double-click or double-tap) to review them here.',
+  },
+  showAnswer: { ja: '答えを見る', en: 'Show answer' },
+  gradeAgain: { ja: 'もう一度', en: 'Again' },
+  gradeHard: { ja: '難しい', en: 'Hard' },
+  gradeGood: { ja: '正解', en: 'Good' },
+  gradeEasy: { ja: '簡単', en: 'Easy' },
+  gradeHelp: {
+    ja: '思い出せなかった→もう一度 ／ 時間がかかった→難しい ／ 思い出せた→正解 ／ すぐ分かった→簡単',
+    en: "Couldn't remember → Again · Took a while → Hard · Remembered → Good · Instantly → Easy",
+  },
+  iKnowThis: { ja: 'もう覚えた（復習しない）', en: "I know this — don't review" },
+  removedFromReview: { ja: '復習から外しました', en: 'Removed from review' },
+  undo: { ja: '元に戻す', en: 'Undo' },
+  reviewLeft: { ja: '残り', en: 'left' },
+  reviewDoneToday: { ja: '今日', en: 'today' },
+  reviewFinished: { ja: '今日の復習は終わりました', en: "You're done for today" },
+  reviewFinishedHelp: {
+    ja: '次の復習の時期になると、またここに出てきます。新しく保存した単語も、毎日少しずつ出てきます。',
+    en: 'Words come back here when it is time to review them. New saved words are added a few each day.',
+  },
+  reviewSettings: { ja: '復習', en: 'Review' },
+  reviewNewPerDay: { ja: '1日に覚える新しい単語', en: 'New words per day' },
+  reviewMaxPerDay: { ja: '1日の復習の上限', en: 'Most reviews per day' },
+  reviewHow: {
+    ja: '保存した単語は、忘れそうなころに出てきます（Anki と同じ FSRS という方法です）。',
+    en: 'Saved words come back just before you would forget them (FSRS, the method Anki uses).',
+  },
+  listenWord: { ja: '発音', en: 'Listen' },
 
   // errors
   error: { ja: 'エラーが発生しました。', en: 'Something went wrong.' },
