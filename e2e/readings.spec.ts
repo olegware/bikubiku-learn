@@ -9,18 +9,21 @@ test.describe('my readings', () => {
     await page.getByRole('link', { name: /文章を追加/ }).click();
     await page.waitForURL('/readings/new');
     await page.fill('#reading-body', 'Mia planted a tree in the garden.\n\nIt grew tall in the summer.');
-    await page.getByRole('button', { name: /保存して読む/ }).click();
+    // the title is typed by the student; saving needs it
+    const save = page.getByRole('button', { name: /保存して読む/ });
+    await expect(save).toBeDisabled();
+    await page.fill('input[name=title]', 'Garden story');
+    await save.click();
     await page.waitForURL(/\/read\/\d+$/);
     await page.waitForSelector('.text .w');
     const skip = page.locator('.tour .btn-quiet');
     if (await skip.count()) await skip.click();
-    // the title was made from the first line
-    await expect(page.locator('.reader-title')).toHaveText('Mia planted a tree in the garden');
+    await expect(page.locator('.reader-title')).toHaveText('Garden story');
     await expect(page.locator('.text .w', { hasText: /^planted$/ })).toBeVisible();
 
     // it is listed on Home under My readings, with an edit link
     await page.goto('/');
-    const row = page.locator('.my-readings .text-row', { hasText: 'Mia planted a tree' });
+    const row = page.locator('.my-readings .text-row', { hasText: 'Garden story' });
     await expect(row).toBeVisible();
     await row.getByRole('link', { name: /編集/ }).click();
     await page.waitForURL(/\/readings\/\d+$/);
@@ -28,16 +31,18 @@ test.describe('my readings', () => {
     page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: /この文章を削除/ }).click();
     await page.waitForURL('/');
-    await expect(page.locator('.my-readings .text-row', { hasText: 'Mia planted a tree' })).toHaveCount(0);
+    await expect(page.locator('.my-readings .text-row', { hasText: 'Garden story' })).toHaveCount(0);
   });
 
-  test('scanning a photo of a page fills in the text', async ({ page, browser, isMobile }) => {
+  test('scanning an upside-down photo: rotate it, box only the wanted text, read it', async ({ page, browser, isMobile }) => {
     test.skip(isMobile, 'the OCR engine is the same on every screen size; run it once');
     test.setTimeout(120_000);
-    // make a "photo" of a printed page: a screenshot of some text
-    const paper = await browser.newPage({ viewport: { width: 1000, height: 500 } });
+    // a "photo" of a printed page taken upside down: a heading we don't want,
+    // a gap, then the text we want
+    const paper = await browser.newPage({ viewport: { width: 1000, height: 600 } });
     await paper.setContent(
-      `<div id="p" style="font: 30px Georgia, serif; line-height: 1.5; padding: 40px; width: 900px; background: #fff; color: #111">
+      `<div id="p" style="font: 30px Georgia, serif; line-height: 1.5; padding: 40px; width: 900px; background: #fff; color: #111; transform: rotate(180deg)">
+         <div style="margin-bottom: 90px">Unit 3 Page 24 Workbook</div>
          The little fox jumped over the quiet river and ran into the green forest.<br>
          It was a sunny morning, and the birds were singing.
        </div>`,
@@ -47,12 +52,30 @@ test.describe('my readings', () => {
 
     await loginStudent(page, READER);
     await page.goto('/readings/new');
+    await page.fill('input[name=title]', 'Fox page');
     await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: photo });
+    const area = page.locator('.cropper-area');
+    await expect(area).toBeVisible();
+
+    // turn it the right way up
+    await page.getByRole('button', { name: /右に回す/ }).click();
+    await page.getByRole('button', { name: /右に回す/ }).click();
+    // draw a box around the lower part only (the story, not the heading)
+    const b = (await area.boundingBox())!;
+    await page.mouse.move(b.x + 3, b.y + b.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 3, b.y + b.height - 3, { steps: 6 });
+    await page.mouse.up();
+    const crop = (await page.locator('.crop-box').boundingBox())!;
+    expect(crop.height).toBeLessThan(b.height * 0.7);
+
+    await page.getByRole('button', { name: /この部分を読み取る/ }).click();
     await expect(page.locator('.scan-box .notice')).toBeVisible({ timeout: 90_000 });
     const text = await page.locator('#reading-body').inputValue();
-    // the printed lines come back as one paragraph
+    // the printed lines come back as one paragraph, without the heading
     expect(text).toMatch(/little fox jumped over the quiet river and ran into the green forest\. It was a sunny morning, and the birds were singing\./);
-    await expect(page.locator('input[name=title]')).not.toHaveValue('');
+    expect(text).not.toMatch(/Workbook|Unit 3/);
+    await expect(page.locator('input[name=title]')).toHaveValue('Fox page'); // not overwritten
     await page.getByRole('button', { name: /保存して読む/ }).click();
     await page.waitForURL(/\/read\/\d+$/);
     await expect(page.locator('.text .w', { hasText: /^fox$/ })).toBeVisible();

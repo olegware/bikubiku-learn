@@ -51,9 +51,21 @@ export const T = {
   scanPhoto: { ja: '写真から読み取る', en: 'Scan a photo' },
   openFile: { ja: 'ファイルを開く', en: 'Open a .txt file' },
   scanHint: {
-    ja: '1ページずつ、明るい場所で、真上から撮ってください。何枚でも選べます。写真はこの端末の中だけで読み取ります。',
-    en: 'One page per photo, in good light, taken from straight above. You can choose several. Photos are read on this device and are not uploaded.',
+    ja: '1ページずつ、明るい場所で撮ってください。何枚でも選べます。写真はこの端末の中だけで読み取り、送信しません。',
+    en: 'One page per photo, in good light. You can choose several. Photos are read on this device and are not uploaded.',
   },
+  titlePlaceholder: { ja: '例：教科書 Unit 3 p.24', en: 'e.g. Textbook Unit 3, p.24' },
+  cropTitle: { ja: '読み取る部分を選ぶ', en: 'Choose the part to read' },
+  cropHint: {
+    ja: '写真の上を指でなぞって、読みたい文章を四角で囲んでください。角を動かすと調整できます。写真が逆さまや横向きのときは、回してください。',
+    en: 'Drag over the photo to draw a box around the text you want; move the corners to adjust. If the photo is upside down or sideways, rotate it.',
+  },
+  rotateLeft: { ja: '左に回す', en: 'Rotate left' },
+  rotateRight: { ja: '右に回す', en: 'Rotate right' },
+  selectWhole: { ja: '全体を選ぶ', en: 'Whole photo' },
+  readThisPart: { ja: 'この部分を読み取る', en: 'Read this part' },
+  skipPhoto: { ja: 'この写真をとばす', en: 'Skip this photo' },
+  stopScanning: { ja: 'やめる', en: 'Stop' },
   scanPreparing: { ja: '読み取りの準備中…（初回は少し時間がかかります）', en: 'Getting ready… (the first time takes a little longer)' },
   scanReading: { ja: '読み取り中…', en: 'Reading the photo…' },
   scanDone: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanScannedText, suggestTitle } from '../src/ocr/clean';
+import { cleanScannedText } from '../src/ocr/clean';
 
 describe('cleanScannedText', () => {
   it('joins the printed lines of a paragraph and keeps paragraphs apart', () => {
@@ -26,17 +26,5 @@ describe('cleanScannedText', () => {
   it('returns an empty string when there is no text', () => {
     expect(cleanScannedText('')).toBe('');
     expect(cleanScannedText('\n\n 3 \n\n')).toBe('');
-  });
-});
-
-describe('suggestTitle', () => {
-  it('uses a short first line as it is', () => {
-    expect(suggestTitle('A Rainy Saturday\n\nIt was raining.')).toBe('A Rainy Saturday');
-  });
-  it('shortens a long first line to its first words', () => {
-    const t = suggestTitle('On Monday morning Ken walked all the way to the big library near the station to find a book.');
-    expect(t.endsWith('…')).toBe(true);
-    expect(t.length).toBeLessThanOrEqual(51);
-    expect(t.startsWith('On Monday morning Ken')).toBe(true);
   });
 });

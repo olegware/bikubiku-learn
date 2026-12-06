@@ -71,8 +71,10 @@ Click **Student mode** at the top right of the instructor area to use the whole 
 
 On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
 
-- **scan photos** of a textbook page or handout (several pages at once); the text is read on their own phone or computer, the photo is never uploaded, and they check and fix the text before saving;
+- **scan photos** of a textbook page or handout (several pages at once). Each photo is shown first: they turn it the right way up if needed (phones often save photos of a page lying flat upside down or sideways) and draw a box around the text they want, so headings, page numbers or the facing page stay out. The text is read on their own phone or computer, the photo is never uploaded, and they check and fix the text before saving;
 - **paste text**, or open a `.txt` file.
+
+The student types the title themselves (for example 教科書 Unit 3 p.24); it is required.
 
 A reading works like one of your texts: dictionary, saved words and comments. You can see each student's readings on their student page (**Own reading**, with **Open reading**), the **Own readings** count on the class page, and 質問 questions on them in the Questions inbox. Only the student can edit or delete a reading. Deleting a student also deletes their readings. Each student can keep up to 300 readings.
 

@@ -2070,3 +2070,88 @@ kbd {
 .reading-editor .page-title {
   margin-bottom: 6px;
 }
+
+/* ---------- photo: rotate and choose the part to read ---------- */
+
+.cropper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cropper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cropper .field-hint {
+  margin: 0;
+}
+.cropper-stage {
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+.cropper-area {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  touch-action: none; /* dragging draws the box instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.cropper-area.busy {
+  cursor: progress;
+  opacity: 0.7;
+}
+.cropper-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  width: auto;
+  height: auto;
+}
+.crop-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  cursor: move;
+}
+.crop-handle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  touch-action: none;
+}
+/* a bigger invisible area to grab with a finger */
+.crop-handle::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.crop-nw {
+  left: -2px;
+  top: -2px;
+  cursor: nwse-resize;
+}
+.crop-ne {
+  right: -2px;
+  top: -2px;
+  cursor: nesw-resize;
+}
+.crop-sw {
+  left: -2px;
+  bottom: -2px;
+  cursor: nesw-resize;
+}
+.crop-se {
+  right: -2px;
+  bottom: -2px;
+  cursor: nwse-resize;
+}

@@ -57,17 +57,3 @@ export function cleanScannedText(raw: string): string {
   }
   return paragraphs.join('\n\n');
 }
-
-/** A short title from the start of the text: a heading-like first line, or its first words. */
-export function suggestTitle(text: string): string {
-  const first = text.trim().split('\n')[0]?.trim() ?? '';
-  if (!first) return '';
-  if (first.length <= 60) return first.replace(/[.:;,]+$/, '');
-  const words = first.split(/\s+/);
-  let title = '';
-  for (const w of words) {
-    if ((title + ' ' + w).trim().length > 50) break;
-    title = (title + ' ' + w).trim();
-  }
-  return (title || first.slice(0, 50)).replace(/[.:;,]+$/, '') + '…';
-}
