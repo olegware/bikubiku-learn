@@ -42,6 +42,7 @@ Every push to `main` redeploys on Cloudflare Pages (build `npm run build`, outpu
 - `public/dict/` → generated dictionary (commit it after `npm run dict`). Licence CC BY-SA 4.0 because of JMdict/Octanove material.
 - `scripts/` → dictionary build, seed, migration generator; `scripts/data/` hand-written phrase list and irregular verbs.
 - `tests/` Vitest, `e2e/` Playwright.
+- `docs/` → plans for upcoming work, with verified sources (start with `docs/plan-review-and-levels.md`: built-in FSRS review, accurate word/text levels, then a design pass).
 
 ## Rules
 
