@@ -7,6 +7,8 @@ import { instructorUsername } from '../auth';
 import { parseText } from '../../shared/textformat';
 import { COMMENT_COLUMNS, PIN_COLUMNS } from './student';
 import { deleteTextsStatements, NOT_PERSONAL, reanchorStatements, textBody, textTitle } from '../texts';
+import { MAX_REPLY_BODY, REPLY_COLUMNS, withReplies, type ReplyRow } from '../replies';
+import { sentenceAround } from '../../shared/anchor';
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -27,7 +29,13 @@ adminRoutes.get('/overview', async (c) => {
               (SELECT json_group_array(tc.class_id) FROM text_classes tc WHERE tc.text_id = t.id) AS class_ids
          FROM texts t WHERE ${NOT_PERSONAL} ORDER BY t.created_at DESC LIMIT 500`,
     ),
-    db.prepare("SELECT COUNT(*) AS n FROM comments WHERE tag = 'question'"),
+    // questions from students that have no reply yet
+    db.prepare(
+      `SELECT COUNT(*) AS n FROM comments m
+        WHERE m.tag = 'question'
+          AND m.user_id IN (SELECT id FROM users WHERE role = 'student')
+          AND NOT EXISTS (SELECT 1 FROM comment_replies r WHERE r.comment_id = m.id)`,
+    ),
   ]);
   return c.json({
     classes: classes.results,
@@ -312,6 +320,9 @@ adminRoutes.delete('/students/:id', async (c) => {
     // their own readings, and anything anyone attached to them
     ...deleteTextsStatements(db, 'SELECT text_id FROM text_owners WHERE user_id = ?', id),
     db.prepare('DELETE FROM text_owners WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM comment_replies WHERE comment_id IN (SELECT id FROM comments WHERE user_id = ?)').bind(id),
+    db.prepare('DELETE FROM lesson_marks WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM student_notes WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM pins WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM reading_state WHERE user_id = ?').bind(id),
@@ -469,17 +480,252 @@ adminRoutes.get('/reports/pins', async (c) => {
 });
 
 adminRoutes.get('/reports/questions', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT m.id, m.user_id, m.text_id, m.start, m."end", m.quote, m.body, m.detached, m.created_at,
-            u.display_name, u.username, t.title AS text_title
-       FROM comments m
-       JOIN users u ON u.id = m.user_id
-       JOIN texts t ON t.id = m.text_id
-      WHERE m.tag = 'question' AND u.role = 'student'
-      ORDER BY m.created_at DESC
-      LIMIT 300`,
-  ).all();
-  return c.json({ questions: results });
+  const db = c.env.DB;
+  const recent = `SELECT m.id FROM comments m JOIN users u ON u.id = m.user_id
+                   WHERE m.tag = 'question' AND u.role = 'student' ORDER BY m.created_at DESC LIMIT 300`;
+  const [questions, replies] = await db.batch([
+    db.prepare(
+      `SELECT m.id, m.user_id, m.text_id, m.start, m."end", m.quote, m.body, m.detached, m.created_at,
+              u.display_name, u.username, t.title AS text_title
+         FROM comments m
+         JOIN users u ON u.id = m.user_id
+         JOIN texts t ON t.id = m.text_id
+        WHERE m.id IN (${recent})
+        ORDER BY m.created_at DESC`,
+    ),
+    db.prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (${recent})`),
+  ]);
+  return c.json({ questions: withReplies(questions.results as { id: number }[], replies.results as ReplyRow[]) });
+});
+
+// ---------- replies to students' comments ----------
+
+function replyBody(v: unknown): string {
+  return str(v, 'body', { max: MAX_REPLY_BODY, min: 1 }).trim();
+}
+
+adminRoutes.post('/comments/:id/replies', async (c) => {
+  const commentId = idParam(c);
+  const body = replyBody((await readJson(c)).body);
+  const db = c.env.DB;
+  const comment = await db.prepare('SELECT id FROM comments WHERE id = ?').bind(commentId).first();
+  if (!comment) throw notFound('Comment not found');
+  const now = Date.now();
+  const reply = await db
+    .prepare(
+      `INSERT INTO comment_replies (comment_id, author_id, body, created_at, updated_at, seen_at)
+       VALUES (?, ?, ?, ?, ?, NULL) RETURNING id, comment_id, body, created_at, updated_at, seen_at`,
+    )
+    .bind(commentId, c.get('user').id, body, now, now)
+    .first();
+  return c.json({ reply }, 201);
+});
+
+adminRoutes.patch('/replies/:id', async (c) => {
+  const id = idParam(c);
+  const body = replyBody((await readJson(c)).body);
+  // an edited reply counts as new again for the student
+  const reply = await c.env.DB.prepare(
+    'UPDATE comment_replies SET body = ?, updated_at = ?, seen_at = NULL WHERE id = ? RETURNING id, comment_id, body, created_at, updated_at, seen_at',
+  )
+    .bind(body, Date.now(), id)
+    .first();
+  if (!reply) throw notFound('Reply not found');
+  return c.json({ reply });
+});
+
+adminRoutes.delete('/replies/:id', async (c) => {
+  const res = await c.env.DB.prepare('DELETE FROM comment_replies WHERE id = ?').bind(idParam(c)).run();
+  if (!res.meta.changes) throw notFound('Reply not found');
+  return c.json({ ok: true });
+});
+
+// ---------- lesson prep (one student) ----------
+
+const DAY = 86_400_000;
+
+/**
+ * Everything one student did in a period: texts they opened, words they
+ * saved, and comments they wrote (with replies). The period starts at the
+ * last "lesson done" mark (or 7 days ago when there is none), or covers the
+ * last 7/30 days, or everything.
+ */
+adminRoutes.get('/students/:id/prep', async (c) => {
+  const id = idParam(c);
+  const range = c.req.query('range') ?? 'lesson';
+  const db = c.env.DB;
+  const now = Date.now();
+  const [student, mark] = await db.batch([
+    db.prepare("SELECT id, username, display_name, last_login_at FROM users WHERE id = ? AND role = 'student'").bind(id),
+    db.prepare('SELECT MAX(marked_at) AS at FROM lesson_marks WHERE user_id = ?').bind(id),
+  ]);
+  if (!student.results[0]) throw notFound('Student not found');
+  const lastLesson = (mark.results[0] as { at: number | null }).at ?? null;
+  const since =
+    range === 'all' ? 0 : range === '30' ? now - 30 * DAY : range === '7' ? now - 7 * DAY : (lastLesson ?? now - 7 * DAY);
+
+  const commentsSince = 'SELECT id FROM comments WHERE user_id = ?1 AND (created_at >= ?2 OR updated_at >= ?2)';
+  const [notes, texts, words, comments, replies] = await db.batch([
+    db.prepare('SELECT body, updated_at FROM student_notes WHERE user_id = ?').bind(id),
+    db
+      .prepare(
+        // texts opened in the period, or worked in (a reader left open across "lesson done")
+        `SELECT t.id, t.title, rs.first_opened_at, rs.last_opened_at, (o.user_id IS NOT NULL) AS personal,
+                (SELECT COUNT(*) FROM pins p WHERE p.user_id = ?1 AND p.text_id = t.id AND p.created_at >= ?2) AS new_pins,
+                (SELECT COUNT(*) FROM comments m WHERE m.user_id = ?1 AND m.text_id = t.id AND m.created_at >= ?2) AS new_comments
+           FROM texts t
+           LEFT JOIN reading_state rs ON rs.user_id = ?1 AND rs.text_id = t.id
+           LEFT JOIN text_owners o ON o.text_id = t.id
+          WHERE t.id IN (SELECT text_id FROM reading_state WHERE user_id = ?1 AND last_opened_at >= ?2
+                         UNION SELECT text_id FROM pins WHERE user_id = ?1 AND created_at >= ?2
+                         UNION SELECT text_id FROM comments WHERE user_id = ?1 AND (created_at >= ?2 OR updated_at >= ?2))
+          ORDER BY COALESCE(rs.last_opened_at, 0) DESC`,
+      )
+      .bind(id, since),
+    db
+      .prepare(
+        `SELECT p.id, p.text_id, p.lemma, p.meaning, p.level, p.sentence, p.detached, p.created_at, t.title AS text_title
+           FROM pins p JOIN texts t ON t.id = p.text_id
+          WHERE p.user_id = ?1 AND p.created_at >= ?2
+          ORDER BY p.created_at DESC
+          LIMIT 1000`,
+      )
+      .bind(id, since),
+    db
+      .prepare(
+        `SELECT m.id, m.text_id, m.start, m."end", m.quote, m.body, m.tag, m.detached, m.created_at, m.updated_at,
+                t.title AS text_title
+           FROM comments m JOIN texts t ON t.id = m.text_id
+          WHERE m.id IN (${commentsSince})
+          ORDER BY m.created_at DESC
+          LIMIT 500`,
+      )
+      .bind(id, since),
+    db.prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (${commentsSince})`).bind(id, since),
+  ]);
+
+  // the whole sentence around each comment, so the teacher sees the context
+  type CommentRow = { id: number; text_id: number; start: number; end: number; detached: number };
+  const rows = comments.results as CommentRow[];
+  const textIds = [...new Set(rows.map((r) => r.text_id))];
+  const plains = new Map<number, string>();
+  if (textIds.length) {
+    const { results } = await db
+      .prepare('SELECT id, body FROM texts WHERE id IN (SELECT value FROM json_each(?))')
+      .bind(JSON.stringify(textIds))
+      .all<{ id: number; body: string }>();
+    for (const t of results) plains.set(t.id, parseText(t.body).plain);
+  }
+  const withSentence = rows.map((r) => {
+    const plain = plains.get(r.text_id);
+    return { ...r, sentence: plain && !r.detached ? sentenceAround(plain, r.start, r.end) : '' };
+  });
+
+  return c.json({
+    student: student.results[0],
+    range,
+    since,
+    last_lesson_at: lastLesson,
+    notes: notes.results[0] ?? null,
+    texts: texts.results,
+    words: words.results,
+    comments: withReplies(withSentence, replies.results as ReplyRow[]),
+  });
+});
+
+/** "Lesson done": the next lesson-prep period starts now. */
+adminRoutes.post('/students/:id/lesson-done', async (c) => {
+  const id = idParam(c);
+  const db = c.env.DB;
+  const exists = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(id).first();
+  if (!exists) throw notFound('Student not found');
+  const at = Date.now();
+  await db.prepare('INSERT OR IGNORE INTO lesson_marks (user_id, marked_at) VALUES (?, ?)').bind(id, at).run();
+  return c.json({ marked_at: at });
+});
+
+/** Undo the latest "lesson done". */
+adminRoutes.delete('/students/:id/lesson-done', async (c) => {
+  const id = idParam(c);
+  await c.env.DB.prepare(
+    'DELETE FROM lesson_marks WHERE user_id = ?1 AND marked_at = (SELECT MAX(marked_at) FROM lesson_marks WHERE user_id = ?1)',
+  )
+    .bind(id)
+    .run();
+  return c.json({ ok: true });
+});
+
+/** The teacher's private notes about a student (e.g. what to work on next time). */
+adminRoutes.put('/students/:id/notes', async (c) => {
+  const id = idParam(c);
+  const body = str((await readJson(c)).body, 'body', { max: 10_000, optional: true });
+  const db = c.env.DB;
+  const exists = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(id).first();
+  if (!exists) throw notFound('Student not found');
+  const now = Date.now();
+  await db
+    .prepare(
+      `INSERT INTO student_notes (user_id, body, updated_at) VALUES (?1, ?2, ?3)
+       ON CONFLICT (user_id) DO UPDATE SET body = ?2, updated_at = ?3`,
+    )
+    .bind(id, body, now)
+    .run();
+  return c.json({ ok: true, updated_at: now });
+});
+
+// ---------- sentences a class found hard ----------
+
+/**
+ * For one text and class: the sentences students marked わからない or 質問,
+ * most students first, with what they wrote; and how many words students
+ * saved in each sentence.
+ */
+adminRoutes.get('/reports/sentences', async (c) => {
+  const textId = int(c.req.query('text_id'), 'text_id', { min: 1 });
+  const classId = int(c.req.query('class_id'), 'class_id', { min: 1 });
+  const db = c.env.DB;
+  const members = 'SELECT user_id FROM class_members WHERE class_id = ?2';
+  const [text, comments, pins] = await db.batch([
+    db.prepare('SELECT body FROM texts WHERE id = ?').bind(textId),
+    db
+      .prepare(
+        `SELECT m.id, m.user_id, m.start, m."end", m.body, m.tag, u.display_name
+           FROM comments m JOIN users u ON u.id = m.user_id
+          WHERE m.text_id = ?1 AND m.detached = 0 AND m.tag IN ('unclear', 'question') AND m.user_id IN (${members})`,
+      )
+      .bind(textId, classId),
+    db
+      .prepare(`SELECT p.user_id, p.start, p."end" FROM pins p WHERE p.text_id = ?1 AND p.detached = 0 AND p.user_id IN (${members})`)
+      .bind(textId, classId),
+  ]);
+  if (!text.results[0]) throw notFound('Text not found');
+  const plain = parseText((text.results[0] as { body: string }).body).plain;
+  type Row = { id: number; user_id: number; start: number; end: number; body: string; tag: string; display_name: string };
+  const groups = new Map<string, { sentence: string; start: number; students: Set<number>; savers: Set<number>; comments: Row[] }>();
+  for (const m of comments.results as Row[]) {
+    const sentence = sentenceAround(plain, m.start, m.end);
+    let g = groups.get(sentence);
+    if (!g) groups.set(sentence, (g = { sentence, start: m.start, students: new Set(), savers: new Set(), comments: [] }));
+    g.students.add(m.user_id);
+    g.start = Math.min(g.start, m.start);
+    g.comments.push(m);
+  }
+  // words saved inside the same sentences
+  for (const p of pins.results as { user_id: number; start: number; end: number }[]) {
+    const g = groups.get(sentenceAround(plain, p.start, p.end));
+    g?.savers.add(p.user_id);
+  }
+  const sentences = [...groups.values()]
+    .map((g) => ({
+      sentence: g.sentence,
+      start: g.start,
+      students: g.students.size,
+      saved_by: g.savers.size,
+      comments: g.comments.map((m) => ({ id: m.id, user_id: m.user_id, display_name: m.display_name, body: m.body, tag: m.tag })),
+    }))
+    .sort((a, b) => b.students - a.students || a.start - b.start)
+    .slice(0, 100);
+  return c.json({ sentences });
 });
 
 adminRoutes.get('/reports/unopened', async (c) => {
@@ -502,17 +748,20 @@ adminRoutes.get('/view', async (c) => {
   const userId = int(c.req.query('user_id'), 'user_id', { min: 1 });
   const textId = int(c.req.query('text_id'), 'text_id', { min: 1 });
   const db = c.env.DB;
-  const [student, text, pins, comments] = await db.batch([
+  const [student, text, pins, comments, replies] = await db.batch([
     db.prepare('SELECT id, username, display_name FROM users WHERE id = ?').bind(userId),
     db.prepare('SELECT id, title, notes_ja, body, version, published, updated_at FROM texts WHERE id = ?').bind(textId),
     db.prepare(`SELECT ${PIN_COLUMNS} FROM pins WHERE user_id = ? AND text_id = ? ORDER BY start`).bind(userId, textId),
     db.prepare(`SELECT ${COMMENT_COLUMNS} FROM comments WHERE user_id = ? AND text_id = ? ORDER BY start`).bind(userId, textId),
+    db
+      .prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (SELECT id FROM comments WHERE user_id = ?1 AND text_id = ?2)`)
+      .bind(userId, textId),
   ]);
   if (!student.results[0] || !text.results[0]) throw notFound();
   return c.json({
     student: student.results[0],
     text: text.results[0],
     pins: pins.results,
-    comments: comments.results,
+    comments: withReplies(comments.results as { id: number }[], replies.results as ReplyRow[]),
   });
 });

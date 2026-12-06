@@ -62,7 +62,7 @@ export function Dashboard() {
     <main class="page page-wide">
       {data.question_count > 0 && (
         <p class="notice">
-          Students have asked {data.question_count} question{data.question_count === 1 ? '' : 's'}.{' '}
+          {data.question_count} student question{data.question_count === 1 ? ' is' : 's are'} waiting for a reply.{' '}
           <a href="/admin/reports#questions">Open the questions inbox</a>
         </p>
       )}

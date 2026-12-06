@@ -38,6 +38,7 @@ export function Reader({
   focusComment,
   savePosition = true,
   tools,
+  canReply = false,
 }: {
   load: () => Promise<ReaderData>;
   readOnly?: boolean;
@@ -47,6 +48,8 @@ export function Reader({
   savePosition?: boolean;
   /** Extra buttons for the toolbar, given the loaded text. */
   tools?: (text: TextData) => ComponentChildren;
+  /** Instructor viewing a student's comments: allow replying. */
+  canReply?: boolean;
 }) {
   const [data, setData] = useState<ReaderData | null>(null);
   const [error, setError] = useState('');
@@ -85,6 +88,7 @@ export function Reader({
       focusComment={focusComment}
       savePosition={savePosition && !readOnly}
       tools={tools}
+      canReply={canReply}
     />
   );
 }
@@ -112,6 +116,7 @@ function ReaderView({
   focusComment,
   savePosition,
   tools,
+  canReply,
 }: {
   data: ReaderData;
   readOnly: boolean;
@@ -120,6 +125,7 @@ function ReaderView({
   focusComment?: number;
   savePosition: boolean;
   tools?: (text: TextData) => ComponentChildren;
+  canReply: boolean;
 }) {
   const text = data.text;
   const parsed = useMemo(() => parseText(text.body), [text.body]);
@@ -131,7 +137,9 @@ function ReaderView({
   const [settings, setSettingsState] = useState(getSettings());
   const [hoverOn, setHoverOn] = useState(getSettings().hoverDefault);
   const [popup, setPopup] = useState<PopupState | null>(null);
-  const [tab, setTab] = useState<Tab>(focusComment ? 'comments' : 'words');
+  // a new reply from the teacher: start on the Comments tab so the student sees it
+  const hasNewReply = !readOnly && data.comments.some((c) => c.replies?.some((r) => !r.seen_at));
+  const [tab, setTab] = useState<Tab>(focusComment || hasNewReply ? 'comments' : 'words');
   const [panelOpen, setPanelOpen] = useState(!!focusComment);
   const [activePin, setActivePin] = useState<number | null>(null);
   const [activeComment, setActiveComment] = useState<number | null>(focusComment ?? null);
@@ -764,6 +772,8 @@ function ReaderView({
           onSaveComment={saveEdit}
           onDeleteComment={deleteComment}
           status={status}
+          canReply={canReply}
+          onRepliesChange={(c, replies) => setComments((cs) => cs.map((x) => (x.id === c.id ? { ...x, replies } : x)))}
         />
       </div>
 

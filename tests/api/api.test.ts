@@ -351,6 +351,119 @@ describe('my readings', () => {
   });
 });
 
+describe('replies and lesson prep', () => {
+  // textA after the edit test above
+  const PLAIN = 'Library Day\n\nOn Monday, Ken went to the big library. He needed to look up a word.\n\nThe library was busy, and the word was easy.';
+  let a: string;
+  let a2: string;
+  let qId: number;
+  let busyPin = 0;
+
+  beforeAll(async () => {
+    a = await login(studentA.username, 'shared-test-pw', '10.6.6.1');
+    a2 = await login(studentA2.username, 'shared-test-pw', '10.6.6.2');
+  });
+
+  const unread = async (cookie: string) => (await call('GET', '/replies/unread', undefined, { cookie })).body.count;
+
+  it('the teacher replies to a question; the student sees it once as new', async () => {
+    const before = (await call('GET', '/admin/overview', undefined, { cookie: teacher })).body.question_count;
+    const q = await call('POST', `/texts/${textA}/comments`, { ...span(PLAIN, 'the word was easy'), body: 'easy の意味は？', tag: 'question' }, { cookie: a });
+    qId = q.body.comment.id;
+    expect((await call('GET', '/admin/overview', undefined, { cookie: teacher })).body.question_count).toBe(before + 1);
+
+    const r = await call('POST', `/admin/comments/${qId}/replies`, { body: 'It means 簡単.' }, { cookie: teacher });
+    expect(r.status).toBe(201);
+    expect((await call('GET', '/admin/overview', undefined, { cookie: teacher })).body.question_count).toBe(before);
+    expect(await unread(a)).toBe(1);
+
+    // first visit: the reply comes back as new, and is then marked seen
+    const first = await call('GET', `/texts/${textA}`, undefined, { cookie: a });
+    const mine = first.body.comments.find((c: { id: number }) => c.id === qId);
+    expect(mine.replies).toEqual([expect.objectContaining({ body: 'It means 簡単.', seen_at: null })]);
+    expect(await unread(a)).toBe(0);
+    const again = await call('GET', `/texts/${textA}`, undefined, { cookie: a });
+    expect(again.body.comments.find((c: { id: number }) => c.id === qId).replies[0].seen_at).toBeGreaterThan(0);
+
+    // an edited reply is new again; My comments shows it and marks it seen
+    await call('PATCH', `/admin/replies/${r.body.reply.id}`, { body: 'It means 簡単 (not difficult).' }, { cookie: teacher });
+    expect(await unread(a)).toBe(1);
+    const list = await call('GET', '/comments', undefined, { cookie: a });
+    expect(list.body.comments.find((c: { id: number }) => c.id === qId).replies[0]).toMatchObject({ body: 'It means 簡単 (not difficult).', seen_at: null });
+    expect(await unread(a)).toBe(0);
+
+    // the inbox shows the reply
+    const inbox = await call('GET', '/admin/reports/questions', undefined, { cookie: teacher });
+    expect(inbox.body.questions.find((x: { id: number }) => x.id === qId).replies).toHaveLength(1);
+  });
+
+  it("only the instructor can reply, and other students never see someone else's replies", async () => {
+    expect((await call('POST', `/admin/comments/${qId}/replies`, { body: 'x' }, { cookie: a })).status).toBe(403);
+    const other = await call('GET', `/texts/${textA}`, undefined, { cookie: a2 });
+    expect(other.body.comments.map((c: { id: number }) => c.id)).not.toContain(qId);
+    expect(await unread(a2)).toBe(0);
+    expect((await call('POST', '/admin/comments/999999/replies', { body: 'x' }, { cookie: teacher })).status).toBe(404);
+    expect((await call('POST', `/admin/comments/${qId}/replies`, { body: '  ' }, { cookie: teacher })).status).toBe(400);
+  });
+
+  it('deleting a comment deletes its replies', async () => {
+    const c = await call('POST', `/texts/${textA}/comments`, { ...span(PLAIN, 'busy'), body: 'busy?', tag: 'unclear' }, { cookie: a });
+    await call('POST', `/admin/comments/${c.body.comment.id}/replies`, { body: '忙しい / crowded' }, { cookie: teacher });
+    await call('DELETE', `/comments/${c.body.comment.id}`, undefined, { cookie: a });
+    const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM comment_replies WHERE comment_id = ?').bind(c.body.comment.id).first<{ n: number }>();
+    expect(left!.n).toBe(0);
+  });
+
+  it('lesson prep shows what the student did since the last lesson', async () => {
+    const all = await call('GET', `/admin/students/${studentA.id}/prep?range=all`, undefined, { cookie: teacher });
+    expect(all.status).toBe(200);
+    expect(all.body.words.map((w: { lemma: string }) => w.lemma)).toContain('go');
+    expect(all.body.comments.find((c: { id: number }) => c.id === qId).replies).toHaveLength(1);
+    expect(all.body.texts.map((t: { id: number }) => t.id)).toContain(textA);
+
+    await call('POST', `/admin/students/${studentA.id}/lesson-done`, {}, { cookie: teacher });
+    const fresh = await call('GET', `/admin/students/${studentA.id}/prep`, undefined, { cookie: teacher });
+    expect(fresh.body.last_lesson_at).toBeGreaterThan(0);
+    expect(fresh.body.words).toEqual([]);
+    expect(fresh.body.comments).toEqual([]);
+
+    // new activity after the mark shows up
+    await new Promise((r) => setTimeout(r, 5));
+    const busy = await call('POST', `/texts/${textA}/pins`, { lemma: 'busy', ...span(PLAIN, 'busy'), meaning: '忙しい', level: 'A1' }, { cookie: a });
+    const after = await call('GET', `/admin/students/${studentA.id}/prep`, undefined, { cookie: teacher });
+    expect(after.body.words.map((w: { lemma: string }) => w.lemma)).toEqual(['busy']);
+    // the text counts as worked on even though it was opened before the mark
+    expect(after.body.texts.map((t: { id: number }) => t.id)).toEqual([textA]);
+    expect(after.body.texts[0].new_pins).toBe(1);
+
+    // undo goes back to "no lesson yet" (last 7 days)
+    await call('DELETE', `/admin/students/${studentA.id}/lesson-done`, undefined, { cookie: teacher });
+    expect((await call('GET', `/admin/students/${studentA.id}/prep`, undefined, { cookie: teacher })).body.last_lesson_at).toBeNull();
+    busyPin = busy.body.pin.id;
+  });
+
+  it('keeps private notes per student, for the instructor only', async () => {
+    await call('PUT', `/admin/students/${studentA.id}/notes`, { body: 'Review past tense.' }, { cookie: teacher });
+    const p = await call('GET', `/admin/students/${studentA.id}/prep`, undefined, { cookie: teacher });
+    expect(p.body.notes.body).toBe('Review past tense.');
+    expect((await call('GET', `/admin/students/${studentA.id}/prep`, undefined, { cookie: a })).status).toBe(403);
+    expect((await call('PUT', `/admin/students/${studentA.id}/notes`, { body: 'x' }, { cookie: a })).status).toBe(403);
+  });
+
+  it('the hard-sentences report groups わからない and 質問 by sentence, most students first', async () => {
+    await call('POST', `/texts/${textA}/comments`, { ...span(PLAIN, 'needed'), body: 'needed?', tag: 'unclear' }, { cookie: a2 });
+    await call('POST', `/texts/${textA}/comments`, { ...span(PLAIN, 'look up a word'), body: 'look up とは？', tag: 'question' }, { cookie: a });
+    const r = await call('GET', `/admin/reports/sentences?text_id=${textA}&class_id=${classA}`, undefined, { cookie: teacher });
+    expect(r.status).toBe(200);
+    expect(r.body.sentences[0]).toMatchObject({ sentence: 'He needed to look up a word.', students: 2 });
+    expect(r.body.sentences[0].comments.map((m: { body: string }) => m.body).sort()).toEqual(['look up とは？', 'needed?']);
+    const easy = r.body.sentences.find((s: { sentence: string }) => s.sentence === 'The library was busy, and the word was easy.');
+    expect(easy).toMatchObject({ students: 1, saved_by: 1 }); // studentA's question, and their saved "busy"
+    // leave studentA with the single pin later tests expect
+    await call('DELETE', `/pins/${busyPin}`, undefined, { cookie: a });
+  });
+});
+
 describe('managing students', () => {
   it('a disabled student cannot sign in but keeps their data', async () => {
     await call('PATCH', `/admin/students/${studentA.id}`, { disabled: true }, { cookie: teacher });

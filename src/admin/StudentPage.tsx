@@ -3,6 +3,7 @@ import { get } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { formatDateTime } from '../format';
 import { Reader, type ReaderData } from '../reader/Reader';
+import { LessonPrep } from './LessonPrep';
 
 interface StudentData {
   student: { id: number; username: string; display_name: string; disabled: number; created_at: number; last_login_at: number | null };
@@ -46,7 +47,8 @@ export function StudentPage({ id }: { id: string }) {
       <p class="muted">
         Username <span class="mono">{s.username}</span> · last login {formatDateTime(s.last_login_at)}
       </p>
-      <h2>Texts</h2>
+      <LessonPrep studentId={s.id} />
+      <h2>All texts</h2>
       <p class="muted small">
         Texts from this student's classes, and readings they added themselves (marked <span class="tag">Own reading</span>).
       </p>
@@ -106,6 +108,7 @@ export function StudentView({ query }: { query: URLSearchParams }) {
     <Reader
       key={`${user}-${text}`}
       readOnly
+      canReply
       focusComment={focus}
       backHref={`/admin/students/${user}`}
       load={async () => {
@@ -113,7 +116,12 @@ export function StudentView({ query }: { query: URLSearchParams }) {
         setName(`${d.student.display_name} (${d.student.username})`);
         return d;
       }}
-      banner={<div class="preview-banner">Read-only: {name || 'student'}’s pins and comments. Hover still shows the dictionary.</div>}
+      banner={
+        <div class="preview-banner">
+          Read-only: {name || 'student'}’s pins and comments. Hover still shows the dictionary. Reply to a comment in the Comments panel; the student sees
+          your reply next to it.
+        </div>
+      }
     />
   );
 }

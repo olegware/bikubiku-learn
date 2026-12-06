@@ -2155,3 +2155,178 @@ kbd {
   bottom: -2px;
   cursor: nwse-resize;
 }
+
+/* ---------- teacher replies ---------- */
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.reply {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 8px 10px;
+}
+.reply-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.reply-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--accent);
+}
+.reply-new-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+.reply-body {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.reply .btn-group {
+  margin-top: 4px;
+}
+.reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.teacher-replies > .btn {
+  align-self: flex-start;
+}
+.nav-badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: top;
+}
+.topnav a {
+  position: relative;
+}
+.popup-comment-reply {
+  display: block;
+  margin-top: 4px;
+  color: var(--pop-head);
+  font-size: 13px;
+}
+
+/* ---------- before the lesson (instructor) ---------- */
+
+.prep {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0 32px;
+}
+.prep h3 {
+  font-size: 16px;
+  margin: 18px 0 8px;
+}
+.prep-col > h3:first-child,
+.prep-col > .section-head:first-child h3 {
+  margin-top: 0;
+}
+.prep-col .section-head {
+  margin-bottom: 8px;
+}
+.prep-col .section-head h3 {
+  margin: 0;
+}
+.prep-range {
+  margin-bottom: 10px;
+  overflow-x: auto;
+}
+.prep-summary {
+  margin: 0 0 16px;
+}
+.prep-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+@media (max-width: 900px) {
+  .prep-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.prep .question-list {
+  margin: 0;
+}
+.prep-comment.tag-unclear {
+  border-left-color: var(--tag-unclear);
+}
+.prep-comment.tag-memo,
+.prep-comment.tag-none {
+  border-left-color: var(--border-strong);
+}
+.level-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.level-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.prep-words td {
+  vertical-align: top;
+}
+.prep-word {
+  width: 38%;
+}
+.prep-sentence {
+  font-size: 13px;
+}
+.prep-notes {
+  margin-bottom: 6px;
+}
+
+/* ---------- sentences a class found hard ---------- */
+
+.hard-sentences {
+  margin-top: 28px;
+}
+.sentence-list {
+  padding-left: 22px;
+}
+.sentence-item {
+  margin-bottom: 14px;
+}
+.sentence-item blockquote {
+  margin: 0 0 4px;
+  font-family: var(--font-reading);
+  font-size: 16px;
+}
+.sentence-item p {
+  margin: 0 0 4px;
+}
+.sentence-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+.sentence-notes li {
+  margin: 2px 0;
+}

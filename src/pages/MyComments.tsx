@@ -4,6 +4,9 @@ import { L } from '../components/Bi';
 import { ErrorBox, Loading } from '../components/Status';
 import { formatDate } from '../format';
 import { TAG_LABEL } from '../reader/tags';
+import type { Reply } from '../reader/types';
+import { StudentReplies } from '../components/Replies';
+import { refreshUnread } from '../unread';
 
 interface Row {
   id: number;
@@ -15,6 +18,7 @@ interface Row {
   created_at: number;
   updated_at: number;
   text_title: string;
+  replies: Reply[];
 }
 
 export function MyComments() {
@@ -24,11 +28,15 @@ export function MyComments() {
 
   useEffect(() => {
     get<{ comments: Row[] }>('/comments')
-      .then((r) => setRows(r.comments))
+      .then((r) => {
+        setRows(r.comments);
+        refreshUnread(); // opening this page marks the replies as seen
+      })
       .catch((e) => setError(e.message));
   }, []);
 
   const shown = rows?.filter((r) => tag === 'all' || r.tag === tag) ?? [];
+  const newReplies = rows?.filter((r) => r.replies.some((x) => !x.seen_at)) ?? [];
 
   return (
     <main class="page">
@@ -37,6 +45,11 @@ export function MyComments() {
       </h1>
       {error && <ErrorBox message={error} />}
       {!rows && !error && <Loading />}
+      {newReplies.length > 0 && (
+        <p class="notice">
+          <L k="newReplies" inline />（{newReplies.length}）
+        </p>
+      )}
       {rows && rows.length > 0 && (
         <div class="filters">
           <label class="filter">
@@ -73,6 +86,7 @@ export function MyComments() {
             <p class="comment-body" lang="ja">
               {c.body}
             </p>
+            <StudentReplies replies={c.replies} />
           </li>
         ))}
       </ul>

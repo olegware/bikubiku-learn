@@ -153,6 +153,38 @@ CREATE TABLE IF NOT EXISTS text_owners (
 CREATE INDEX IF NOT EXISTS idx_text_owners_user ON text_owners (user_id, text_id);
 `,
   },
+  {
+    // The teacher's replies to students' comments (seen_at: when the student
+    // first saw it), "lesson done" marks that start a new lesson-prep period,
+    // and the teacher's private notes about each student.
+    version: 3,
+    name: 'replies_and_lesson_prep',
+    sql: `
+CREATE TABLE IF NOT EXISTS comment_replies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  comment_id INTEGER NOT NULL,
+  author_id INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  seen_at INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_comment_replies_comment ON comment_replies (comment_id);
+
+CREATE TABLE IF NOT EXISTS lesson_marks (
+  user_id INTEGER NOT NULL,
+  marked_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, marked_at)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS student_notes (
+  user_id INTEGER PRIMARY KEY,
+  body TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /** Split a migration into single statements (no semicolons inside our SQL strings). */

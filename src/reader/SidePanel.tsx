@@ -5,7 +5,8 @@ import { formatDate } from '../format';
 import { CommentForm } from './CommentForm';
 import { EntryView, Level } from './EntryView';
 import { TAG_LABEL } from './tags';
-import type { Comment, Pin } from './types';
+import type { Comment, Pin, Reply } from './types';
+import { StudentReplies, TeacherReplies } from '../components/Replies';
 
 export type Tab = 'words' | 'comments';
 
@@ -28,6 +29,9 @@ export interface PanelProps {
   onSaveComment: (c: Comment, body: string, tag: string) => void;
   onDeleteComment: (c: Comment) => void;
   status?: string;
+  /** Instructor's read-only view of a student: show reply controls. */
+  canReply?: boolean;
+  onRepliesChange?: (c: Comment, replies: Reply[]) => void;
 }
 
 export function SidePanel(p: PanelProps) {
@@ -206,6 +210,11 @@ function CommentCard({ c, ...p }: { c: Comment } & PanelProps) {
           <p class="comment-body" lang="ja">
             {c.body}
           </p>
+          {p.canReply ? (
+            <TeacherReplies commentId={c.id} replies={c.replies} onChange={(r) => p.onRepliesChange?.(c, r)} startOpen={active && c.tag === 'question'} />
+          ) : (
+            <StudentReplies replies={c.replies} />
+          )}
           {!p.readOnly && (
             <div class="btn-group">
               <button type="button" class="btn btn-small btn-quiet" onClick={() => p.onEditComment(c)}>

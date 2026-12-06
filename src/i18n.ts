@@ -150,6 +150,9 @@ export const T = {
   delete: { ja: '削除', en: 'Delete' },
   confirmDelete: { ja: 'このコメントを削除しますか？', en: 'Delete this comment?' },
   teacherCanRead: { ja: 'コメントは先生も読めます。', en: 'Your teacher can read your comments.' },
+  teacherReply: { ja: '先生の返信', en: "Teacher's reply" },
+  newReply: { ja: '新しい返信', en: 'New' },
+  newReplies: { ja: '先生から新しい返信があります', en: 'New replies from your teacher' },
   selectionTooLong: {
     ja: '選択が長すぎます（500文字まで）。',
     en: 'The selection is too long (500 characters max).',

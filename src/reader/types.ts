@@ -13,6 +13,17 @@ export interface Pin {
   created_at: number;
 }
 
+/** The teacher's reply to a student's comment. */
+export interface Reply {
+  id: number;
+  comment_id: number;
+  body: string;
+  created_at: number;
+  updated_at: number;
+  /** When the student first saw it; null = new. */
+  seen_at: number | null;
+}
+
 export interface Comment {
   id: number; // negative while not yet saved
   text_id: number;
@@ -24,6 +35,7 @@ export interface Comment {
   detached: number;
   created_at: number;
   updated_at: number;
+  replies?: Reply[];
 }
 
 export interface TextData {

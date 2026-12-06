@@ -2,6 +2,7 @@ import { get } from '../api';
 import { Reader, type ReaderData } from '../reader/Reader';
 import { useSession } from '../session';
 import { useStudentMode } from '../studentMode';
+import { refreshUnread } from '../unread';
 
 export function ReadPage({ id, focus }: { id: string; focus?: number }) {
   const { me } = useSession();
@@ -12,7 +13,11 @@ export function ReadPage({ id, focus }: { id: string; focus?: number }) {
   return (
     <Reader
       key={id}
-      load={() => get<ReaderData>(`/texts/${encodeURIComponent(id)}`)}
+      load={async () => {
+        const data = await get<ReaderData>(`/texts/${encodeURIComponent(id)}`);
+        refreshUnread(); // opening the text marked its replies as seen
+        return data;
+      }}
       backHref={preview ? `/admin/texts/${id}` : '/'}
       focusComment={focus}
       tools={(text) =>

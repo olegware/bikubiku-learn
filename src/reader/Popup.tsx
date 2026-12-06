@@ -72,6 +72,11 @@ export function Popup({
             {TAG_LABEL[c.tag] ?? 'コメント'}
           </span>
           <span class="popup-comment-body">{c.body}</span>
+          {c.replies && c.replies.length > 0 && (
+            <span class="popup-comment-reply">
+              先生の返信: {c.replies[c.replies.length - 1].body}
+            </span>
+          )}
         </button>
       ))}
       {!res && <div class="popup-loading">読み込み中… <span class="en">Loading…</span></div>}

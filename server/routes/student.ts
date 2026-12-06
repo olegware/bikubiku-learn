@@ -5,6 +5,7 @@ import { bad, forbidden, idParam, int, notFound, readJson, str } from '../util';
 import { parseText } from '../../shared/textformat';
 import { makeAnchor } from '../../shared/anchor';
 import { deleteTextsStatements, reanchorStatements, textBody, textTitle } from '../texts';
+import { REPLY_COLUMNS, withReplies, type ReplyRow } from '../replies';
 
 export const studentRoutes = new Hono<AppEnv>();
 
@@ -175,9 +176,13 @@ studentRoutes.get('/texts/:id', async (c) => {
   const text = await readableText(c, user, id);
   const db = c.env.DB;
   const now = Date.now();
-  const [pins, comments, state] = await db.batch([
+  const mine = 'SELECT id FROM comments WHERE user_id = ?1 AND text_id = ?2';
+  const [pins, comments, replies, , state] = await db.batch([
     db.prepare(`SELECT ${PIN_COLUMNS} FROM pins WHERE user_id = ? AND text_id = ? ORDER BY start`).bind(user.id, id),
     db.prepare(`SELECT ${COMMENT_COLUMNS} FROM comments WHERE user_id = ? AND text_id = ? ORDER BY start`).bind(user.id, id),
+    // replies as they were before this visit (seen_at null = new), then mark them seen
+    db.prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (${mine})`).bind(user.id, id),
+    db.prepare(`UPDATE comment_replies SET seen_at = ?3 WHERE seen_at IS NULL AND comment_id IN (${mine})`).bind(user.id, id, now),
     db
       .prepare(
         `INSERT INTO reading_state (user_id, text_id, first_opened_at, last_opened_at, scroll_pos)
@@ -190,7 +195,7 @@ studentRoutes.get('/texts/:id', async (c) => {
   return c.json({
     text,
     pins: pins.results,
-    comments: comments.results,
+    comments: withReplies(comments.results as { id: number }[], replies.results as ReplyRow[]),
     state: state.results[0] ?? null,
   });
 });
@@ -317,24 +322,47 @@ studentRoutes.patch('/comments/:id', async (c) => {
 studentRoutes.delete('/comments/:id', async (c) => {
   const user = c.get('user');
   const id = idParam(c);
-  const res = await c.env.DB.prepare('DELETE FROM comments WHERE id = ? AND user_id = ?').bind(id, user.id).run();
+  const db = c.env.DB;
+  const [, res] = await db.batch([
+    db.prepare('DELETE FROM comment_replies WHERE comment_id IN (SELECT id FROM comments WHERE id = ?1 AND user_id = ?2)').bind(id, user.id),
+    db.prepare('DELETE FROM comments WHERE id = ? AND user_id = ?').bind(id, user.id),
+  ]);
   if (!res.meta.changes) throw notFound('Comment not found');
   return c.json({ ok: true });
 });
 
+/** My comments, each with the teacher's replies. Opening this page marks all replies as seen. */
 studentRoutes.get('/comments', async (c) => {
   const user = c.get('user');
-  const { results } = await c.env.DB.prepare(
-    `SELECT m.id, m.text_id, m.start, m."end", m.quote, m.body, m.tag, m.detached, m.created_at, m.updated_at,
-            t.title AS text_title
-       FROM comments m JOIN texts t ON t.id = m.text_id
-      WHERE m.user_id = ?
-      ORDER BY m.created_at DESC
-      LIMIT 2000`,
+  const db = c.env.DB;
+  const [comments, replies] = await db.batch([
+    db
+      .prepare(
+        `SELECT m.id, m.text_id, m.start, m."end", m.quote, m.body, m.tag, m.detached, m.created_at, m.updated_at,
+                t.title AS text_title
+           FROM comments m JOIN texts t ON t.id = m.text_id
+          WHERE m.user_id = ?
+          ORDER BY m.created_at DESC
+          LIMIT 2000`,
+      )
+      .bind(user.id),
+    db.prepare(`SELECT ${REPLY_COLUMNS} FROM comment_replies r WHERE r.comment_id IN (SELECT id FROM comments WHERE user_id = ?)`).bind(user.id),
+    db
+      .prepare('UPDATE comment_replies SET seen_at = ?2 WHERE seen_at IS NULL AND comment_id IN (SELECT id FROM comments WHERE user_id = ?1)')
+      .bind(user.id, Date.now()),
+  ]);
+  return c.json({ comments: withReplies(comments.results as { id: number }[], replies.results as ReplyRow[]) });
+});
+
+/** How many of the teacher's replies this user has not seen yet (for the menu badge). */
+studentRoutes.get('/replies/unread', async (c) => {
+  const row = await c.env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM comment_replies r
+      WHERE r.seen_at IS NULL AND r.comment_id IN (SELECT id FROM comments WHERE user_id = ?)`,
   )
-    .bind(user.id)
-    .all();
-  return c.json({ comments: results });
+    .bind(c.get('user').id)
+    .first<{ n: number }>();
+  return c.json({ count: row?.n ?? 0 });
 });
 
 // ---------- settings ----------

@@ -67,6 +67,12 @@ From now on, every push to `main` on GitHub deploys a new version automatically 
 
 Click **Student mode** at the top right of the instructor area to use the whole app exactly as a student does: Home, the reader, My words, My comments, My readings, Settings and Help. A thin bar at the top lets you choose which class's texts to show (or all classes) and has **Back to teacher view**. Words, comments and readings you add in student mode are yours alone and never appear in reports. Drafts are not shown, because students can't see them; use **Preview as student** in the text editor for those.
 
+### Before the lesson, and replying to students
+
+- **Replies.** In **Reports → Questions inbox** (it opens on the questions still waiting for a reply), on a student's page, or in **Show in the text**, press **Reply** under any comment. The student sees **先生の返信 / Teacher's reply** under their comment in the text and on **My comments**, a small number next to **コメント** in their menu until they have seen it, and the reader opens on the Comments tab. You see "seen" or "not seen yet" under each reply; editing a reply shows it to the student as new again.
+- **Before the lesson** (top of each student's page; on a class with one student there is a **Before the lesson →** button). Everything the student did since your last lesson: their questions and わからない comments with the whole sentence, the words they saved (hardest first, with **Copy list** and **CSV**), and the texts they opened. Your private notes for the next lesson are saved there too. After the lesson press **Lesson done — start a new period**; the next summary starts from then (**Undo** if pressed by mistake). You can also look at the last 7 or 30 days, or everything.
+- **For bigger classes**, **Reports** shows, for a text and class, the **sentences students found hard** (marked わからない or 質問), most students first, with what each student wrote — a ready list of what to go over in class.
+
 ### My readings (texts students add themselves)
 
 On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
@@ -92,7 +98,7 @@ Scanning works best with one page per photo, good light, and the camera straight
 - **Many failed logins.** After 10 wrong passwords from the same internet address in 10 minutes, that address waits 10 minutes. A whole school often shares one address, so if a class gets locked out while learning to sign in, add the variable `LOGIN_MAX_FAILURES` with a bigger number such as `50` and redeploy.
 - **Disabling vs deleting.** *Disable* stops a student signing in but keeps their data. *Delete* removes their account, words, comments and reading progress; the confirmation tells you how many items will be lost.
 - **Editing a text after students used it.** Pins and comments follow your edits. If you delete the words a comment was on, the comment is kept and shown to the student at the bottom of their panel as 外れたコメント (detached).
-- **Comments.** Students only see their own comments. You see all of them: questions tagged 質問 appear in **Reports → Questions inbox**, and **Show in the text** opens the student's view of that spot.
+- **Comments.** Students only see their own comments and your replies to them. You see all of them: questions tagged 質問 appear in **Reports → Questions inbox**, and **Show in the text** opens the student's view of that spot, where you can also reply.
 
 ---
 
@@ -185,8 +191,9 @@ Design decisions made while building are listed at the end of [SPEC.md](SPEC.md)
 
 ## Roadmap (not built yet)
 
-- Teacher replies to 質問 comments.
-- Spaced-repetition flashcards from My words.
+- Spaced-repetition flashcards / a short daily quiz from My words (sentence with the word blanked out).
+- 英検 grades next to CEFR levels; a difficulty check (level profile, words to pre-teach) when adding a text.
+- A live "stuck words" screen for the projector (needs look-ups to be recorded, not only saved words).
 - Optional sentence translation per text.
 - Read-aloud with word highlighting, or teacher-recorded audio.
 - A pre-teaching list of B1+ words for each text and a text difficulty score.

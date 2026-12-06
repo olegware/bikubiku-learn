@@ -244,7 +244,15 @@ export function ClassPage({ id }: { id: string }) {
       )}
 
       <section class="section">
-        <h2>Students ({data.students.length})</h2>
+        <div class="section-head">
+          <h2>Students ({data.students.length})</h2>
+          {data.students.length === 1 && (
+            <a class="btn btn-primary" href={`/admin/students/${data.students[0].id}`}>
+              Before the lesson →
+            </a>
+          )}
+        </div>
+        {data.students.length > 1 && <p class="muted small">Click a name to see what that student did since your last lesson.</p>}
         {data.students.length === 0 ? (
           <p class="empty">No students yet.</p>
         ) : (
@@ -267,7 +275,10 @@ export function ClassPage({ id }: { id: string }) {
                   <>
                     <tr key={s.id} class={s.disabled ? 'row-disabled' : ''}>
                       <td>
-                        <a href={`/admin/students/${s.id}`}>{s.display_name}</a> {s.disabled ? <span class="tag">Disabled</span> : null}
+                        <a href={`/admin/students/${s.id}`} title="Before the lesson: what this student did since the last lesson">
+                          {s.display_name}
+                        </a>{' '}
+                        {s.disabled ? <span class="tag">Disabled</span> : null}
                       </td>
                       <td class="mono">{s.username}</td>
                       <td class="muted">{formatDateTime(s.last_login_at)}</td>

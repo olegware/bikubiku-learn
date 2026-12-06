@@ -4,6 +4,7 @@ import { get } from '../api';
 import { useSession } from '../session';
 import { navigate } from '../router';
 import { setStudentMode, setStudentModeClass, useStudentMode } from '../studentMode';
+import { useUnreadReplies } from '../unread';
 import type { Key } from '../i18n';
 
 const STUDENT_LINKS: { href: string; k: Key }[] = [
@@ -22,6 +23,7 @@ export function StudentNav({ path }: { path: string }) {
   const { me, logout } = useSession();
   const mode = useStudentMode();
   const instructor = me?.role === 'instructor';
+  const unread = useUnreadReplies(path, !!me);
   return (
     <>
       <header class="topbar">
@@ -32,6 +34,11 @@ export function StudentNav({ path }: { path: string }) {
           {STUDENT_LINKS.map((l) => (
             <a href={l.href} class={isActive(l.href, path) ? 'active' : ''}>
               <L k={l.k} />
+              {l.k === 'comments' && unread > 0 && (
+                <span class="nav-badge" title="先生から新しい返信があります / New replies from your teacher">
+                  {unread}
+                </span>
+              )}
             </a>
           ))}
         </nav>

@@ -72,6 +72,7 @@ export async function reanchorStatements(
 /** Statements that delete texts (given by a subquery returning ids) and everything attached to them. */
 export function deleteTextsStatements(db: D1Database, idsSql: string, ...binds: unknown[]): D1PreparedStatement[] {
   return [
+    db.prepare(`DELETE FROM comment_replies WHERE comment_id IN (SELECT id FROM comments WHERE text_id IN (${idsSql}))`).bind(...binds),
     db.prepare(`DELETE FROM pins WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM comments WHERE text_id IN (${idsSql})`).bind(...binds),
     db.prepare(`DELETE FROM reading_state WHERE text_id IN (${idsSql})`).bind(...binds),
