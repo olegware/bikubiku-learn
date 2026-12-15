@@ -3,6 +3,7 @@ import { L } from '../components/Bi';
 import type { ResultEntry } from '../dict/lookup';
 import { formatDate } from '../format';
 import { CommentForm } from './CommentForm';
+import { smooth } from './dom';
 import { EntryView, Level } from './EntryView';
 import { TAG_LABEL } from './tags';
 import type { Comment, Pin, Reply } from './types';
@@ -134,7 +135,7 @@ function PinCard({ pin, ...p }: { pin: Pin } & PanelProps) {
   useEffect(() => {
     if (active) {
       setOpen(true);
-      ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      ref.current?.scrollIntoView({ block: 'nearest', behavior: smooth() });
     }
   }, [active, p.activePin]);
   const entry = open ? p.entryFor(pin) : null;
@@ -185,7 +186,7 @@ function CommentCard({ c, ...p }: { c: Comment } & PanelProps) {
   const editing = p.editingComment === c.id;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (active) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (active) ref.current?.scrollIntoView({ block: 'nearest', behavior: smooth() });
   }, [active, p.activeComment]);
   return (
     <div ref={ref} class={`card comment-card tag-${c.tag || 'none'}${active ? ' active' : ''}`} data-comment-card={c.id}>

@@ -1,7 +1,8 @@
 import { memo } from 'preact/compat';
 import type { Ref } from 'preact';
 import type { Block, ParsedText } from '../../shared/textformat';
-import { type Token, tokenAt } from '../dict/tokenizer';
+import { type Token, isNumberLike, tokenAt } from '../dict/tokenizer';
+import { bionicLength } from './bionic';
 
 /** A highlight drawn by wrapping text in spans: a pin, a comment, or the comment being written. */
 export interface Deco {
@@ -21,6 +22,7 @@ interface BlockProps {
   dotted: Set<number>;
   dottedKey: string;
   decoKey: string;
+  bionic: boolean;
 }
 
 function segmentClasses(a: number, b: number, block: Block, decos: Deco[]): { cls: string; pin?: number; comments?: string } {
@@ -47,7 +49,7 @@ function segmentClasses(a: number, b: number, block: Block, decos: Deco[]): { cl
 }
 
 const BlockView = memo(
-  function BlockView({ block, tokens, first, last, decos, dotted }: BlockProps) {
+  function BlockView({ block, tokens, first, last, decos, dotted, bionic }: BlockProps) {
     const children = [];
     for (let k = first; k <= last; k++) {
       const t = tokens[k];
@@ -56,6 +58,9 @@ const BlockView = memo(
       if (e <= s) continue;
       // boundaries inside this token
       const cuts = new Set<number>([s, e]);
+      // bionic reading: the bold first part of a word is its own segment
+      const bioEnd = bionic && t.word && !isNumberLike(t.text) ? Math.min(e, t.start + bionicLength(t.text)) : s;
+      if (bioEnd > s && bioEnd < e) cuts.add(bioEnd);
       for (const r of block.runs) {
         if (r.start > s && r.start < e) cuts.add(r.start);
         if (r.end > s && r.end < e) cuts.add(r.end);
@@ -70,7 +75,9 @@ const BlockView = memo(
       for (let p = 0; p < points.length - 1; p++) {
         const a = points[p];
         const b = points[p + 1];
-        const { cls, pin, comments } = segmentClasses(a, b, block, decos);
+        const seg = segmentClasses(a, b, block, decos);
+        const { pin, comments } = seg;
+        const cls = b <= bioEnd ? (seg.cls ? `${seg.cls} bio` : 'bio') : seg.cls;
         const piece = text.slice(a - t.start, b - t.start);
         segs.push(
           cls ? (
@@ -92,7 +99,7 @@ const BlockView = memo(
     const Tag = block.type === 'p' ? 'p' : block.type;
     return <Tag class={`blk blk-${block.type}`}>{children}</Tag>;
   },
-  (a, b) => a.block === b.block && a.decoKey === b.decoKey && a.dottedKey === b.dottedKey && a.tokens === b.tokens,
+  (a, b) => a.block === b.block && a.decoKey === b.decoKey && a.dottedKey === b.dottedKey && a.tokens === b.tokens && a.bionic === b.bionic,
 );
 
 export function TextView({
@@ -101,12 +108,14 @@ export function TextView({
   decos,
   dotted,
   containerRef,
+  bionic = false,
 }: {
   parsed: ParsedText;
   tokens: Token[];
   decos: Deco[];
   dotted: Set<number>;
   containerRef: Ref<HTMLDivElement>;
+  bionic?: boolean;
 }) {
   return (
     <div class="text" ref={containerRef} lang="en">
@@ -129,6 +138,7 @@ export function TextView({
             dotted={dotted}
             dottedKey={dottedKey}
             decoKey={decoKey}
+            bionic={bionic}
           />
         );
       })}

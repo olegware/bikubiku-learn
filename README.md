@@ -84,6 +84,18 @@ Every word a student saves becomes a flashcard automatically (words saved before
 
 In **Before the lesson** you see, for the period: how many cards the student answered and on how many days, how much they remembered of words they had already learned (Anki's "true retention"), how many cards are due, and the words they keep forgetting.
 
+### Reading support (learning differences)
+
+Each student can change how texts look and sound, from the **読みやすさ** button above any text or in 設定. Choices are saved per student and apply at once:
+
+- **太字ガイド (bionic reading):** the first part of each word in bold. Offered because some students like it; note that a 2024 peer-reviewed study found no gain in reading speed or comprehension, so treat it as a preference.
+- **Wider letter and word spacing:** shown to reduce reading errors for children with dyslexia (Zorzi et al., PNAS 2012; Hakvoort et al. 2017).
+- **Font:** the standard serif font or a clean sans-serif (dyslexia organisations note there is no single best font, so it is a choice).
+- **Reading guide:** a soft band on the line being read (follows the mouse; on phones, the last tapped word).
+- **Background:** light, **cream** (off-white with dark navy text, suggested for visual stress) or dark.
+- **Listening:** "文を聞く" in the word popup reads the whole sentence aloud; reading-aloud speed normal or slow.
+- A fifth, larger text size; animations are reduced when the device asks for reduced motion.
+
 ### Word and text levels
 
 - **Words:** the dictionary popup, review cards and teacher reports show each word's CEFR-J level; the popup and cards add the 英検 equivalent from MEXT's official CEFR table (A1 3級 · A2 準2級 · B1 2級 · B2 準1級 · C1 1級; it describes the level of learners holding that grade). Help has the table and sources.

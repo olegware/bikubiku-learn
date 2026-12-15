@@ -71,6 +71,11 @@ export function tokenElementsIn(container: HTMLElement, start: number, end: numb
   return out;
 }
 
+/** 'smooth' scrolling, unless the device asks for reduced motion. */
+export function smooth(): ScrollBehavior {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
 export function flash(el: Element | null | undefined): void {
   if (!el) return;
   el.classList.remove('flash');

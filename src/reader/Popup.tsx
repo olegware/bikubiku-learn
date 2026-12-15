@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LookupResult } from '../dict/lookup';
-import { DictLinks, EntryView } from './EntryView';
+import { DictLinks, EntryView, SpeakerIcon } from './EntryView';
+import { canSpeak } from './speech';
 import type { Comment } from './types';
 import { TAG_LABEL } from './tags';
 
@@ -20,12 +21,15 @@ export function Popup({
   onEnter,
   onLeave,
   onOpenComment,
+  onSpeakSentence,
 }: {
   state: PopupState;
   pinned: boolean;
   onEnter: () => void;
   onLeave: (e: PointerEvent) => void;
   onOpenComment: (id: number) => void;
+  /** Read the whole sentence around the word aloud. */
+  onSpeakSentence?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; above: boolean } | null>(null);
@@ -102,9 +106,22 @@ export function Popup({
           <EntryView e={e} compact={i > 0} showLinks={i === 0} />
         </div>
       ))}
-      {res && res.entries.length > 0 && (
+      {res && (res.entries.length > 0 || (onSpeakSentence && canSpeak())) && (
         <div class="popup-foot" lang="ja">
-          {pinned ? '保存済み' : state.touch ? 'ダブルタップで保存' : 'ダブルクリックで保存'}
+          {res.entries.length > 0 && <span>{pinned ? '保存済み' : state.touch ? 'ダブルタップで保存' : 'ダブルクリックで保存'}</span>}
+          {onSpeakSentence && canSpeak() && (
+            <button
+              type="button"
+              class="popup-sentence"
+              title="この文を読み上げる / Read this sentence aloud"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSpeakSentence();
+              }}
+            >
+              <SpeakerIcon /> 文を聞く
+            </button>
+          )}
         </div>
       )}
     </div>

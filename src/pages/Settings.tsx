@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { L } from '../components/Bi';
 import { FONT_SIZES, getSettings, onSettings, REVIEW_MAX_CHOICES, REVIEW_NEW_CHOICES, updateSettings, type Settings as S } from '../settings';
 import { canSpeak, speak } from '../reader/speech';
+import { ReadingSupport } from '../components/ReadingSupport';
 import { useSession } from '../session';
 
 export function Settings() {
@@ -54,18 +55,11 @@ export function Settings() {
         The library was quiet and warm. Mika found a big book about animals.
       </p>
 
-      <section class="setting">
+      <section class="setting" id="reading-support">
         <h2>
-          <L k="theme" />
+          <L k="readingSupport" />
         </h2>
-        <div class="seg" role="radiogroup">
-          {(['light', 'dark'] as const).map((t) => (
-            <label key={t} class={`seg-opt${s.theme === t ? ' selected' : ''}`}>
-              <input type="radio" name="theme" checked={s.theme === t} onChange={() => set({ theme: t })} />
-              <L k={t === 'light' ? 'themeLight' : 'themeDark'} />
-            </label>
-          ))}
-        </div>
+        <ReadingSupport />
       </section>
 
       <section class="setting">

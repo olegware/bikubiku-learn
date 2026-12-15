@@ -2693,3 +2693,142 @@ kbd {
   max-width: 360px;
   margin: 8px 0;
 }
+
+/* ---------- reading support (learning differences) ---------- */
+
+/* cream: off-white background and dark navy text, suggested for visual stress */
+:root[data-theme='cream'] {
+  --bg: #fbf6e9;
+  --bg-soft: #f3ecda;
+  --bg-hover: #ece3cc;
+  --text: #1f2a44;
+  --muted: #5f6470;
+  --border: #e6dcc4;
+  --border-strong: #d4c7a8;
+  --accent-soft: #e9eef3;
+}
+/* a clean sans-serif reading font (no single font suits everyone, so it is a choice) */
+:root[data-font='sans'] {
+  --font-reading: Verdana, 'Segoe UI', Tahoma, Arial, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+}
+/* wider letter and word spacing (Zorzi et al. 2012: fewer errors for dyslexic readers) */
+.wide-spacing .text,
+.wide-spacing .review-sentence,
+.wide-spacing .setting-sample {
+  letter-spacing: 0.12em;
+  word-spacing: 0.3em;
+}
+/* bionic reading: the first part of each word in bold */
+.bio {
+  font-weight: 700;
+}
+/* reading guide: a band behind the current line */
+.text-wrap {
+  position: relative;
+}
+.text-wrap > .text {
+  position: relative;
+  z-index: 1;
+}
+.ruler {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  z-index: 0;
+  border-radius: 6px;
+  background: rgba(43, 94, 167, 0.1);
+  box-shadow: inset 0 -2px 0 rgba(43, 94, 167, 0.35);
+  pointer-events: none;
+  transition: top 0.08s ease-out;
+}
+:root[data-theme='dark'] .ruler {
+  background: rgba(127, 183, 255, 0.14);
+  box-shadow: inset 0 -2px 0 rgba(127, 183, 255, 0.4);
+}
+/* the 読みやすさ panel */
+.reader-toolbar {
+  flex-wrap: wrap;
+}
+.support-btn.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.support-pop {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  z-index: 40;
+  width: min(380px, calc(100vw - 24px));
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.support-pop > .btn {
+  align-self: flex-end;
+}
+.reading-support {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reading-support .check {
+  align-items: flex-start;
+}
+.reading-support .check input {
+  margin-top: 3px;
+}
+.support-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.support-label {
+  min-width: 90px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.font-opt-serif .ja {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.font-opt-sans .ja {
+  font-family: Verdana, 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+/* "文を聞く" in the dictionary popup */
+.popup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.popup-sentence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--pop-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pop-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.popup-sentence:hover {
+  border-color: var(--pop-head);
+  color: var(--pop-head);
+}
+/* respect "reduce motion" on the student's device */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -68,6 +68,20 @@ export function Help() {
 
       <section class="help-step">
         <h2>
+          <span lang="ja">読みやすくする</span> <span class="en">Make reading easier</span>
+        </h2>
+        <p lang="ja">
+          文章の上の「読みやすさ」ボタン（または「設定」）で、自分に合う読み方に変えられます：太字ガイド（単語の前半を太く）、すっきりした文字、文字と単語の間を広げる、読んでいる行に色をつける、画面の色（ライト・クリーム・ダーク）、読み上げの速さ。単語をタップしたときの「文を聞く」で、その文を読み上げます。合わないと思ったら、いつでも元に戻せます。
+        </p>
+        <p class="en">
+          Use the “読みやすさ” button above a text (or Settings) to change how text looks: bold word starts, a clean font, wider letter and word spacing,
+          a highlight on the line you are reading, background colour (light, cream, dark) and reading-aloud speed. In the word popup, “文を聞く” reads the
+          whole sentence aloud. Try them and keep whatever helps.
+        </p>
+      </section>
+
+      <section class="help-step">
+        <h2>
           <span lang="ja">単語のレベル</span> <span class="en">Word levels</span>
         </h2>
         <p lang="ja">

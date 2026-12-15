@@ -9,7 +9,9 @@ import { browserDict, isPrepared, prefetchText, prepareWords } from '../dict/sto
 import { profileText } from '../dict/profile';
 import { profileOutdated, saveProfile } from '../dict/useProfile';
 import { StudentProfile } from '../components/LevelProfile';
+import { ReadingSupport } from '../components/ReadingSupport';
 import { L } from '../components/Bi';
+import { speak } from './speech';
 import { put } from '../api';
 import { getSettings, onSettings, updateSettings, FONT_SIZES } from '../settings';
 import { ErrorBox, Loading } from '../components/Status';
@@ -18,7 +20,7 @@ import { Popup, type PopupState } from './Popup';
 import { SidePanel, type Tab } from './SidePanel';
 import { CommentForm } from './CommentForm';
 import { Tour } from './Tour';
-import { flash, selectionRange, tokenElement } from './dom';
+import { flash, selectionRange, smooth, tokenElement } from './dom';
 import { enqueue, flush, setSyncEvents, tempId } from './sync';
 import type { Comment, Pin, TextData } from './types';
 
@@ -163,6 +165,9 @@ function ReaderView({
   const [showTour, setShowTour] = useState(!readOnly && !getSettings().tourDone);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [ruler, setRuler] = useState<{ top: number; height: number } | null>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
   const popupRef = useRef<PopupState | null>(null);
   popupRef.current = popup;
   const timers = useRef<{ open?: number; close?: number; sel?: number; save?: number; toast?: number }>({});
@@ -486,7 +491,7 @@ function ReaderView({
     if (!el) return;
     const r = el.getBoundingClientRect();
     if (r.top < 120 || r.bottom > window.innerHeight - 120) {
-      window.scrollTo({ top: r.top + window.scrollY - window.innerHeight / 3, behavior: 'smooth' });
+      window.scrollTo({ top: r.top + window.scrollY - window.innerHeight / 3, behavior: smooth() });
     }
     const b = tokenAt(tokens, end - 1);
     for (let k = a; k <= b; k++) containerRef.current?.querySelectorAll(`[data-k="${k}"]`).forEach((x) => flash(x));
@@ -498,8 +503,22 @@ function ReaderView({
     return el ? Number(el.dataset.k) : -1;
   }
 
+  /** Reading guide: move the band to the line of the word under the pointer. */
+  function moveRuler(target: EventTarget | null) {
+    if (!settings.ruler) return;
+    const el = (target as Element | null)?.closest?.('[data-k]') as HTMLElement | null;
+    const wrap = wrapRef.current;
+    const text = containerRef.current;
+    if (!el || !wrap || !text) return;
+    const r = el.getBoundingClientRect();
+    const w = wrap.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(text).lineHeight) || r.height;
+    setRuler({ top: r.top - w.top - (line - r.height) / 2, height: line });
+  }
+
   function onPointerMove(e: PointerEvent) {
     if (e.pointerType === 'touch') return;
+    moveRuler(e.target);
     lastPointer.current = e.pointerType === 'pen' ? 'pen' : 'mouse';
     if (!hoverOn || mouseDown.current || draft) return;
     const k = wordIndexFrom(e.target);
@@ -521,6 +540,7 @@ function ReaderView({
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (e.pointerType === 'touch') moveRuler(e.target);
     lastPointer.current = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'pen' ? 'pen' : 'mouse';
     down.current = { x: e.clientX, y: e.clientY, t: Date.now(), k: wordIndexFrom(e.target) };
     if (e.pointerType !== 'touch') {
@@ -735,7 +755,24 @@ function ReaderView({
           >
             A+
           </button>
+          <button
+            type="button"
+            class={`btn btn-small support-btn${supportOpen ? ' on' : ''}`}
+            aria-expanded={supportOpen}
+            title="読みやすさ（太字ガイド・フォント・間隔・行ガイド・色・読み上げ） / Reading support"
+            onClick={() => setSupportOpen(!supportOpen)}
+          >
+            <span lang="ja">読みやすさ</span>
+          </button>
         </div>
+        {supportOpen && (
+          <div class="support-pop" role="dialog" aria-label="読みやすさ / Reading support">
+            <ReadingSupport compact />
+            <button type="button" class="btn btn-small" onClick={() => setSupportOpen(false)}>
+              <L k="close" inline />
+            </button>
+          </div>
+        )}
       </div>
       {banner}
       <div class="reader-layout">
@@ -786,8 +823,10 @@ function ReaderView({
             onMouseUp={onMouseUp}
             onDblClick={onDblClick}
             onClick={onClick}
+            ref={wrapRef}
           >
-            <TextView parsed={parsed} tokens={tokens} decos={decos} dotted={dotted} containerRef={containerRef} />
+            {settings.ruler && ruler && <div class="ruler" style={{ top: `${ruler.top}px`, height: `${ruler.height}px` }} aria-hidden="true" />}
+            <TextView parsed={parsed} tokens={tokens} decos={decos} dotted={dotted} containerRef={containerRef} bionic={settings.bionic} />
           </div>
         </div>
         <SidePanel
@@ -829,6 +868,7 @@ function ReaderView({
             if (e.pointerType !== 'touch') scheduleClose();
           }}
           onOpenComment={openComment}
+          onSpeakSentence={() => popup.result && speak(sentenceAround(plain, popup.result.start, popup.result.end))}
         />
       )}
 

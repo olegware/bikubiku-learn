@@ -24,7 +24,7 @@ export function speak(text: string): void {
   const lang = getSettings().voice === 'uk' ? 'en-GB' : 'en-US';
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
-  u.rate = 0.9;
+  u.rate = getSettings().speechRate === 'slow' ? 0.65 : 0.9;
   const voice =
     voices.find((v) => v.lang === lang && /natural|google|samantha|daniel/i.test(v.name)) ??
     voices.find((v) => v.lang === lang) ??
