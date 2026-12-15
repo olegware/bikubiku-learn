@@ -242,7 +242,7 @@ export function Review() {
               <span class="review-word" lang="en">
                 {current.lemma}
               </span>
-              <Level level={current.info.level} />
+              <Level level={current.info.level} eiken />
               {canSpeak() && (
                 <button type="button" class="btn btn-small btn-quiet" onClick={() => speak(current.lemma)} aria-label="発音 / Listen">
                   <SpeakerIcon /> <L k="listenWord" inline />

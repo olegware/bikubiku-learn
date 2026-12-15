@@ -251,6 +251,25 @@ INSERT OR IGNORE INTO review_cards (user_id, lemma, due, created_at)
 SELECT user_id, lemma, MIN(created_at), MIN(created_at) FROM pins GROUP BY user_id, lemma;
 `,
   },
+  {
+    // The word-level profile of each text (counted in the browser with the
+    // dictionary, src/dict/profile.ts), kept so lists can show it. Valid only
+    // for the text version and dictionary version it was counted with.
+    version: 5,
+    name: 'text_profiles',
+    sql: `
+CREATE TABLE IF NOT EXISTS text_profiles (
+  text_id INTEGER PRIMARY KEY,
+  text_version INTEGER NOT NULL,
+  dict_version TEXT NOT NULL,
+  tokens INTEGER NOT NULL,
+  within_b1 REAL NOT NULL,
+  above_b1 INTEGER NOT NULL,
+  counts TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /** Split a migration into single statements (no semicolons inside our SQL strings). */

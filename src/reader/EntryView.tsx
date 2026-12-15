@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ResultEntry } from '../dict/lookup';
 import { FORM_JA, POS_JA } from '../i18n';
 import { canSpeak, speak } from './speech';
+import { eikenLabel, levelTitle } from '../levels';
 
 // ---- sense markup -------------------------------------------------------
 // 『core』 bold · 〈C〉〈U〉 badges · 〈hint〉 muted · 《note》 small label
@@ -114,12 +115,21 @@ export function FormNote({ e }: { e: ResultEntry }) {
   );
 }
 
-export function Level({ level }: { level?: string }) {
+/** A CEFR-J level badge; `eiken` also shows the official 英検 correspondence ("英検2級相当"). */
+export function Level({ level, eiken = false }: { level?: string; eiken?: boolean }) {
   if (!level) return null;
+  const grade = eiken ? eikenLabel(level) : '';
   return (
-    <span class={`lvl lvl-${level[0]}`} title={`CEFR-J ${level}`}>
-      {level}
-    </span>
+    <>
+      <span class={`lvl lvl-${level[0]}`} title={levelTitle(level)}>
+        {level}
+      </span>
+      {grade && (
+        <span class="lvl-eiken" lang="ja" title={levelTitle(level)}>
+          {grade}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -164,7 +174,7 @@ export function EntryView({
             <SpeakerIcon />
           </button>
         )}
-        {!inCard && <Level level={e.entry.l} />}
+        {!inCard && <Level level={e.entry.l} eiken />}
       </div>
       <FormNote e={e} />
       {e.variants.map((v, vi) => (

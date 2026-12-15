@@ -20,6 +20,7 @@ export function ReadPage({ id, focus }: { id: string; focus?: number }) {
       }}
       backHref={preview ? `/admin/texts/${id}` : '/'}
       focusComment={focus}
+      canStoreProfile={(text) => me?.role === 'instructor' || (!!me && text.owner_id === me.id)}
       tools={(text) =>
         me && text.owner_id === me.id ? (
           <a class="btn btn-small" href={`/readings/${text.id}`} title="この文章を編集 / Edit this reading">

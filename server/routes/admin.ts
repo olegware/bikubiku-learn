@@ -30,8 +30,10 @@ adminRoutes.get('/overview', async (c) => {
     ),
     db.prepare(
       `SELECT t.id, t.title, t.published, t.version, t.created_at, t.updated_at, length(t.body) AS chars,
-              (SELECT json_group_array(tc.class_id) FROM text_classes tc WHERE tc.text_id = t.id) AS class_ids
-         FROM texts t WHERE ${NOT_PERSONAL} ORDER BY t.created_at DESC LIMIT 500`,
+              (SELECT json_group_array(tc.class_id) FROM text_classes tc WHERE tc.text_id = t.id) AS class_ids,
+              pr.within_b1, pr.above_b1, pr.tokens AS profile_tokens
+         FROM texts t LEFT JOIN text_profiles pr ON pr.text_id = t.id AND pr.text_version = t.version
+        WHERE ${NOT_PERSONAL} ORDER BY t.created_at DESC LIMIT 500`,
     ),
     // questions from students that have no reply yet
     db.prepare(
@@ -393,7 +395,13 @@ adminRoutes.get('/texts/:id', async (c) => {
   const db = c.env.DB;
   const [text, classes, stats] = await db.batch([
     // students' own readings are not edited from here
-    db.prepare(`SELECT * FROM texts t WHERE t.id = ? AND ${NOT_PERSONAL}`).bind(id),
+    db
+      .prepare(
+        `SELECT t.*, pr.text_version AS profile_text_version, pr.dict_version AS profile_dict_version
+           FROM texts t LEFT JOIN text_profiles pr ON pr.text_id = t.id
+          WHERE t.id = ? AND ${NOT_PERSONAL}`,
+      )
+      .bind(id),
     db.prepare('SELECT class_id FROM text_classes WHERE text_id = ?').bind(id),
     db.prepare(
       `SELECT (SELECT COUNT(*) FROM pins WHERE text_id = ?1) AS pins,

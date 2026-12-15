@@ -1,5 +1,7 @@
 import { L } from '../components/Bi';
 import { TourDemo } from '../reader/Tour';
+import { Level } from '../reader/EntryView';
+import { EIKEN } from '../levels';
 
 export function Help() {
   return (
@@ -61,6 +63,40 @@ export function Help() {
           Practise your saved words in “Review”. Look at the word and sentence, remember the meaning, then press “Show answer”. Choose Again if you
           couldn’t remember, Hard if it took a while, Good if you remembered, Easy if you knew it at once. Words come back just before you would forget
           them (FSRS, the method Anki uses), so a few minutes every day is best.
+        </p>
+      </section>
+
+      <section class="help-step">
+        <h2>
+          <span lang="ja">単語のレベル</span> <span class="en">Word levels</span>
+        </h2>
+        <p lang="ja">
+          辞書の単語には CEFR のレベル（A1 がやさしく、C2 が難しい）がついています。英検との対応は文部科学省の対照表によるもので、その級の力がある人のレベルという意味です。共通テストは A1〜B1 の範囲で作られています。文章の上の「この文章の単語レベル」を開くと、難しめの単語の一覧が見られます。
+        </p>
+        <table class="table help-levels">
+          <thead>
+            <tr>
+              <th>CEFR</th>
+              <th lang="ja">英検（相当）</th>
+              <th lang="ja">共通テスト</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map((l) => (
+              <tr key={l}>
+                <td>
+                  <Level level={l} />
+                </td>
+                <td lang="ja">{EIKEN[l] ?? '—'}</td>
+                <td lang="ja">{l === 'A1' || l === 'A2' || l === 'B1' ? '範囲内' : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="en">
+          Every dictionary word has a CEFR level (A1 easiest, C2 hardest). The 英検 column follows the MEXT CEFR table: it is the level of people who hold
+          that grade. The 共通テスト is set at A1–B1. Open “Word levels in this text” above a text to see its harder words. Sources: CEFR-J Wordlist (A1–B2),
+          Octanove (C1–C2), MEXT (2018), 大学入試センター.
         </p>
       </section>
 

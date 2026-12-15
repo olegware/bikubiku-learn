@@ -19,6 +19,8 @@ interface TextRow {
   updated_at: number;
   chars: number;
   class_ids: number[];
+  within_b1: number | null;
+  above_b1: number | null;
 }
 interface Overview {
   classes: ClassRow[];
@@ -130,6 +132,7 @@ export function Dashboard() {
               <tr>
                 <th>Title</th>
                 <th>Classes</th>
+                <th title="Share of running words at A1–B1 (the 共通テスト range), and different words above B1">Word levels</th>
                 <th>Status</th>
                 <th>Updated</th>
               </tr>
@@ -141,6 +144,15 @@ export function Dashboard() {
                     <a href={`/admin/texts/${t.id}`}>{t.title}</a>
                   </td>
                   <td>{t.class_ids.length ? t.class_ids.map(className).join(', ') : <span class="muted">None</span>}</td>
+                  <td class="small">
+                    {t.within_b1 === null || t.above_b1 === null ? (
+                      <span class="muted" title="Counted the next time the text is opened">—</span>
+                    ) : (
+                      <>
+                        A1–B1 {Math.round(t.within_b1 * 100)}% · {t.above_b1} above B1
+                      </>
+                    )}
+                  </td>
                   <td>{t.published ? <span class="tag tag-ok">Published</span> : <span class="tag">Draft</span>}</td>
                   <td class="muted">{formatDate(t.updated_at)}</td>
                 </tr>

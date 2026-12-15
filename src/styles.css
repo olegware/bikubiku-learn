@@ -2536,3 +2536,160 @@ kbd {
   gap: 4px 16px;
   margin: 0 0 8px;
 }
+
+/* ---------- word levels ---------- */
+
+:root {
+  --lv-A1: #8fcf8f;
+  --lv-A2: #3f9142;
+  --lv-B1: #f0c36a;
+  --lv-B2: #b7791f;
+  --lv-C1: #e8835a;
+  --lv-C2: #c2410c;
+  --lv-none: #b8bcc2;
+}
+.seg-A1 { background: var(--lv-A1); }
+.seg-A2 { background: var(--lv-A2); }
+.seg-B1 { background: var(--lv-B1); }
+.seg-B2 { background: var(--lv-B2); }
+.seg-C1 { background: var(--lv-C1); }
+.seg-C2 { background: var(--lv-C2); }
+.seg-none { background: var(--lv-none); }
+.level-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.level-bar span {
+  display: block;
+  height: 100%;
+}
+.level-bar-wrap.compact .level-bar {
+  height: 6px;
+}
+.level-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.level-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.lvl-eiken {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.popup .lvl-eiken {
+  color: var(--pop-muted);
+}
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-line {
+  margin: 0;
+  font-size: 14px;
+}
+.profile-h {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.profile-words {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.profile-word {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+.profile-word:hover {
+  background: var(--bg-hover);
+}
+.profile-lemma {
+  font-weight: 700;
+}
+.profile-meaning {
+  color: var(--muted);
+  font-size: 13px;
+}
+.profile-saved {
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.profile-source {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.profile-source .en {
+  display: block;
+}
+.level-panel-brief {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.editor-profile {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.editor-profile h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.profile-teacher details summary {
+  cursor: pointer;
+  font-size: 14px;
+  margin: 4px 0;
+}
+.profile-table td,
+.profile-table th {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.level-chip {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lv-B2);
+  color: var(--lv-B2);
+  white-space: nowrap;
+}
+.help-levels {
+  max-width: 360px;
+  margin: 8px 0;
+}

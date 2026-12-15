@@ -253,6 +253,17 @@ export const T = {
   },
   listenWord: { ja: '発音', en: 'Listen' },
 
+  // word levels
+  wordLevels: { ja: 'この文章の単語レベル', en: 'Word levels in this text' },
+  withinRange: { ja: '共通テストの範囲（A1〜B1）の単語：', en: 'Words in the 共通テスト range (A1–B1):' },
+  aboveB1Words: { ja: '難しめの単語（B2以上）', en: 'Harder words (above B1)' },
+  unlistedWords: { ja: 'レベル表にない単語', en: 'Words not in the level lists' },
+  harderWords: { ja: 'B2以上', en: 'above B1' },
+  levelSource: {
+    ja: 'レベル：CEFR-J 単語リスト（A1〜B2）と Octanove（C1〜C2）。英検との対応は文部科学省の対照表、共通テストの範囲は大学入試センターの問題作成方針によります。',
+    en: 'Levels: CEFR-J Wordlist (A1–B2) and Octanove (C1–C2). 英検 correspondence: MEXT table. 共通テスト range: DNC test policy.',
+  },
+
   // errors
   error: { ja: 'エラーが発生しました。', en: 'Something went wrong.' },
   retry: { ja: 'もう一度', en: 'Try again' },

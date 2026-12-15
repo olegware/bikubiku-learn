@@ -84,6 +84,12 @@ Every word a student saves becomes a flashcard automatically (words saved before
 
 In **Before the lesson** you see, for the period: how many cards the student answered and on how many days, how much they remembered of words they had already learned (Anki's "true retention"), how many cards are due, and the words they keep forgetting.
 
+### Word and text levels
+
+- **Words:** the dictionary popup, review cards and teacher reports show each word's CEFR-J level; the popup and cards add the 英検 equivalent from MEXT's official CEFR table (A1 3級 · A2 準2級 · B1 2級 · B2 準1級 · C1 1級; it describes the level of learners holding that grade). Help has the table and sources.
+- **Texts:** every text gets a *counted* (not estimated) word-level profile: the share of its running words at each level, the share inside the 共通テスト range (A1–B1, per 大学入試センター), and the list of words above B1 with meanings — words worth pre-teaching. Names and numbers are left out; inflections count as their base word. You see it live in the text editor; students see it folded above each text ("この文章の単語レベル", tap a word to find it); the texts list and students' Home show a short summary.
+- An *estimated* overall level for a text (CVLA method) is not included: its exact published formulas couldn't be obtained (see `docs/plan-review-and-levels.md`).
+
 ### My readings (texts students add themselves)
 
 On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
