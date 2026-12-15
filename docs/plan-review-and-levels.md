@@ -49,6 +49,8 @@ Everything under "Verified facts" was checked against the sources listed. Anythi
 
 ## Part B — Difficulty levels
 
+**Status 2026-12-15:** B1 and B2 built and live. B3 blocked: the CVLA papers (APCLC 2018, Kobe 2021, ECS 2025) are copy-protected PDFs and the CVLA web pages don't give the formulas, so the estimate was not built. Options: ask the Uchida lab for the method (contact on cvla.langedu.jp), or keep the counted profile only.
+
 **B1. Word level labels** (popup, 単語帳, review cards, teacher reports): the CEFR-J level as now, plus a help note with the MEXT correspondence (A1 英検3級 · A2 準2級 · B1 2級 · B2 準1級 · C1 1級 相当) and "共通テストは A1〜B1". C2 has no 英検 equivalent in the table and is shown as C2 only.
 
 **B2. Text profile (objective, no estimation)** — computed in the browser with the existing tokenizer, lemmatizer and dictionary, for the teacher's editor, the teacher's text list, and students' Home/My readings:

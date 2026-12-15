@@ -748,16 +748,29 @@ function ReaderView({
               <p lang="ja">{text.notes_ja}</p>
             </details>
           )}
-          {profile && profile.tokens > 0 && (
+          {/* always rendered (space reserved from the start) so the text never jumps when the count arrives */}
+          {(!profile || profile.tokens > 0) && (
             <details class="notes-ja level-panel">
               <summary lang="ja">
                 <L k="wordLevels" inline />
                 <span class="level-panel-brief">
-                  A1〜B1 {Math.round(profile.within * 100)}%
-                  {profile.above.length > 0 && ` ・ B2以上 ${profile.above.length}語`}
+                  {profile ? (
+                    <>
+                      A1〜B1 {Math.round(profile.within * 100)}%
+                      {profile.above.length > 0 && ` ・ B2以上 ${profile.above.length}語`}
+                    </>
+                  ) : (
+                    '…'
+                  )}
                 </span>
               </summary>
-              <StudentProfile profile={profile} saved={savedLemmas} onJump={(offset) => scrollToRange(offset, offset + 1)} />
+              {profile ? (
+                <StudentProfile profile={profile} saved={savedLemmas} onJump={(offset) => scrollToRange(offset, offset + 1)} />
+              ) : (
+                <p class="muted small">
+                  <L k="loading" inline />
+                </p>
+              )}
             </details>
           )}
           <div
