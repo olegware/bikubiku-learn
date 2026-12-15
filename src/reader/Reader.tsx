@@ -11,6 +11,7 @@ import { profileOutdated, saveProfile } from '../dict/useProfile';
 import { StudentProfile } from '../components/LevelProfile';
 import { ReadingSupport } from '../components/ReadingSupport';
 import { L } from '../components/Bi';
+import { Icon } from '../components/Icon';
 import { speak } from './speech';
 import { put } from '../api';
 import { getSettings, onSettings, updateSettings, FONT_SIZES } from '../settings';
@@ -716,8 +717,11 @@ function ReaderView({
   return (
     <div class={`reader${panelOpen ? ' sheet-open' : ''}`}>
       <div class="reader-toolbar">
-        <a class="btn btn-quiet btn-small" href={backHref}>
-          ← <span lang="ja">戻る</span>
+        <a class="btn btn-quiet btn-small reader-back" href={backHref} aria-label="戻る / Back">
+          <Icon name="back" size={18} />
+          <span lang="ja" class="reader-back-label">
+            戻る
+          </span>
         </a>
         <h1 class="reader-title">{text.title}</h1>
         <div class="reader-tools">
@@ -732,36 +736,44 @@ function ReaderView({
               setHoverOn(!hoverOn);
             }}
           >
-            <span lang="ja">ホバー辞書</span>
+            <span lang="ja" class="toggle-long">
+              ホバー辞書
+            </span>
+            <span lang="ja" class="toggle-short">
+              辞書
+            </span>
             <span class="toggle-state">{hoverOn ? 'ON' : 'OFF'}</span>
           </button>
-          <button
-            type="button"
-            class="btn btn-small font-btn"
-            aria-label="文字を小さく / Smaller text"
-            title="文字を小さく / Smaller text"
-            disabled={settings.fontSize <= 0}
-            onClick={() => updateSettings({ fontSize: settings.fontSize - 1 })}
-          >
-            A−
-          </button>
-          <button
-            type="button"
-            class="btn btn-small font-btn"
-            aria-label="文字を大きく / Larger text"
-            title="文字を大きく / Larger text"
-            disabled={settings.fontSize >= FONT_SIZES.length - 1}
-            onClick={() => updateSettings({ fontSize: settings.fontSize + 1 })}
-          >
-            A+
-          </button>
+          <span class="font-btns" role="group" aria-label="文字の大きさ / Text size">
+            <button
+              type="button"
+              class="btn btn-small font-btn"
+              aria-label="文字を小さく / Smaller text"
+              title="文字を小さく / Smaller text"
+              disabled={settings.fontSize <= 0}
+              onClick={() => updateSettings({ fontSize: settings.fontSize - 1 })}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              class="btn btn-small font-btn"
+              aria-label="文字を大きく / Larger text"
+              title="文字を大きく / Larger text"
+              disabled={settings.fontSize >= FONT_SIZES.length - 1}
+              onClick={() => updateSettings({ fontSize: settings.fontSize + 1 })}
+            >
+              A+
+            </button>
+          </span>
           <button
             type="button"
             class={`btn btn-small support-btn${supportOpen ? ' on' : ''}`}
             aria-expanded={supportOpen}
-            title="読みやすさ（太字ガイド・フォント・間隔・行ガイド・色・読み上げ） / Reading support"
+            title="読みやすさ（文字の大きさ・太字ガイド・フォント・間隔・行ガイド・色・読み上げ） / Reading support"
             onClick={() => setSupportOpen(!supportOpen)}
           >
+            <Icon name="support" size={16} />
             <span lang="ja">読みやすさ</span>
           </button>
         </div>
@@ -776,7 +788,7 @@ function ReaderView({
       </div>
       {banner}
       <div class="reader-layout">
-        <div class="reader-main">
+        <div class="reader-main reader-column">
           {text.notes_ja && (
             <details class="notes-ja" open={notesOpen} onToggle={(e) => setNotesOpen((e.target as HTMLDetailsElement).open)}>
               <summary lang="ja">

@@ -22,10 +22,13 @@ const MAX_BULK = 200;
 
 adminRoutes.get('/overview', async (c) => {
   const db = c.env.DB;
-  const [classes, texts, questions] = await db.batch([
+  const [classes, texts, questions, students] = await db.batch([
     db.prepare(
       `SELECT c.id, c.name, c.archived, c.created_at,
-              (SELECT COUNT(*) FROM class_members m WHERE m.class_id = c.id) AS student_count
+              (SELECT COUNT(*) FROM class_members m WHERE m.class_id = c.id) AS student_count,
+              -- for 1-on-1 classes the dashboard links straight to that student's lesson prep
+              (SELECT u.id FROM class_members m JOIN users u ON u.id = m.user_id WHERE m.class_id = c.id LIMIT 1) AS first_student_id,
+              (SELECT u.display_name FROM class_members m JOIN users u ON u.id = m.user_id WHERE m.class_id = c.id LIMIT 1) AS first_student_name
          FROM classes c ORDER BY c.archived, c.created_at DESC`,
     ),
     db.prepare(
@@ -42,11 +45,13 @@ adminRoutes.get('/overview', async (c) => {
           AND m.user_id IN (SELECT id FROM users WHERE role = 'student')
           AND NOT EXISTS (SELECT 1 FROM comment_replies r WHERE r.comment_id = m.id)`,
     ),
+    db.prepare(`SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND disabled = 0`),
   ]);
   return c.json({
     classes: classes.results,
     texts: (texts.results as Record<string, unknown>[]).map((t) => ({ ...t, class_ids: JSON.parse(String(t.class_ids)) })),
     question_count: (questions.results[0] as { n: number }).n,
+    student_count: (students.results[0] as { n: number }).n,
   });
 });
 

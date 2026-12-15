@@ -10,6 +10,8 @@ export interface Settings {
   hoverDefault: boolean;
   dottedUnderline: boolean;
   tourDone: boolean;
+  /** The student closed the "getting started" checklist on Home. */
+  startHidden: boolean;
   /** Review: new words per day (the server reads this too). */
   reviewNew: number;
   /** Review: most review cards per day. */
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hoverDefault: true,
   dottedUnderline: true,
   tourDone: false,
+  startHidden: false,
   reviewNew: 10,
   reviewMax: 100,
   bionic: false,

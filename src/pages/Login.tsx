@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { post, ApiError } from '../api';
 import { L } from '../components/Bi';
+import { Icon } from '../components/Icon';
 import type { Me } from '../session';
 
 export function Login({ query }: { query: URLSearchParams }) {
@@ -27,7 +28,12 @@ export function Login({ query }: { query: URLSearchParams }) {
   return (
     <main class="login-page">
       <div class="login-card">
-        <h1 class="login-brand">Biku Biku Learn</h1>
+        <h1 class="login-brand">
+          <span class="brand-mark" aria-hidden="true">
+            Bb
+          </span>
+          Biku Biku Learn
+        </h1>
         <p class="login-tagline">
           <span lang="ja">英語の文章を、日本語の辞書つきで読もう。</span>
           <span class="en">Read English with a Japanese dictionary.</span>
@@ -73,6 +79,26 @@ export function Login({ query }: { query: URLSearchParams }) {
           <span class="en">Your username and password are on the slip from your teacher.</span>
         </p>
       </div>
+      <ul class="login-features" lang="ja">
+        <li>
+          <Icon name="read" size={18} />
+          <span>
+            辞書つきで読む <span class="en">Read with a dictionary</span>
+          </span>
+        </li>
+        <li>
+          <Icon name="review" size={18} />
+          <span>
+            単語を保存して復習 <span class="en">Save and review words</span>
+          </span>
+        </li>
+        <li>
+          <Icon name="comments" size={18} />
+          <span>
+            先生に質問 <span class="en">Ask your teacher</span>
+          </span>
+        </li>
+      </ul>
       <p class="login-footer">
         <a href="/credits">クレジット / Credits</a>
       </p>

@@ -296,6 +296,10 @@ describe('my readings', () => {
   it('the teacher sees it on the student page and its question in the inbox, not in the texts list', async () => {
     const overview = await call('GET', '/admin/overview', undefined, { cookie: teacher });
     expect(overview.body.texts.map((t: { id: number }) => t.id)).not.toContain(mine);
+    // dashboard numbers: active students, and each class's first student (for 1-on-1 quick links)
+    expect(overview.body.student_count).toBeGreaterThan(0);
+    const withStudents = overview.body.classes.find((c: { student_count: number }) => c.student_count > 0);
+    expect(withStudents.first_student_id).toEqual(expect.any(Number));
     const page = await call('GET', `/admin/students/${studentA.id}`, undefined, { cookie: teacher });
     expect(page.body.texts.find((t: { id: number }) => t.id === mine)).toMatchObject({ personal: 1, pin_count: 1, comment_count: 1 });
     const view = await call('GET', `/admin/view?user_id=${studentA.id}&text_id=${mine}`, undefined, { cookie: teacher });
@@ -537,7 +541,7 @@ describe('review (FSRS)', () => {
 
   it('every saved word becomes a new card with its sentence', async () => {
     const s = await summary();
-    expect(s).toMatchObject({ has_cards: true, new: 3, due: 0, done_today: 0, streak: 0 });
+    expect(s).toMatchObject({ has_cards: true, new: 3, due: 0, done_today: 0, streak: 0, reviewed: false });
     const q = await queue();
     expect(q.cards.map((c: { lemma: string }) => c.lemma)).toEqual(['library', 'need', 'busy']);
     expect(q.cards[0]).toMatchObject({ state: 0, info: { meaning: '図書館', sentence: 'sentence with library', quote: 'library' } });
@@ -559,7 +563,7 @@ describe('review (FSRS)', () => {
       { rating: 4, state: 1, duration_ms: 0 },
     ]);
     const s = await summary();
-    expect(s).toMatchObject({ done_today: 2, streak: 1, new: 2 });
+    expect(s).toMatchObject({ done_today: 2, streak: 1, new: 2, reviewed: true });
   });
 
   it('respects the daily limit for new cards', async () => {

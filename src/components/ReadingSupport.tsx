@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { L } from './Bi';
-import { getSettings, onSettings, updateSettings, type Settings, type Theme } from '../settings';
+import { FONT_SIZES, getSettings, onSettings, updateSettings, type Settings, type Theme } from '../settings';
 
 /**
  * Reading-support options for students with learning differences (dyslexia,
@@ -18,6 +18,34 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <p class="muted small">
           <L k="readingSupportHelp" />
         </p>
+      )}
+      {compact && (
+        // in the reader's panel (on phones the A−/A+ buttons live only here)
+        <div class="support-row">
+          <span class="support-label">
+            <L k="fontSize" />
+          </span>
+          <div class="seg">
+            <button
+              type="button"
+              class="btn btn-small font-btn"
+              aria-label="文字を小さく / Smaller text"
+              disabled={s.fontSize <= 0}
+              onClick={() => set({ fontSize: s.fontSize - 1 })}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              class="btn btn-small font-btn"
+              aria-label="文字を大きく / Larger text"
+              disabled={s.fontSize >= FONT_SIZES.length - 1}
+              onClick={() => set({ fontSize: s.fontSize + 1 })}
+            >
+              A+
+            </button>
+          </div>
+        </div>
       )}
       <label class="check">
         <input type="checkbox" name="bionic" checked={s.bionic} onChange={(e) => set({ bionic: (e.target as HTMLInputElement).checked })} />

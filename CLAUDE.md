@@ -24,6 +24,7 @@ npm install
 cp .dev.vars.example .dev.vars   # local passwords (git-ignored); set INSTRUCTOR_PASSWORD
 npm run dev                      # build + wrangler pages dev on http://localhost:8788 with a local D1
 npm run seed                     # with dev running: one class, 3 students, sample text
+npm run seed:demo                # with the "bikubiku-design" launch config (port 8797, throwaway logins): realistic demo data for screenshots
 npm test                         # Vitest: unit tests + API tests on a local D1
 npm run test:e2e                 # Playwright (desktop, iPhone, iPad sizes); needs `npx playwright install chromium`
 npm run check                    # TypeScript (browser + server configs)
@@ -42,7 +43,8 @@ Every push to `main` redeploys on Cloudflare Pages (build `npm run build`, outpu
 - `public/dict/` → generated dictionary (commit it after `npm run dict`). Licence CC BY-SA 4.0 because of JMdict/Octanove material.
 - `scripts/` → dictionary build, seed, migration generator; `scripts/data/` hand-written phrase list and irregular verbs.
 - `tests/` Vitest, `e2e/` Playwright.
-- `docs/` → plans for upcoming work, with verified sources (start with `docs/plan-review-and-levels.md`: built-in FSRS review, accurate word/text levels, then a design pass).
+- `docs/` → plans and notes with verified sources: `docs/plan-review-and-levels.md` (FSRS review and word/text levels, built; the CVLA text estimate is blocked) and `docs/design.md` (the look, icons, phone tab bar, Home and getting-started rules — read it before changing the UI).
+- `src/components/Icon.tsx` → the only icons (plain line icons drawn for the project); `Nav.tsx` has the top bar and the phone tab bar.
 
 ## Rules
 

@@ -22,7 +22,7 @@ test.describe('replies and lesson prep', () => {
     const teacherContext = await browser.newContext();
     const teacher = await teacherContext.newPage();
     await loginTeacher(teacher);
-    await expect(teacher.locator('.notice')).toContainText('waiting for a reply');
+    await expect(teacher.locator('.stat-alert')).toContainText('waiting for a reply');
     await teacher.goto('/admin/reports#questions');
     const q = teacher.locator('.question', { hasText: QUESTION });
     await q.getByRole('button', { name: 'Reply' }).click();

@@ -5,19 +5,36 @@ import { useSession } from '../session';
 import { navigate } from '../router';
 import { setStudentMode, setStudentModeClass, useStudentMode } from '../studentMode';
 import { useUnreadReplies } from '../unread';
-import type { Key } from '../i18n';
+import { T, type Key } from '../i18n';
+import { Icon, type IconName } from './Icon';
 
-const STUDENT_LINKS: { href: string; k: Key }[] = [
-  { href: '/', k: 'home' },
-  { href: '/review', k: 'review' },
-  { href: '/words', k: 'words' },
-  { href: '/comments', k: 'comments' },
-  { href: '/settings', k: 'settings' },
-  { href: '/help', k: 'help' },
+const STUDENT_LINKS: { href: string; k: Key; icon: IconName }[] = [
+  { href: '/', k: 'home', icon: 'home' },
+  { href: '/review', k: 'review', icon: 'review' },
+  { href: '/words', k: 'words', icon: 'words' },
+  { href: '/comments', k: 'comments', icon: 'comments' },
+  { href: '/settings', k: 'settings', icon: 'settings' },
+  { href: '/help', k: 'help', icon: 'help' },
 ];
+
+/** On phones these five sit in a tab bar at the bottom; Help and Log out stay at the top. */
+const TAB_BAR = STUDENT_LINKS.slice(0, 5);
 
 function isActive(href: string, path: string): boolean {
   return href === '/' ? path === '/' || path.startsWith('/readings') : path.startsWith(href);
+}
+
+/** The app's mark: a small dark tile like the dictionary popup. */
+export function Brand({ href, sub }: { href: string; sub?: string }) {
+  return (
+    <a class="brand" href={href}>
+      <span class="brand-mark" aria-hidden="true">
+        Bb
+      </span>
+      <span class="brand-name">Biku Biku Learn</span>
+      {sub && <span class="brand-sub">{sub}</span>}
+    </a>
+  );
 }
 
 export function StudentNav({ path }: { path: string }) {
@@ -25,21 +42,30 @@ export function StudentNav({ path }: { path: string }) {
   const mode = useStudentMode();
   const instructor = me?.role === 'instructor';
   const unread = useUnreadReplies(path, !!me);
+  // while reading, the words panel uses the bottom of the screen instead
+  const tabBar = !path.startsWith('/read/');
+  useEffect(() => {
+    document.body.classList.toggle('has-tabbar', tabBar);
+    return () => document.body.classList.remove('has-tabbar');
+  }, [tabBar]);
+
+  const badge = (k: Key) =>
+    k === 'comments' && unread > 0 ? (
+      <span class="nav-badge" title="先生から新しい返信があります / New replies from your teacher">
+        {unread}
+      </span>
+    ) : null;
+
   return (
     <>
-      <header class="topbar">
-        <a class="brand" href="/">
-          Biku Biku Learn
-        </a>
-        <nav class="topnav">
+      <header class="topbar topbar-student">
+        <Brand href="/" />
+        <nav class="topnav" aria-label="メニュー / Menu">
           {STUDENT_LINKS.map((l) => (
-            <a href={l.href} class={isActive(l.href, path) ? 'active' : ''}>
+            <a href={l.href} class={isActive(l.href, path) ? 'active' : ''} aria-current={isActive(l.href, path) ? 'page' : undefined}>
+              <Icon name={l.icon} size={18} />
               <L k={l.k} />
-              {l.k === 'comments' && unread > 0 && (
-                <span class="nav-badge" title="先生から新しい返信があります / New replies from your teacher">
-                  {unread}
-                </span>
-              )}
+              {badge(l.k)}
             </a>
           ))}
         </nav>
@@ -50,14 +76,33 @@ export function StudentNav({ path }: { path: string }) {
             </a>
           )}
           <span class="whoami" title={me?.username}>
-            {me?.username}
+            {me?.display_name || me?.username}
           </span>
-          <button type="button" class="btn btn-quiet" onClick={() => logout()}>
+          <a class="icon-link phone-only" href="/help" aria-label="使い方 / Help" title="使い方 / Help">
+            <Icon name="help" size={22} />
+          </a>
+          <button type="button" class="btn btn-quiet logout-btn" onClick={() => logout()} title="ログアウト / Log out">
+            <Icon name="logout" size={18} />
             <L k="logout" />
           </button>
         </div>
       </header>
       {instructor && mode.on && <StudentModeBar />}
+      {tabBar && (
+        <nav class="tabbar" aria-label="メニュー / Menu">
+          {TAB_BAR.map((l) => (
+            <a href={l.href} class={isActive(l.href, path) ? 'active' : ''} aria-current={isActive(l.href, path) ? 'page' : undefined}>
+              <span class="tabbar-icon">
+                <Icon name={l.icon} size={22} />
+                {badge(l.k)}
+              </span>
+              <span class="tabbar-label" lang="ja">
+                {T[l.k].ja}
+              </span>
+            </a>
+          ))}
+        </nav>
+      )}
     </>
   );
 }
@@ -114,26 +159,26 @@ function StudentModeBar() {
   );
 }
 
-const ADMIN_LINKS = [
-  { href: '/admin', label: 'Classes & texts' },
-  { href: '/admin/reports', label: 'Reports' },
+const ADMIN_LINKS: { href: string; label: string; icon?: IconName }[] = [
+  { href: '/admin', label: 'Classes & texts', icon: 'classes' },
+  { href: '/admin/reports', label: 'Reports', icon: 'reports' },
   { href: '/credits', label: 'Credits' },
 ];
 
 export function AdminNav({ path }: { path: string }) {
   const { logout } = useSession();
+  const active = (href: string) =>
+    href === '/admin'
+      ? path === '/admin' || path.startsWith('/admin/classes') || path.startsWith('/admin/texts') || path.startsWith('/admin/students')
+      : path.startsWith(href);
   return (
-    <header class="topbar">
-      <a class="brand" href="/admin">
-        Biku Biku Learn <span class="brand-sub">Instructor</span>
-      </a>
-      <nav class="topnav">
+    <header class="topbar topbar-admin">
+      <Brand href="/admin" sub="Instructor" />
+      <nav class="topnav" aria-label="Menu">
         {ADMIN_LINKS.map((l) => (
-          <a
-            href={l.href}
-            class={(l.href === '/admin' ? path === '/admin' || path.startsWith('/admin/classes') || path.startsWith('/admin/texts') || path.startsWith('/admin/students') : path.startsWith(l.href)) ? 'active' : ''}
-          >
-            {l.label}
+          <a href={l.href} class={active(l.href) ? 'active' : ''} aria-current={active(l.href) ? 'page' : undefined}>
+            {l.icon && <Icon name={l.icon} size={18} />}
+            <span>{l.label}</span>
           </a>
         ))}
       </nav>
@@ -147,9 +192,10 @@ export function AdminNav({ path }: { path: string }) {
             navigate('/');
           }}
         >
+          <Icon name="eye" size={16} />
           Student mode
         </button>
-        <button type="button" class="btn btn-quiet" onClick={() => logout()}>
+        <button type="button" class="btn btn-quiet btn-small" onClick={() => logout()}>
           Log out
         </button>
       </div>

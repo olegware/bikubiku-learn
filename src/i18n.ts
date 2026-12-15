@@ -31,6 +31,32 @@ export const T = {
   },
 
   // home
+  hello: { ja: 'こんにちは', en: 'Hello' },
+  continueReading: { ja: '続きを読む', en: 'Continue reading' },
+  startReading: { ja: '読みはじめる', en: 'Start reading' },
+  lastRead: { ja: '前回の続き', en: 'Where you left off' },
+  firstText: { ja: '最初の文章', en: 'Your first text' },
+  addFirstReading: {
+    ja: '先生の文章はまだありません。自分の文章を追加して読めます。',
+    en: 'No texts from your teacher yet. You can add your own reading.',
+  },
+  gettingStarted: { ja: 'はじめの一歩', en: 'Getting started' },
+  step1: { ja: '文章を開く', en: 'Open a text' },
+  step1Hint: { ja: '「先生からの文章」から1つ選びます。', en: 'Pick one under “From your teacher”.' },
+  step2: { ja: '単語を1つ保存する', en: 'Save a word' },
+  step2Hint: {
+    ja: '単語に触れると意味が出ます。ダブルクリック（スマホはダブルタップ）で保存。',
+    en: 'Point at a word to see its meaning; double-click (double-tap) to save it.',
+  },
+  step3: { ja: 'コメントを書く', en: 'Write a comment' },
+  step3Hint: {
+    ja: '文をドラッグして選び、「コメント」を押します。先生への質問もできます。',
+    en: 'Select a sentence and press “Comment”. You can ask your teacher too.',
+  },
+  step4: { ja: '復習を1回する', en: 'Do a review' },
+  step4Hint: { ja: '保存した単語を「復習」で練習します。', en: 'Practise your saved words in “Review”.' },
+  seeHelp: { ja: '使い方を見る', en: 'How to use' },
+  wordsUnit: { ja: '語', en: 'words' },
   noTexts: { ja: 'まだ文章がありません。', en: 'No texts yet.' },
   unread: { ja: '未読', en: 'Unread' },
   reading: { ja: '読書中', en: 'Reading' },
@@ -215,15 +241,31 @@ export const T = {
   spacingWide: { ja: '広い', en: 'Wide' },
   savedSettings: { ja: '保存しました', en: 'Saved' },
   showTourAgain: { ja: '使い方ツアーをもう一度見る', en: 'Show the reader tour again' },
+  showStartAgain: { ja: '「はじめの一歩」をホームに表示する', en: 'Show “Getting started” on Home' },
 
   // tour
+  tourTitle1: { ja: '意味を見る', en: 'See the meaning' },
+  tourTitle2: { ja: '単語を保存する', en: 'Save a word' },
+  tourTitle3: { ja: 'コメントを書く', en: 'Write a comment' },
+  tour1Touch: {
+    ja: '単語をタップすると、日本語の意味が出ます。',
+    en: 'Tap a word to see its meaning in Japanese.',
+  },
+  tour2Touch: {
+    ja: '単語をダブルタップすると、下の「単語」に保存されます。あとで「復習」で練習できます。',
+    en: 'Double-tap a word to save it to the Words list below. Practise it later in Review.',
+  },
+  tour3Touch: {
+    ja: '文を長押しして範囲を選ぶと「コメント」ボタンが出ます。わからない所や先生への質問を書きましょう。',
+    en: 'Long-press and select a sentence, then press “Comment” to write a note or a question for your teacher.',
+  },
   tour1: {
     ja: '単語にマウスを乗せる（スマホはタップ）と、日本語の意味が出ます。',
     en: 'Point at a word (tap on a phone) to see its meaning in Japanese.',
   },
   tour2: {
-    ja: '単語をダブルクリック（ダブルタップ）すると、右の「単語」に保存されます。',
-    en: 'Double-click (double-tap) a word to save it to the Words panel.',
+    ja: '単語をダブルクリックすると、右の「単語」に保存されます。あとで「復習」で練習できます。',
+    en: 'Double-click a word to save it to the Words panel. Practise it later in Review.',
   },
   tour3: {
     ja: '文をドラッグして選ぶと「コメント」ボタンが出ます。わからない所や質問を書きましょう。',

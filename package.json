@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "dict": "node scripts/build-dictionary.mjs",
     "seed": "node scripts/seed.mjs",
+    "seed:demo": "vite-node scripts/seed-demo.ts",
     "gen:migrations": "node scripts/gen-migrations.mjs"
   },
   "dependencies": {

@@ -8,6 +8,7 @@ import { EntryView, Level } from './EntryView';
 import { TAG_LABEL } from './tags';
 import type { Comment, Pin, Reply } from './types';
 import { StudentReplies, TeacherReplies } from '../components/Replies';
+import { TourDemo } from './Tour';
 
 export type Tab = 'words' | 'comments';
 
@@ -77,9 +78,12 @@ export function SidePanel(p: PanelProps) {
         {p.tab === 'words' ? (
           <>
             {attached.length === 0 && detachedPins.length === 0 && (
-              <p class="panel-empty">
-                <L k="noPins" />
-              </p>
+              <div class="panel-empty">
+                {!p.readOnly && <TourDemo kind="pin" />}
+                <p>
+                  <L k="noPins" />
+                </p>
+              </div>
             )}
             {attached.map((pin) => (
               <PinCard key={pin.id} pin={pin} {...p} />
@@ -101,9 +105,12 @@ export function SidePanel(p: PanelProps) {
         ) : (
           <>
             {attachedC.length === 0 && detachedC.length === 0 && (
-              <p class="panel-empty">
-                <L k="noComments" />
-              </p>
+              <div class="panel-empty">
+                {!p.readOnly && <TourDemo kind="comment" />}
+                <p>
+                  <L k="noComments" />
+                </p>
+              </div>
             )}
             {attachedC.map((c) => (
               <CommentCard key={c.id} c={c} {...p} />

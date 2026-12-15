@@ -6,6 +6,21 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 8788
+    },
+    {
+      "name": "bikubiku-design",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler", "pages", "dev", "dist",
+        "--port", "8797",
+        "--d1", "DB=bikubiku-learn-design",
+        "--persist-to", ".wrangler/design",
+        "--compatibility-date=2026-11-01",
+        "--binding", "SHARED_PASSWORD=design-shared-pw",
+        "--binding", "INSTRUCTOR_USERNAME=design-teacher",
+        "--binding", "INSTRUCTOR_PASSWORD=design-teacher-pw"
+      ],
+      "port": 8797
     }
   ]
 }

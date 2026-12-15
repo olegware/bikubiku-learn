@@ -57,11 +57,22 @@ From now on, every push to `main` on GitHub deploys a new version automatically 
 ### Your first lesson
 
 1. On **Classes & texts**, type a class name and click **Create class**.
-2. On the class page, paste your students' names (one per line) into **Add many students**, or type a number to make "Student 01…" slots. Every student gets a username like `maple-river-38`.
+2. On the class page, paste your students' names (one per line) into **Add many students**, or type a number to make "Student 01…" slots. Every student gets a username like `maple-river-38`. (Once a class has students, these forms open from the **Add students** button above the list.)
 3. Click **Print login slips**. You get A4 pages with 10 slips each: site address, username, password, a QR code that opens the login page with the username filled in, and one line of Japanese instructions. Cut along the dashed lines.
 4. Click **New text**, paste or upload a `.txt`/`.md` file, tick the class, choose **Published**, and save.
    Formatting: a blank line starts a new paragraph, `# ` makes a heading, `**bold**`, `*italic*`.
 5. Click **Preview as student** to see what students see. Pins and comments you make there are private to you.
+
+### The students' first 5 minutes
+
+You don't need to explain much; the app shows students what to do:
+
+- **Home** greets them and shows two things to do next: the text to read (or carry on with) and today's review. Below that, **はじめの一歩** (Getting started) lists four steps — open a text, save a word, write a comment, do a review — and ticks each one as they really do it. It disappears when all four are done (or they can close it; Settings can bring it back).
+- **The first time they open a text**, a three-step picture tour shows the three gestures (point/tap for the meaning, double-click/double-tap to save, select to comment). On phones it says "tap" instead of "point".
+- **Empty panels teach too**: the Words and Comments panels show a small picture of how to fill them.
+- **On phones** the menu is a bar at the bottom of the screen (ホーム・復習・単語帳・コメント・設定), like other apps; Help and Log out are at the top right.
+
+A good first lesson: let them sign in with the slip, open the text you assigned, save two or three words, write one わからない comment, then press **復習** on Home together.
 
 ### Student mode
 
@@ -143,6 +154,8 @@ npm run seed                       # (in a second terminal) one class, 3 student
 ```
 
 `npm run seed` prints the three student usernames. Sign in at <http://localhost:8788/login>.
+
+For screenshots or a demo with realistic data (a 1-on-1 class, a class of five, saved words, comments and a reply), start the separate test server `bikubiku-design` from `.claude/launch.json` (port 8797, its own database and made-up logins `design-teacher` / `design-teacher-pw`, students use `design-shared-pw`) and run `npm run seed:demo`.
 The local database lives in `.wrangler/` — delete that folder to start from scratch.
 
 For UI work with hot reload, keep `npm run dev` running and also run `npm run dev:ui` (Vite on port 5173, forwarding `/api` to 8788).
@@ -220,10 +233,9 @@ Design decisions made while building are listed at the end of [SPEC.md](SPEC.md)
 
 ## Roadmap (not built yet)
 
-- Accurate word and text levels for 大学受験 (see `docs/plan-review-and-levels.md`, Part B).
+- An estimated level for a whole text (CVLA); blocked because the method's papers are copy-protected (see `docs/plan-review-and-levels.md`, B3). The counted word levels are built.
 - Review: Japanese → English cards as an option; class-wide review summary; fitting FSRS parameters per student once enough reviews exist.
 - A live "stuck words" screen for the projector (needs look-ups to be recorded, not only saved words).
 - Optional sentence translation per text.
 - Read-aloud with word highlighting, or teacher-recorded audio.
-- A pre-teaching list of B1+ words for each text and a text difficulty score.
 - Per-student passwords (the `users.password_hash` column is already there).

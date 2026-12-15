@@ -59,6 +59,8 @@ reviewRoutes.get('/summary', async (c) => {
       t.day,
     ),
     has_cards: !!n.has_cards,
+    /** Has this student ever answered a card (for the "getting started" checklist). */
+    reviewed: days.results.length > 0,
     limits: t.limits,
   });
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { Icon } from '../components/Icon';
 import { del, get, patch, post } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { downloadCsv, formatDateTime } from '../format';
@@ -39,6 +40,8 @@ export function ClassPage({ id }: { id: string }) {
   const [created, setCreated] = useState<{ id: number; username: string; display_name: string }[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // once a class has students, the "add students" forms open from a button
+  const [adding, setAdding] = useState(false);
 
   const load = () =>
     Promise.all([get<ClassData>(`/admin/classes/${id}`), get<{ classes: ClassInfo[] }>('/admin/overview')])
@@ -98,6 +101,8 @@ export function ClassPage({ id }: { id: string }) {
       ]),
     ]);
   }
+
+  const showAdd = adding || data.students.length === 0;
 
   const bulkNames = bulk
     .split('\n')
@@ -163,54 +168,6 @@ export function ClassPage({ id }: { id: string }) {
       )}
       {error && <ErrorBox message={error} />}
 
-      <section class="section admin-grid">
-        <div class="admin-box">
-          <h2>Add one student</h2>
-          <form
-            class="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (one.trim()) addStudents({ names: [one.trim()] });
-            }}
-          >
-            <label class="field">
-              <span class="label">Display name (real name or nickname)</span>
-              <input value={one} maxLength={100} onInput={(e) => setOne((e.target as HTMLInputElement).value)} placeholder="e.g. Sato Aiko" />
-            </label>
-            <div>
-              <button class="btn btn-primary" type="submit" disabled={busy || !one.trim()}>
-                Add student
-              </button>
-            </div>
-          </form>
-        </div>
-        <div class="admin-box">
-          <h2>Add many students</h2>
-          <form
-            class="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (count.trim()) addStudents({ count: Number(count) });
-              else if (bulkNames.length) addStudents({ names: bulkNames });
-            }}
-          >
-            <label class="field">
-              <span class="label">Paste names, one per line</span>
-              <textarea rows={5} value={bulk} onInput={(e) => setBulk((e.target as HTMLTextAreaElement).value)} disabled={!!count.trim()} />
-            </label>
-            <label class="field">
-              <span class="label">…or just a number of numbered slots (Student 01, Student 02…)</span>
-              <input type="number" min={1} max={200} value={count} onInput={(e) => setCount((e.target as HTMLInputElement).value)} disabled={bulkNames.length > 0} style={{ maxWidth: '140px' }} />
-            </label>
-            <div>
-              <button class="btn btn-primary" type="submit" disabled={busy || (!bulkNames.length && !count.trim())}>
-                {count.trim() ? `Add ${count} students` : `Add ${bulkNames.length || ''} students`}
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
       {created.length > 0 && (
         <section class="section created">
           <div class="section-head">
@@ -246,11 +203,19 @@ export function ClassPage({ id }: { id: string }) {
       <section class="section">
         <div class="section-head">
           <h2>Students ({data.students.length})</h2>
-          {data.students.length === 1 && (
-            <a class="btn btn-primary" href={`/admin/students/${data.students[0].id}`}>
-              Before the lesson →
-            </a>
-          )}
+          <div class="btn-group">
+            {data.students.length > 0 && (
+              <button class="btn" type="button" aria-expanded={showAdd} aria-controls="add-students" onClick={() => setAdding(!adding)}>
+                <Icon name="plus" size={16} />
+                Add students
+              </button>
+            )}
+            {data.students.length === 1 && (
+              <a class="btn btn-primary" href={`/admin/students/${data.students[0].id}`}>
+                Before the lesson →
+              </a>
+            )}
+          </div>
         </div>
         {data.students.length > 1 && <p class="muted small">Click a name to see what that student did since your last lesson.</p>}
         {data.students.length === 0 ? (
@@ -306,6 +271,56 @@ export function ClassPage({ id }: { id: string }) {
           </div>
         )}
       </section>
+
+      {showAdd && (
+        <section class="section admin-grid" id="add-students">
+          <div class="admin-box">
+            <h2>Add one student</h2>
+            <form
+              class="form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (one.trim()) addStudents({ names: [one.trim()] });
+              }}
+            >
+              <label class="field">
+                <span class="label">Display name (real name or nickname)</span>
+                <input value={one} maxLength={100} onInput={(e) => setOne((e.target as HTMLInputElement).value)} placeholder="e.g. Sato Aiko" />
+              </label>
+              <div>
+                <button class="btn btn-primary" type="submit" disabled={busy || !one.trim()}>
+                  Add student
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="admin-box">
+            <h2>Add many students</h2>
+            <form
+              class="form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (count.trim()) addStudents({ count: Number(count) });
+                else if (bulkNames.length) addStudents({ names: bulkNames });
+              }}
+            >
+              <label class="field">
+                <span class="label">Paste names, one per line</span>
+                <textarea rows={5} value={bulk} onInput={(e) => setBulk((e.target as HTMLTextAreaElement).value)} disabled={!!count.trim()} />
+              </label>
+              <label class="field">
+                <span class="label">…or just a number of numbered slots (Student 01, Student 02…)</span>
+                <input type="number" min={1} max={200} value={count} onInput={(e) => setCount((e.target as HTMLInputElement).value)} disabled={bulkNames.length > 0} style={{ maxWidth: '140px' }} />
+              </label>
+              <div>
+                <button class="btn btn-primary" type="submit" disabled={busy || (!bulkNames.length && !count.trim())}>
+                  {count.trim() ? `Add ${count} students` : `Add ${bulkNames.length || ''} students`}
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      )}
 
       <section class="section">
         <h2>Texts for this class</h2>

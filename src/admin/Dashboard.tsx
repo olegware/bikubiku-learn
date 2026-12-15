@@ -3,12 +3,15 @@ import { get, post } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { formatDate } from '../format';
 import { navigate } from '../router';
+import { Icon, type IconName } from '../components/Icon';
 
 interface ClassRow {
   id: number;
   name: string;
   archived: number;
   student_count: number;
+  first_student_id: number | null;
+  first_student_name: string | null;
 }
 interface TextRow {
   id: number;
@@ -26,6 +29,7 @@ interface Overview {
   classes: ClassRow[];
   texts: TextRow[];
   question_count: number;
+  student_count: number;
 }
 
 export function Dashboard() {
@@ -62,12 +66,18 @@ export function Dashboard() {
 
   return (
     <main class="page page-wide">
-      {data.question_count > 0 && (
-        <p class="notice">
-          {data.question_count} student question{data.question_count === 1 ? ' is' : 's are'} waiting for a reply.{' '}
-          <a href="/admin/reports#questions">Open the questions inbox</a>
-        </p>
-      )}
+      <div class="stats">
+        <Stat icon="classes" n={data.classes.filter((c) => !c.archived).length} label="Classes" />
+        <Stat icon="students" n={data.student_count} label="Students" />
+        <Stat icon="texts" n={data.texts.length} label="Texts" />
+        <Stat
+          icon="comments"
+          n={data.question_count}
+          label={data.question_count === 1 ? 'Question waiting for a reply' : 'Questions waiting for a reply'}
+          href="/admin/reports#questions"
+          alert={data.question_count > 0}
+        />
+      </div>
 
       <section class="section">
         <div class="section-head">
@@ -88,6 +98,7 @@ export function Dashboard() {
                 <th>Class</th>
                 <th class="num">Students</th>
                 <th>Status</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -98,6 +109,15 @@ export function Dashboard() {
                   </td>
                   <td class="num">{c.student_count}</td>
                   <td>{c.archived ? <span class="tag">Archived</span> : <span class="muted">Active</span>}</td>
+                  <td class="quick">
+                    {c.student_count === 1 && c.first_student_id ? (
+                      <a href={`/admin/students/${c.first_student_id}`} title={`What ${c.first_student_name} did since the last lesson`}>
+                        Before the lesson →
+                      </a>
+                    ) : (
+                      <a href={`/admin/classes/${c.id}`}>Open class →</a>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -162,5 +182,27 @@ export function Dashboard() {
         )}
       </section>
     </main>
+  );
+}
+
+/** One number at the top of the dashboard. */
+function Stat({ icon, n, label, href, alert = false }: { icon: IconName; n: number; label: string; href?: string; alert?: boolean }) {
+  const body = (
+    <>
+      <span class="stat-icon">
+        <Icon name={icon} size={20} />
+      </span>
+      <span class="stat-text">
+        <b>{n}</b>
+        <span>{label}</span>
+      </span>
+    </>
+  );
+  return href ? (
+    <a class={`stat${alert ? ' stat-alert' : ''}`} href={href}>
+      {body}
+    </a>
+  ) : (
+    <div class="stat">{body}</div>
   );
 }

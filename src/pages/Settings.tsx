@@ -125,6 +125,11 @@ export function Settings() {
         <button type="button" class="btn" onClick={() => set({ tourDone: false })} disabled={!s.tourDone}>
           <L k="showTourAgain" />
         </button>
+        {s.startHidden && (
+          <button type="button" class="btn" onClick={() => set({ startHidden: false })}>
+            <L k="showStartAgain" />
+          </button>
+        )}
         <button type="button" class="btn" onClick={() => logout()}>
           <L k="logout" inline />
         </button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { get, post } from '../api';
 import { L } from '../components/Bi';
+import { Icon } from '../components/Icon';
 import { ErrorBox, Loading } from '../components/Status';
 import { InContext } from '../components/InContext';
 import type { Key } from '../i18n';
@@ -184,24 +185,28 @@ export function Review() {
     shownAt.current = Date.now();
   }
 
-  // keys: Space/Enter shows the answer (then means 正解), 1–4 answer
+  // keys: Space/Enter shows the answer (then means 正解), 1–4 answer.
+  // The handler is replaced on every render (not in an effect), so a key
+  // pressed right after the card turns over already sees the back.
+  const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
+  onKey.current = (e: KeyboardEvent) => {
+    if (!current || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (back) void answer(3);
+      else setBack(true);
+    } else if (back && /^[1-4]$/.test(e.key)) {
+      e.preventDefault();
+      void answer(Number(e.key) as Grade);
+    }
+  };
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!current || e.altKey || e.ctrlKey || e.metaKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        if (back) void answer(3);
-        else setBack(true);
-      } else if (back && /^[1-4]$/.test(e.key)) {
-        e.preventDefault();
-        void answer(Number(e.key) as Grade);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+    const listener = (e: KeyboardEvent) => onKey.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
 
   if (error && !cards) return <main class="page">{<ErrorBox message={error} onRetry={load} />}</main>;
   if (!cards) return <Loading />;
@@ -225,6 +230,18 @@ export function Review() {
           </span>
         )}
       </div>
+      {current && (
+        <div
+          class="review-progress"
+          role="progressbar"
+          aria-label="今日の進み具合 / Progress today"
+          aria-valuemin={0}
+          aria-valuemax={answered + left}
+          aria-valuenow={answered}
+        >
+          <span style={{ width: `${(answered / Math.max(1, answered + left)) * 100}%` }} />
+        </div>
+      )}
       {error && <ErrorBox message={error} />}
       {removed && (
         <p class="notice review-undo" role="status">
@@ -257,9 +274,14 @@ export function Review() {
           </div>
 
           {!back ? (
-            <button type="button" class="btn btn-primary btn-block review-show" onClick={() => setBack(true)}>
-              <L k="showAnswer" inline />
-            </button>
+            <>
+              <button type="button" class="btn btn-primary btn-block review-show" onClick={() => setBack(true)}>
+                <L k="showAnswer" inline />
+              </button>
+              <p class="review-keys">
+                <kbd>Space</kbd> <span lang="ja">で答えを見る</span>
+              </p>
+            </>
           ) : (
             <div class="review-back">
               <p class="review-meaning" lang="ja">
@@ -284,6 +306,9 @@ export function Review() {
               <p class="review-help">
                 <L k="gradeHelp" />
               </p>
+              <p class="review-keys">
+                <kbd>1</kbd>–<kbd>4</kbd> <span lang="ja">で答える</span> · <kbd>Space</kbd> <span lang="ja">= 正解</span>
+              </p>
               <button type="button" class="btn btn-small btn-quiet" onClick={iKnowThis}>
                 <L k="iKnowThis" inline />
               </button>
@@ -298,6 +323,9 @@ export function Review() {
             </p>
           ) : (
             <>
+              <span class="review-done-mark" aria-hidden="true">
+                <Icon name="check" size={28} />
+              </span>
               <h2>
                 <L k="reviewFinished" inline />
               </h2>
