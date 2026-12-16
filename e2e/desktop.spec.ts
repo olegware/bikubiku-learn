@@ -47,7 +47,7 @@ test.describe('reader on desktop', () => {
 
   test('proper nouns and numbers', async ({ page }) => {
     await word(page, 'Kenta').hover();
-    await expect(page.locator('.popup .popup-hint')).toHaveText('固有名詞（人名・地名など）かもしれません');
+    await expect(page.locator('.popup .popup-hint')).toHaveText('人や場所の名前かもしれません');
   });
 
   test('double-click pins and highlights without the comment box; both survive reload', async ({ page }) => {
@@ -82,7 +82,7 @@ test.describe('reader on desktop', () => {
     await page.waitForSelector('.text .w');
     await page.mouse.move(2, 400);
     await page.locator('.text .c-memo').first().click();
-    await expect(page.locator('.comment-card.active .comment-body')).toHaveText('お昼の場面');
+    await expect(page.locator('.comment-card.active .comment-body')).toContainText('お昼の場面');
   });
 
   test('hover toggle and shortcut', async ({ page }) => {

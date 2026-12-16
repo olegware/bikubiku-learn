@@ -43,13 +43,15 @@ Every push to `main` redeploys on Cloudflare Pages (build `npm run build`, outpu
 - `public/dict/` → generated dictionary (commit it after `npm run dict`). Licence CC BY-SA 4.0 because of JMdict/Octanove material.
 - `scripts/` → dictionary build, seed, migration generator; `scripts/data/` hand-written phrase list and irregular verbs.
 - `tests/` Vitest, `e2e/` Playwright.
-- `docs/` → plans and notes with verified sources: `docs/plan-review-and-levels.md` (FSRS review and word/text levels, built; the CVLA text estimate is blocked) and `docs/design.md` (the look, icons, phone tab bar, Home and getting-started rules — read it before changing the UI).
-- `src/components/Icon.tsx` → the only icons (plain line icons drawn for the project); `Nav.tsx` has the top bar and the phone tab bar.
+- `docs/` → plans and notes with verified sources: `docs/plan-review-and-levels.md` (FSRS review and word/text levels, built; the CVLA text estimate is blocked) and `docs/design.md` (the look, the pictures and the writing; read it before changing the UI).
+- `src/styles/` → base (colours, type, menus, buttons, page frame, bubbles, notes, cards), student, reader, teacher. `src/components/`: `Bi.tsx` (labels and phrase-aware line breaks), `Pic.tsx` (every picture), `Status.tsx` (bubble, empty, error, page head), `Icon.tsx` (tab bar icons), `Nav.tsx` (logo, menus).
+- `public/fonts/` → copied from node_modules by `scripts/copy-fonts.mjs` on every build (git-ignored), like `public/ocr/`.
 
 ## Rules
 
-- Keep the interface plain and clean (the teacher's request): no gradients, emoji, sparkle icons or decorative effects; one accent colour; the dark dictionary popup is the only styled card.
-- Student-facing text is Japanese first with a small English label; all student strings live in `src/i18n.ts`. The instructor area is English.
+- The design must not look or read as if an AI made it (the teacher's strongest request, 2026-12-16). Follow `docs/design.md`: the nervous hamster, things from a student's desk, what to keep out, and how to write Japanese and English. No boxes everywhere, number tiles, icon-per-label, gradients, emoji or sparkles; no dashes, arrows or dots gluing phrases together.
+- Pictures come only from いらすとや, at most 20 different ones in the whole site (their terms); `src/components/Pic.tsx` is the list.
+- Student-facing text is Japanese; headings, menu items and field labels add a small English label, buttons and hints have the English as a tooltip. All student strings live in `src/i18n.ts` (longer Help text in `src/pages/Help.tsx`) and are shown through `<L>`, `<J>` or `jp()` so lines break between phrases. The instructor area is English.
 - Never put real passwords in code, docs or commits. They live in Cloudflare variables (`SHARED_PASSWORD`, `INSTRUCTOR_USERNAME`, `INSTRUCTOR_PASSWORD`) and in the git-ignored `.dev.vars` locally.
 - No `wrangler.toml` at the root on purpose: Pages would then ignore the dashboard bindings.
 - Schema changes: add a new entry to `MIGRATIONS` in `server/schema.ts` (idempotent SQL), then `npm run gen:migrations`. Never edit an existing migration.

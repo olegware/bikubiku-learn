@@ -6,7 +6,7 @@ const READER = state.students[4];
 test.describe('my readings', () => {
   test('a student adds a reading by pasting, reads it, then edits and deletes it', async ({ page }) => {
     await loginStudent(page, READER);
-    await page.getByRole('link', { name: /文章を追加/ }).click();
+    await page.getByRole('link', { name: /英文を追加/ }).click();
     await page.waitForURL('/readings/new');
     await page.fill('#reading-body', 'Mia planted a tree in the garden.\n\nIt grew tall in the summer.');
     // the title is typed by the student; saving needs it
@@ -29,7 +29,7 @@ test.describe('my readings', () => {
     await page.waitForURL(/\/readings\/\d+$/);
     await expect(page.locator('#reading-body')).toHaveValue(/Mia planted a tree/);
     page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: /この文章を削除/ }).click();
+    await page.getByRole('button', { name: /この英文を削除/ }).click();
     await page.waitForURL('/');
     await expect(page.locator('.my-readings .text-row', { hasText: 'Garden story' })).toHaveCount(0);
   });
@@ -84,7 +84,7 @@ test.describe('my readings', () => {
     // clean up
     await page.getByRole('link', { name: /編集/ }).click();
     page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: /この文章を削除/ }).click();
+    await page.getByRole('button', { name: /この英文を削除/ }).click();
     await page.waitForURL('/');
   });
 });
@@ -99,7 +99,7 @@ test.describe('student mode', () => {
     await expect(page.locator('.student-mode-bar')).toBeVisible();
     await expect(page.locator('.topnav a')).toHaveCount(6); // the student menu
     await expect(page.locator('.text-item-title', { hasText: 'A Rainy Saturday' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /文章を追加/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /英文を追加/ })).toBeVisible();
 
     await page.locator('.student-mode-bar select').selectOption({ label: 'E2E class' });
     await expect(page.locator('.text-item-title', { hasText: 'A Rainy Saturday' })).toBeVisible();

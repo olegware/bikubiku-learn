@@ -22,7 +22,7 @@ test.describe('replies and lesson prep', () => {
     const teacherContext = await browser.newContext();
     const teacher = await teacherContext.newPage();
     await loginTeacher(teacher);
-    await expect(teacher.locator('.stat-alert')).toContainText('waiting for a reply');
+    await expect(teacher.locator('.waiting')).toContainText('question');
     await teacher.goto('/admin/reports#questions');
     const q = teacher.locator('.question', { hasText: QUESTION });
     await q.getByRole('button', { name: 'Reply' }).click();
@@ -53,8 +53,8 @@ test.describe('replies and lesson prep', () => {
 
     // lesson done: a new, empty period; undo brings it back
     await prep.getByRole('button', { name: /Lesson done/ }).click();
-    await expect(prep.locator('.notice')).toContainText('New period started');
-    await expect(prep).toContainText('No comments in this period.');
+    await expect(prep.locator('.notice')).toContainText('Starting fresh');
+    await expect(prep).toContainText('No comments yet.');
     await prep.getByRole('button', { name: 'Undo' }).click();
     await expect(prep.locator('.prep-comment', { hasText: QUESTION })).toBeVisible();
 

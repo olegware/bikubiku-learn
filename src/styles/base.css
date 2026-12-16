@@ -1,0 +1,978 @@
+/* Biku Biku Learn. The look comes from a Japanese student's desk: ring
+   flashcards, the red sheet, red pen, marker, sticky notes, and いらすとや animals
+   standing on the edge of things. Rules and reasons: docs/design.md.
+   This file: colours, type, logo, menus, buttons, forms, page frame. */
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f1f7fa;
+  --bg-hover: #e6f2f8;
+  --text: #38302b;
+  --muted: #6d635c;
+  --border: #ddd6ce;
+  --border-strong: #b5aaa0;
+
+  --accent: #17689c;
+  --accent-deep: #0f4a71;
+  --accent-text: #ffffff;
+  --accent-soft: #e3f1f8;
+  --danger: #b3261e;
+
+  --sky: #cbe7f4;
+  --shelf: #e6c592; /* the wooden edge the animals stand on */
+  --bubble: #ffffff;
+  --memo: #fff2b3;
+  --memo-fold: #ecd784;
+  --marker: #ffe55c;
+  --red-pen: #c8352b;
+  --red-sheet: #da4439;
+  --card-line: #aab8c0;
+
+  --hl-hover: #ffdf6b;
+  --hl-pin: #fff0a3;
+  --hl-flash: #ffd24d;
+  --dot: #b59a2a;
+
+  --tag-none: #7d736b;
+  --tag-unclear: #b4540f;
+  --tag-question: #c8352b;
+  --tag-memo: #17689c;
+
+  --pop-bg: #2b2826;
+  --pop-text: #f0ece8;
+  --pop-muted: #b5aca4;
+  --pop-head: #8fd0f5;
+  --pop-ipa: #a5d8a0;
+  --pop-border: #4a4440;
+
+  --font-ui: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+  --font-pen: 'Klee One', 'Hiragino Maru Gothic ProN', 'UD Digi Kyokasho N-R', 'Zen Maru Gothic', sans-serif;
+  --font-reading: Georgia, 'Times New Roman', 'Hiragino Mincho ProN', serif;
+  --reader-size: 19px;
+  --reader-leading: 1.8;
+
+  --topbar-h: 68px;
+  --toolbar-h: 52px;
+  --tabbar-h: 62px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #1d1b1a;
+  --bg-soft: #282523;
+  --bg-hover: #332f2c;
+  --text: #ece7e2;
+  --muted: #b0a69e;
+  --border: #423c38;
+  --border-strong: #6a615b;
+  --accent: #86c8ee;
+  --accent-deep: #5aa3cc;
+  --accent-text: #10202b;
+  --accent-soft: #233642;
+  --danger: #ff9d94;
+  --sky: #1f3643;
+  --shelf: #6b5233;
+  --bubble: #322e2b;
+  --memo: #4a4223;
+  --memo-fold: #655b32;
+  --marker: #7a6a14;
+  --red-pen: #ff9387;
+  --red-sheet: #b83a31;
+  --card-line: #6a767d;
+  --hl-hover: rgba(255, 214, 64, 0.38);
+  --hl-pin: rgba(255, 214, 64, 0.18);
+  --hl-flash: rgba(255, 214, 64, 0.6);
+  --dot: #b9a24a;
+  --tag-none: #b0a69e;
+  --tag-unclear: #f0a468;
+  --tag-question: #ff9387;
+  --tag-memo: #86c8ee;
+  --pop-bg: #35302d;
+}
+
+/* off-white background and dark navy text, suggested for visual stress */
+:root[data-theme='cream'] {
+  --bg: #fbf5e4;
+  --bg-soft: #f4ecd5;
+  --bg-hover: #ebe1c5;
+  --text: #1f2a44;
+  --muted: #5a6070;
+  --border: #ded2b4;
+  --border-strong: #b3a684;
+  --sky: #efe2bd;
+  --shelf: #d9bd88;
+  --bubble: #fffdf6;
+  --memo: #f7e9b0;
+  --accent-soft: #e9eee6;
+}
+
+/* a plain sans-serif for English texts (no single font suits everyone, so it is a choice) */
+:root[data-font='sans'] {
+  --font-reading: Verdana, 'Segoe UI', Tahoma, Arial, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+}
+
+/* ---------- base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.7;
+  line-break: strict;
+}
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+p {
+  margin: 0 0 0.8em;
+  text-wrap: pretty;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+.pic {
+  display: block;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Japanese wraps between phrases (the <wbr>s come from BudouX, see Bi.tsx) */
+.jp {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.en {
+  word-break: keep-all;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.bi {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.bi-inline {
+  display: inline;
+}
+.bi-inline > .en {
+  display: inline-block;
+  margin-left: 0.4em;
+}
+.muted {
+  color: var(--muted);
+}
+.small,
+.fine {
+  font-size: 14px;
+}
+.fine {
+  color: var(--muted);
+}
+.mono,
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.94em;
+}
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.push-right {
+  margin-left: auto;
+}
+summary {
+  cursor: pointer;
+}
+blockquote {
+  margin: 0 0 6px;
+  font-family: var(--font-reading);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.6;
+}
+/* the teacher's handwriting */
+.pen {
+  font-family: var(--font-pen);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* ---------- logo: "Biku Biku" shivers, "Learn" stands straight ---------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', var(--font-ui);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.wm-biku {
+  display: inline-flex;
+  gap: 0.22em;
+}
+.wm-biku i {
+  display: inline-block;
+  font-style: normal;
+}
+.wm-biku i:nth-child(1) {
+  transform: rotate(-7deg) translateY(0.02em);
+}
+.wm-biku i:nth-child(2) {
+  transform: rotate(6deg) translateY(-0.06em);
+}
+.wm-biku i:nth-child(3) {
+  transform: rotate(-5deg) translateY(0.05em);
+}
+.wm-biku i:nth-child(4) {
+  transform: rotate(8deg) translateY(-0.03em);
+}
+.wm-biku span + span i:nth-child(odd) {
+  transform: rotate(6deg) translateY(-0.05em);
+}
+.wm-biku span + span i:nth-child(even) {
+  transform: rotate(-6deg) translateY(0.04em);
+}
+
+/* ---------- top bar and tab bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--topbar-h);
+  padding: 0 24px;
+  background: var(--bg);
+}
+body:has(.sky) .topbar,
+body:has(.page-head) .topbar {
+  background: var(--sky);
+}
+body:has(.reader) .topbar,
+.topbar-admin {
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.face {
+  border-radius: 50%;
+  background: var(--sky);
+}
+body:has(.sky) .brand .face,
+body:has(.page-head) .brand .face {
+  background: var(--bg);
+}
+.topnav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topnav a {
+  position: relative;
+  padding: 6px 12px;
+  color: var(--text);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.topnav .bi {
+  align-items: flex-start;
+}
+.topnav .bi .en {
+  font-size: 11px;
+}
+.topnav a:hover .ja,
+.topbar-admin .topnav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* the page you are on: a stroke of marker pen */
+.topnav a.active {
+  font-weight: 700;
+}
+.topnav a.active .ja,
+.topbar-admin .topnav a.active {
+  box-shadow: inset 0 -0.5em var(--marker);
+}
+.topbar-admin .topnav a {
+  margin: 0 10px;
+  padding: 0 4px;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.whoami {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.help-link {
+  display: none;
+}
+.nav-badge {
+  display: inline-block;
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red-pen);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+:root[data-theme='dark'] .nav-badge {
+  color: #3a0f0a;
+}
+.topnav .nav-badge {
+  position: absolute;
+  top: 0;
+  right: -4px;
+}
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --topbar-h: 56px;
+  }
+  .topbar {
+    gap: 10px;
+    padding: 0 18px;
+  }
+  .wordmark {
+    font-size: 19px;
+  }
+  .topbar-student .topnav,
+  .topbar-student .whoami,
+  .topbar-student .logout-btn {
+    display: none;
+  }
+  .help-link {
+    display: inline;
+    color: var(--text);
+  }
+  body.has-tabbar {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  body.has-tabbar .tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 50;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tabbar a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: var(--tabbar-h);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabbar a.active {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .tabbar a.active .icon path:first-child,
+  .tabbar a.active .icon circle {
+    fill: var(--marker);
+  }
+  .tabbar-icon {
+    position: relative;
+  }
+  .tabbar .nav-badge {
+    position: absolute;
+    top: -5px;
+    left: 16px;
+  }
+}
+@media (max-width: 760px) {
+  /* teacher pages: the links get a row of their own */
+  .topbar-admin {
+    position: static;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px 8px;
+  }
+  .topbar-admin .wordmark {
+    display: none;
+  }
+  .topbar-admin .topnav {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .topbar-admin .topnav a {
+    margin: 0 18px 0 0;
+  }
+}
+
+/* ---------- buttons and forms ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--text);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn-primary {
+  padding: 8px 22px 6px;
+  border: 0;
+  border-bottom: 4px solid var(--accent-deep);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.btn-primary:hover {
+  border-color: var(--accent-deep);
+}
+.btn-primary:active:not(:disabled) {
+  min-height: 39px;
+  margin-top: 3px;
+  border-bottom-width: 1px;
+}
+.btn-large {
+  min-height: 52px;
+  padding-left: 30px;
+  padding-right: 30px;
+  font-size: 17px;
+}
+.btn-large:active:not(:disabled) {
+  min-height: 49px;
+}
+.btn-small {
+  min-height: 34px;
+  padding: 3px 12px;
+  font-size: 14px;
+}
+.btn-small.btn-primary {
+  padding: 5px 14px 3px;
+}
+.btn-small.btn-primary:active:not(:disabled) {
+  min-height: 31px;
+}
+.btn-block {
+  width: 100%;
+}
+.btn-danger {
+  color: var(--danger);
+}
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.link-btn {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration-thickness: 2px;
+}
+.link-btn.danger {
+  color: var(--danger);
+}
+.link-btn:disabled {
+  opacity: 0.45;
+}
+.topbar .link-btn {
+  color: var(--text);
+  font-size: 14px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--bg-hover);
+}
+
+input[type='text'],
+input[type='password'],
+input[type='number'],
+input:not([type]),
+select,
+textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg);
+}
+textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field > .label,
+.field > .bi > .ja,
+.field > label > .bi > .ja {
+  font-weight: 700;
+}
+.field-hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.form-error {
+  margin: 0;
+  white-space: pre-line;
+  color: var(--danger);
+  font-weight: 700;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.inline-form {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+  margin-top: 16px;
+}
+.inline-form input {
+  flex: 1;
+}
+.upload {
+  position: relative;
+}
+.upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.seg-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 42px;
+  padding: 2px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.seg-opt:hover {
+  border-color: var(--border-strong);
+}
+.seg-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg-opt.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.seg-opt:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- page frame ---------- */
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+.page-wide {
+  max-width: 1060px;
+}
+.page-title {
+  font-size: 27px;
+  font-weight: 900;
+}
+.page-title .en {
+  font-size: 15px;
+}
+.page > .page-title {
+  margin-bottom: 18px;
+}
+.page-head {
+  border-bottom: 6px solid var(--shelf);
+  background: var(--sky);
+}
+.page-head-in {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 760px;
+  min-height: 86px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.page-head .page-title {
+  padding: 18px 0 20px;
+}
+.page-head-pic {
+  margin-right: 12px;
+}
+.section {
+  margin-bottom: 48px;
+}
+.section h2,
+.section-head h1,
+.section-head h2 {
+  font-size: 20px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.empty-pic {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 0;
+}
+.empty-pic p {
+  margin: 0 0 6px;
+}
+.empty-pic p:first-child {
+  font-size: 18px;
+  font-weight: 700;
+}
+.loading {
+  padding: 48px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+.error-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 12px 0;
+  color: var(--danger);
+  font-weight: 700;
+}
+.error-box .pic {
+  border-radius: 50%;
+  background: var(--sky);
+}
+.error-box p {
+  flex: 1;
+  white-space: pre-line;
+  min-width: 180px;
+  margin: 0;
+}
+.notice {
+  margin: 0 0 18px;
+  padding: 10px 16px;
+  background: var(--memo);
+}
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: 56px;
+  text-align: center;
+}
+.lost h1 {
+  font-size: 20px;
+}
+.limit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--memo);
+}
+@media (max-width: 760px) {
+  .page {
+    padding: 24px 18px 56px;
+  }
+  .page-title {
+    font-size: 23px;
+  }
+  .page-head-in {
+    min-height: 74px;
+    padding: 0 18px;
+  }
+  .page-head .page-title {
+    padding: 12px 0 16px;
+  }
+  .page-head-pic {
+    width: auto;
+    height: 82px;
+    margin-right: 4px;
+  }
+  .empty-pic {
+    gap: 14px;
+  }
+  .empty-pic .pic {
+    width: auto;
+    height: 112px;
+  }
+}
+
+/* ---------- speech bubbles ---------- */
+
+.bubble {
+  position: relative;
+  padding: 14px 22px;
+  border-radius: 18px;
+  background: var(--bubble);
+  line-height: 1.5;
+}
+.bubble p {
+  margin: 0;
+}
+.bubble > p:first-child {
+  font-size: 19px;
+  font-weight: 700;
+}
+.bubble .en {
+  margin-top: 2px;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: solid transparent;
+}
+.bubble-left::after {
+  left: -15px;
+  bottom: 22px;
+  border-width: 4px 18px 12px 0;
+  border-right-color: var(--bubble);
+}
+.bubble-bottom::after {
+  left: 34px;
+  bottom: -14px;
+  border-width: 17px 12px 0 5px;
+  border-top-color: var(--bubble);
+}
+.bubble-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+/* ---------- a sticky note with one corner coming up ---------- */
+
+.memo {
+  position: relative;
+  padding: 18px 22px 20px;
+  background: var(--memo);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+.memo::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: solid transparent;
+  border-width: 22px 22px 0 0;
+  border-top-color: var(--memo-fold);
+}
+
+/* ---------- a ring flashcard (単語カード): hole, ring, and the next card under it ---------- */
+
+.ring-card {
+  position: relative;
+  margin: 10px 8px 8px;
+  padding: 18px 20px 18px 52px;
+  border: 2px solid var(--card-line);
+  border-radius: 5px;
+  background: var(--bg);
+  box-shadow:
+    5px 5px 0 -2px var(--bg),
+    5px 5px 0 0 var(--card-line);
+}
+.ring-card::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--card-line);
+  border-radius: 50%;
+  background: var(--bg-soft);
+}
+.ring-card::after {
+  content: '';
+  position: absolute;
+  /* the ring goes in through the hole and comes out round the corner of the card */
+  top: -14px;
+  left: -14px;
+  width: 40px;
+  height: 40px;
+  border: 4px solid #98a4ab;
+  border-radius: 50%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 30%, 30% 100%, 0 100%);
+}
+
+/* respect "reduce motion" on the student's device */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

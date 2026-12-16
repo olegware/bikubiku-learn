@@ -33,27 +33,23 @@ export function StudentPage({ id }: { id: string }) {
   return (
     <main class="page page-wide">
       <p class="crumbs">
-        <a href="/admin">Classes &amp; texts</a> /{' '}
-        {data.classes.map((c, i) => (
-          <>
-            {i > 0 && ', '}
-            <a href={`/admin/classes/${c.id}`}>{c.name}</a>
-          </>
+        <a href="/admin">Classes and texts</a>
+        {data.classes.map((c) => (
+          <a key={c.id} href={`/admin/classes/${c.id}`}>
+            {c.name}
+          </a>
         ))}
       </p>
       <h1 class="page-title">
         {s.display_name} {s.disabled ? <span class="tag">Disabled</span> : null}
       </h1>
       <p class="muted">
-        Username <span class="mono">{s.username}</span> · last login {formatDateTime(s.last_login_at)}
+        <span class="mono">{s.username}</span> {s.last_login_at ? `last logged in ${formatDateTime(s.last_login_at)}` : 'has not logged in yet'}
       </p>
       <LessonPrep studentId={s.id} />
       <h2>All texts</h2>
-      <p class="muted small">
-        Texts from this student's classes, and readings they added themselves (marked <span class="tag">Own reading</span>).
-      </p>
       {data.texts.length === 0 ? (
-        <p class="empty">No texts assigned to this student's classes, and no readings of their own yet.</p>
+        <p class="empty">Nothing yet. Texts you give their class will appear here.</p>
       ) : (
         <table class="table">
           <thead>
@@ -61,7 +57,7 @@ export function StudentPage({ id }: { id: string }) {
               <th>Text</th>
               <th>First opened</th>
               <th>Last opened</th>
-              <th class="num">Pins</th>
+              <th class="num">Words saved</th>
               <th class="num">Comments</th>
               <th />
             </tr>
@@ -70,21 +66,21 @@ export function StudentPage({ id }: { id: string }) {
             {data.texts.map((t) => (
               <tr key={t.id}>
                 <td>
-                  {t.title} {t.personal ? <span class="tag">Own reading</span> : !t.published && <span class="tag">Draft</span>}
+                  {t.title} {t.personal ? <span class="tag">Added by student</span> : !t.published && <span class="tag">Draft</span>}
                 </td>
                 <td class="muted">{t.first_opened_at ? formatDateTime(t.first_opened_at) : 'Not opened'}</td>
-                <td class="muted">{formatDateTime(t.last_opened_at)}</td>
+                <td class="muted">{t.last_opened_at ? formatDateTime(t.last_opened_at) : ''}</td>
                 <td class="num">{t.pin_count}</td>
                 <td class="num">{t.comment_count}</td>
                 <td>
                   {t.personal ? (
                     <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
-                      Open reading
+                      Open
                     </a>
                   ) : (
                     (t.pin_count > 0 || t.comment_count > 0) && (
                       <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
-                        View pins &amp; comments
+                        See their notes
                       </a>
                     )
                   )}
@@ -118,8 +114,7 @@ export function StudentView({ query }: { query: URLSearchParams }) {
       }}
       banner={
         <div class="preview-banner">
-          Read-only: {name || 'student'}’s pins and comments. Hover still shows the dictionary. Reply to a comment in the Comments panel; the student sees
-          your reply next to it.
+          You are looking at {name || 'your student'}’s copy of this text. You can reply to their comments in the panel.
         </div>
       }
     />

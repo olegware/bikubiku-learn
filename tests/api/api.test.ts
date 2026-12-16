@@ -296,8 +296,7 @@ describe('my readings', () => {
   it('the teacher sees it on the student page and its question in the inbox, not in the texts list', async () => {
     const overview = await call('GET', '/admin/overview', undefined, { cookie: teacher });
     expect(overview.body.texts.map((t: { id: number }) => t.id)).not.toContain(mine);
-    // dashboard numbers: active students, and each class's first student (for 1-on-1 quick links)
-    expect(overview.body.student_count).toBeGreaterThan(0);
+    // each class's first student (for the 1-on-1 quick links)
     const withStudents = overview.body.classes.find((c: { student_count: number }) => c.student_count > 0);
     expect(withStudents.first_student_id).toEqual(expect.any(Number));
     const page = await call('GET', `/admin/students/${studentA.id}`, undefined, { cookie: teacher });
@@ -564,6 +563,8 @@ describe('review (FSRS)', () => {
     ]);
     const s = await summary();
     expect(s).toMatchObject({ done_today: 2, streak: 1, new: 2, reviewed: true });
+    expect(s.week.done[s.week.today]).toBe(true);
+    expect(s.week.done.filter(Boolean)).toHaveLength(1);
   });
 
   it('respects the daily limit for new cards', async () => {

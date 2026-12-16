@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { get, post } from '../api';
-import { L } from '../components/Bi';
-import { Icon } from '../components/Icon';
-import { ErrorBox, Loading } from '../components/Status';
+import { J, jp, L } from '../components/Bi';
+import { Pic, type PicName } from '../components/Pic';
+import { Empty, ErrorBox, Loading } from '../components/Status';
 import { InContext } from '../components/InContext';
-import type { Key } from '../i18n';
+import { T, type Key } from '../i18n';
+import { Week } from './Home';
 import { browserDict, prepareWords } from '../dict/store';
 import type { ResultEntry } from '../dict/lookup';
 import { EntryView, Level, SpeakerIcon } from '../reader/EntryView';
@@ -33,15 +34,15 @@ interface Summary {
   due: number;
   new: number;
   done_today: number;
-  streak: number;
   has_cards: boolean;
+  week?: { done: boolean[]; today: number };
 }
 
-const GRADES: { g: Grade; k: Key }[] = [
-  { g: 1, k: 'gradeAgain' },
-  { g: 2, k: 'gradeHard' },
-  { g: 3, k: 'gradeGood' },
-  { g: 4, k: 'gradeEasy' },
+const GRADES: { g: Grade; k: Key; face: PicName }[] = [
+  { g: 1, k: 'gradeAgain', face: 'face-trouble' },
+  { g: 2, k: 'gradeHard', face: 'face-scared' },
+  { g: 3, k: 'gradeGood', face: 'face-ok' },
+  { g: 4, k: 'gradeEasy', face: 'face-happy' },
 ];
 
 /** "1分", "10分", "3日", "2.5か月" — how long until the card comes back. */
@@ -220,138 +221,107 @@ export function Review() {
           <L k="review" inline />
         </h1>
         {current && (
-          <span class="review-count">
-            <span lang="ja">
-              <L k="reviewLeft" inline /> <b>{left}</b>
-            </span>
-            <span class="muted" lang="ja">
-              <L k="reviewDoneToday" inline /> {doneBefore + answered}
-            </span>
+          <span class="review-count" lang="ja">
+            のこり <b>{left}</b> 枚
           </span>
         )}
       </div>
-      {current && (
-        <div
-          class="review-progress"
-          role="progressbar"
-          aria-label="今日の進み具合 / Progress today"
-          aria-valuemin={0}
-          aria-valuemax={answered + left}
-          aria-valuenow={answered}
-        >
-          <span style={{ width: `${(answered / Math.max(1, answered + left)) * 100}%` }} />
-        </div>
-      )}
       {error && <ErrorBox message={error} />}
       {removed && (
         <p class="notice review-undo" role="status">
-          <L k="removedFromReview" inline />（{removed.lemma}）
-          <button type="button" class="btn btn-small btn-quiet" onClick={undoRemove}>
-            <L k="undo" inline />
+          <span>
+            <b lang="en">{removed.lemma}</b> <J k="removedFromReview" />
+          </span>
+          <button type="button" class="link-btn" onClick={undoRemove}>
+            <J k="undo" />
           </button>
         </p>
       )}
 
       {current ? (
-        <div class="review-card" key={current.id}>
-          <div class="review-front">
-            <div class="review-word-row">
-              <span class="review-word" lang="en">
-                {current.lemma}
-              </span>
-              <Level level={current.info.level} eiken />
-              {canSpeak() && (
-                <button type="button" class="btn btn-small btn-quiet" onClick={() => speak(current.lemma)} aria-label="発音 / Listen">
-                  <SpeakerIcon /> <L k="listenWord" inline />
-                </button>
-              )}
-            </div>
-            {current.info.sentence && (
-              <p class="review-sentence" lang="en">
-                <InContext sentence={current.info.sentence} quote={current.info.quote} max={400} />
-              </p>
+        <div class="review-card ring-card" key={current.id}>
+          <div class="review-word-row">
+            <span class="review-word" lang="en">
+              {current.lemma}
+            </span>
+            {canSpeak() && (
+              <button type="button" class="icon-btn" onClick={() => speak(current.lemma)} aria-label={T.listenWord.ja} title={T.listenWord.en}>
+                <SpeakerIcon />
+              </button>
             )}
+            <Level level={current.info.level} eiken />
           </div>
+          {current.info.sentence && (
+            <p class="review-sentence" lang="en">
+              <InContext sentence={current.info.sentence} quote={current.info.quote} max={400} />
+            </p>
+          )}
 
           {!back ? (
-            <>
-              <button type="button" class="btn btn-primary btn-block review-show" onClick={() => setBack(true)}>
-                <L k="showAnswer" inline />
-              </button>
-              <p class="review-keys">
-                <kbd>Space</kbd> <span lang="ja">で答えを見る</span>
-              </p>
-            </>
+            // the red sheet (赤シート) students lay over answers written in red pen
+            <button type="button" class="review-show" onClick={() => setBack(true)}>
+              <J k="showAnswer" />
+            </button>
           ) : (
             <div class="review-back">
               <p class="review-meaning" lang="ja">
-                {current.info.meaning}
+                {jp(current.info.meaning)}
               </p>
               {entry && (
                 <div class="review-entry">
                   <EntryView e={entry} inCard showLinks={false} />
                 </div>
               )}
-              <p class="muted small">{current.info.text_title}</p>
-              <div class="review-grades" role="group" aria-label="どのくらい覚えていましたか / How well did you remember?">
-                {GRADES.map(({ g, k }) => (
+              <div class="review-grades" role="group" aria-label="どのくらい覚えていましたか">
+                {GRADES.map(({ g, k, face }) => (
                   <button key={g} type="button" class={`grade grade-${g}`} disabled={busy} onClick={() => answer(g)}>
-                    <span class="grade-label">
-                      <L k={k} />
+                    <Pic name={face} h={46} class="face" />
+                    <span class="grade-label" lang="ja" title={T[k].en}>
+                      {T[k].ja}
                     </span>
-                    <span class="grade-wait">{formatWait(current.preview[String(g)] - now())}</span>
+                    <span class="grade-wait">{formatWait(current.preview[String(g)] - now())}後</span>
                   </button>
                 ))}
               </div>
               <p class="review-help">
-                <L k="gradeHelp" />
+                <J k="gradeHelp" />
               </p>
-              <p class="review-keys">
-                <kbd>1</kbd>–<kbd>4</kbd> <span lang="ja">で答える</span> · <kbd>Space</kbd> <span lang="ja">= 正解</span>
-              </p>
-              <button type="button" class="btn btn-small btn-quiet" onClick={iKnowThis}>
-                <L k="iKnowThis" inline />
+              <button type="button" class="link-btn" onClick={iKnowThis}>
+                <J k="iKnowThis" />
               </button>
             </div>
           )}
         </div>
+      ) : summary && !summary.has_cards ? (
+        <Empty pic="cat">
+          <p>
+            <L k="reviewNoCards" />
+          </p>
+          <a class="btn" href="/">
+            <J k="toHome" />
+          </a>
+        </Empty>
       ) : (
         <div class="review-done">
-          {summary && !summary.has_cards ? (
-            <p class="empty">
-              <L k="reviewNoCards" />
-            </p>
-          ) : (
-            <>
-              <span class="review-done-mark" aria-hidden="true">
-                <Icon name="check" size={28} />
-              </span>
-              <h2>
-                <L k="reviewFinished" inline />
-              </h2>
-              <p class="review-done-stats" lang="ja">
-                <span>
-                  <L k="reviewDoneToday" inline /> <b>{summary?.done_today ?? doneBefore + answered}</b>
-                </span>
-                {summary && summary.streak > 0 && (
-                  <span>
-                    <b>{summary.streak}</b> <L k="streakDays" inline />
-                  </span>
-                )}
-              </p>
-              <p class="muted">
-                <L k="reviewFinishedHelp" />
-              </p>
-            </>
-          )}
+          <div class="review-done-pics">
+            <Pic name="hamster-happy" h={190} />
+            <Pic name="stamp" h={128} alt="たいへんよくできました" class="review-stamp" />
+          </div>
+          <h2>
+            <J k="reviewFinished" />
+          </h2>
+          <p class="review-done-stats" lang="ja">
+            今日は <b>{summary?.done_today ?? doneBefore + answered}</b> 枚めくりました。
+          </p>
+          {summary?.week && <Week week={summary.week} />}
+          <p class="muted">
+            <J k="reviewHow" />
+          </p>
           <a class="btn" href="/">
-            <L k="home" inline />
+            <J k="toHome" />
           </a>
         </div>
       )}
-      <p class="review-about muted small">
-        <L k="reviewHow" />
-      </p>
     </main>
   );
 }

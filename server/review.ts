@@ -113,3 +113,13 @@ export function limitsFrom(settingsJson: string | null | undefined): { newPerDay
     reviewsPerDay: pick(s.reviewMax, DEFAULT_REVIEWS_PER_DAY, 10, 1000),
   };
 }
+
+/**
+ * The current week, Monday to Sunday, for the seeds on Home: which days had at
+ * least one answer, and which of the seven is today. Day 0 (1970-01-01) was a Thursday.
+ */
+export function weekOf(days: number[], today: number): { done: boolean[]; today: number } {
+  const index = (today + 3) % 7;
+  const monday = today - index;
+  return { done: Array.from({ length: 7 }, (_, i) => days.includes(monday + i)), today: index };
+}

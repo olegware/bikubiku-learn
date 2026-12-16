@@ -1,0 +1,398 @@
+/* Teacher pages: plain tables and words. Also the printed login slips. */
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.waiting {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0 0 36px;
+  border-bottom: 5px solid var(--shelf);
+  font-size: 18px;
+}
+.waiting > span {
+  padding-bottom: 16px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.table th,
+.table td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 2px dotted var(--border);
+  text-align: left;
+  vertical-align: baseline;
+}
+.table th {
+  border-bottom: 2px solid var(--text);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+.table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.table td.quick {
+  text-align: right;
+  white-space: nowrap;
+}
+.table .row-disabled td {
+  color: var(--muted);
+}
+.table .mono {
+  white-space: nowrap;
+}
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.tag {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.tag-ok {
+  background: #dcefd3;
+  color: #2c5e28;
+}
+.needs-reply {
+  color: var(--red-pen);
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.admin-grid h2,
+.hard-sentences h2 {
+  margin-bottom: 12px;
+  font-size: 19px;
+}
+.hard-sentences {
+  margin-top: 40px;
+}
+.created {
+  padding: 18px 22px;
+  background: var(--bg-soft);
+}
+.manage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0 10px;
+}
+.manage .inline-form {
+  margin-top: 0;
+}
+.plain-list {
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+}
+.plain-list li {
+  margin: 6px 0;
+}
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+.editor-body {
+  min-height: 320px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+}
+.editor-body-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.editor-body-head .label {
+  font-weight: 700;
+}
+.editor-profile {
+  margin-top: 16px;
+}
+.editor-profile h2 {
+  font-size: 16px;
+}
+.question-list,
+.sentence-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.question {
+  padding: 16px 0;
+  border-bottom: 2px dotted var(--border);
+}
+.question-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 4px;
+}
+.question-head .tag-badge {
+  margin: 0;
+}
+.question-body {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+.question .link-btn {
+  font-size: 14px;
+}
+.question > a,
+.question > .link-btn {
+  display: inline-block;
+  margin-top: 8px;
+}
+.sentence-list {
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+}
+.sentence-item {
+  margin-bottom: 18px;
+}
+.sentence-item p {
+  margin: 0 0 4px;
+}
+
+/* before the lesson */
+.prep {
+  margin: 28px 0 48px;
+}
+.prep h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.prep-col > h3:not(:first-child) {
+  margin-top: 34px;
+}
+.prep-col .section-head {
+  margin: 34px 0 8px;
+}
+.prep-col .section-head h3 {
+  margin: 0;
+}
+.prep-range {
+  margin-bottom: 14px;
+}
+.prep-summary {
+  margin: 0 0 32px;
+  font-size: 17px;
+}
+.prep-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+}
+.prep-word {
+  width: 40%;
+}
+.prep-sentence {
+  font-family: var(--font-reading);
+  font-weight: 400;
+}
+.prep-sentence .muted {
+  font-family: var(--font-ui);
+}
+.level-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.level-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prep-notes {
+  margin-bottom: 10px;
+}
+
+/* student mode */
+.student-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.student-mode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.student-mode-class {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.student-mode-class select {
+  width: auto;
+  max-width: 200px;
+  min-height: 34px;
+  padding: 2px 8px;
+}
+@media (max-width: 560px) {
+  .wide-only {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .admin-grid,
+  .prep-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .page-wide .table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* ---------- login slips (A4, 10 per page) ---------- */
+
+.slips-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 210mm;
+  margin: 20px auto;
+  padding: 0 8px;
+}
+.slip-sheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 55.4mm;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 16px;
+  padding: 10mm;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+  color: #222;
+}
+.slip {
+  display: flex;
+  align-items: stretch;
+  gap: 4mm;
+  margin: -0.5px;
+  padding: 4.5mm 5mm;
+  overflow: hidden;
+  border: 1px dashed #999;
+}
+.slip-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.slip .wordmark {
+  color: #222;
+  font-size: 12pt;
+}
+.slip-name {
+  margin: 1mm 0 auto;
+  overflow: hidden;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slip-site {
+  font-size: 10.5pt;
+  font-weight: 700;
+  word-break: break-all;
+}
+.slip-cred {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.5mm;
+  line-height: 1.25;
+}
+.slip-label {
+  color: #555;
+  font-size: 7.5pt;
+}
+.slip-value {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.slip-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.slip-ham {
+  width: auto;
+  height: 14mm;
+  margin-bottom: 0.5mm;
+}
+.qr {
+  width: 26mm;
+  height: 26mm;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print,
+  .topbar,
+  .tabbar,
+  .limit-banner,
+  .reader-toolbar,
+  .panel,
+  .popup {
+    display: none !important;
+  }
+  .slip-sheet {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  .slip-sheet:last-child {
+    break-after: auto;
+  }
+}

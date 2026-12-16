@@ -67,7 +67,7 @@ export function Sense({ text }: { text: string }) {
             return <b key={i}>{seg.v}</b>;
           case 'cu':
             return (
-              <span key={i} class="cu" title={seg.v === 'C' ? '数えられる名詞 (countable)' : '数えられない名詞 (uncountable)'}>
+              <span key={i} class="cu" title={seg.v === 'C' ? '数えられる名詞' : '数えられない名詞'}>
                 {seg.v}
               </span>
             );
@@ -164,7 +164,7 @@ export function EntryView({
           <button
             type="button"
             class="icon-btn speak"
-            title="発音を聞く / Listen"
+            title="Listen"
             aria-label="発音を聞く"
             onClick={(ev) => {
               ev.stopPropagation();
@@ -213,7 +213,7 @@ export function EntryView({
             setMore(true);
           }}
         >
-          もっと見る <span class="en">Show more</span>
+          もっと見る
         </button>
       )}
       {!compact && e.entry.r && e.entry.r.length > 0 && (

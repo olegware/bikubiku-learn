@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { J, jp } from '../components/Bi';
 import { TAGS, T } from '../i18n';
 
 export function CommentForm({
@@ -54,27 +55,26 @@ export function CommentForm({
         placeholder={T.commentPlaceholder.ja}
         value={body}
         onInput={(e) => setBody((e.target as HTMLTextAreaElement).value)}
-        aria-label="コメント / Comment"
+        aria-label={T.comment.ja}
       />
-      <div class="tag-choices" role="radiogroup" aria-label="種類 / Type">
+      <div class="tag-choices" role="radiogroup" aria-label="コメントの種類">
         {TAGS.map((t) => (
           <label key={t.value} class={`tag-choice tag-${t.value || 'none'}${tag === t.value ? ' selected' : ''}`}>
             <input type="radio" name="comment-tag" value={t.value} checked={tag === t.value} onChange={() => setTag(t.value)} />
-            <span lang="ja">{T[t.key].ja}</span>
+            <J k={t.key} />
           </label>
         ))}
       </div>
       <p class="comment-visibility" lang="ja">
-        {T.teacherCanRead.ja} <span class="en">{T.teacherCanRead.en}</span>
+        {jp(T.teacherCanRead.ja)}
       </p>
       <div class="btn-group comment-actions">
         <button type="button" class="btn btn-primary btn-small" onClick={save} disabled={!body.trim()}>
-          保存 <span class="en">Save</span>
+          <J k="save" />
         </button>
-        <button type="button" class="btn btn-small" onClick={onCancel}>
-          キャンセル <span class="en">Cancel</span>
+        <button type="button" class="link-btn" onClick={onCancel}>
+          <J k="cancel" />
         </button>
-        <span class="kbd-hint">Ctrl/⌘ + Enter</span>
       </div>
     </div>
   );

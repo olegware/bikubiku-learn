@@ -29,7 +29,7 @@ export async function api<T = unknown>(method: Method, path: string, body?: unkn
       keepalive: opts.keepalive,
     });
   } catch {
-    throw new ApiError(0, 'offline', 'ネットワークに接続できません。 / Cannot reach the server.');
+    throw new ApiError(0, 'offline', 'インターネットにつながっていないようです。\nYou seem to be offline.');
   }
   let data: Record<string, unknown> = {};
   try {

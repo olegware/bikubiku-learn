@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'preact/hooks';
-import { Icon } from '../components/Icon';
 import { del, get, patch, post } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { downloadCsv, formatDateTime } from '../format';
@@ -112,7 +111,7 @@ export function ClassPage({ id }: { id: string }) {
   return (
     <main class="page page-wide">
       <p class="crumbs">
-        <a href="/admin">Classes &amp; texts</a> /
+        <a href="/admin">Classes and texts</a>
       </p>
       <div class="section-head">
         {renaming ? (
@@ -156,7 +155,7 @@ export function ClassPage({ id }: { id: string }) {
             Print login slips
           </a>
           <button class="btn" type="button" onClick={exportRoster} disabled={data.students.length === 0}>
-            Export roster CSV
+            Download as CSV
           </button>
         </div>
       </div>
@@ -206,20 +205,19 @@ export function ClassPage({ id }: { id: string }) {
           <div class="btn-group">
             {data.students.length > 0 && (
               <button class="btn" type="button" aria-expanded={showAdd} aria-controls="add-students" onClick={() => setAdding(!adding)}>
-                <Icon name="plus" size={16} />
                 Add students
               </button>
             )}
             {data.students.length === 1 && (
               <a class="btn btn-primary" href={`/admin/students/${data.students[0].id}`}>
-                Before the lesson →
+                Before the lesson
               </a>
             )}
           </div>
         </div>
-        {data.students.length > 1 && <p class="muted small">Click a name to see what that student did since your last lesson.</p>}
+        {data.students.length > 1 && <p class="muted">Click a name to see what that student has been doing.</p>}
         {data.students.length === 0 ? (
-          <p class="empty">No students yet.</p>
+          <p class="empty">Nobody here yet. Add your students below.</p>
         ) : (
           <div class="table-wrap">
             <table class="table roster">
@@ -229,8 +227,8 @@ export function ClassPage({ id }: { id: string }) {
                   <th>Username</th>
                   <th>Last login</th>
                   <th class="num">Texts opened</th>
-                  <th class="num" title="Readings the student added themselves">Own readings</th>
-                  <th class="num">Pins</th>
+                  <th class="num" title="Texts the student added themselves">Own texts</th>
+                  <th class="num">Words saved</th>
                   <th class="num">Comments</th>
                   <th />
                 </tr>
@@ -240,7 +238,7 @@ export function ClassPage({ id }: { id: string }) {
                   <>
                     <tr key={s.id} class={s.disabled ? 'row-disabled' : ''}>
                       <td>
-                        <a href={`/admin/students/${s.id}`} title="Before the lesson: what this student did since the last lesson">
+                        <a href={`/admin/students/${s.id}`} title="What this student did since the last lesson">
                           {s.display_name}
                         </a>{' '}
                         {s.disabled ? <span class="tag">Disabled</span> : null}
@@ -284,7 +282,7 @@ export function ClassPage({ id }: { id: string }) {
               }}
             >
               <label class="field">
-                <span class="label">Display name (real name or nickname)</span>
+                <span class="label">Name or nickname</span>
                 <input value={one} maxLength={100} onInput={(e) => setOne((e.target as HTMLInputElement).value)} placeholder="e.g. Sato Aiko" />
               </label>
               <div>
@@ -309,7 +307,7 @@ export function ClassPage({ id }: { id: string }) {
                 <textarea rows={5} value={bulk} onInput={(e) => setBulk((e.target as HTMLTextAreaElement).value)} disabled={!!count.trim()} />
               </label>
               <label class="field">
-                <span class="label">…or just a number of numbered slots (Student 01, Student 02…)</span>
+                <span class="label">Or type how many you need, and they will be named Student 01, Student 02 and so on</span>
                 <input type="number" min={1} max={200} value={count} onInput={(e) => setCount((e.target as HTMLInputElement).value)} disabled={bulkNames.length > 0} style={{ maxWidth: '140px' }} />
               </label>
               <div>
@@ -326,15 +324,15 @@ export function ClassPage({ id }: { id: string }) {
         <h2>Texts for this class</h2>
         {data.texts.length === 0 ? (
           <p class="empty">
-            No texts assigned. <a href="/admin/texts/new">Create a text</a> and tick this class.
+            No texts yet. <a href="/admin/texts/new">Add one</a> and tick this class.
           </p>
         ) : (
           <ul class="plain-list">
             {data.texts.map((t) => (
               <li key={t.id}>
-                <a href={`/admin/texts/${t.id}`}>{t.title}</a> {t.published ? <span class="tag tag-ok">Published</span> : <span class="tag">Draft</span>}{' '}
+                <a href={`/admin/texts/${t.id}`}>{t.title}</a> {t.published ? null : <span class="tag">Draft</span>}{' '}
                 <a class="small" href={`/admin/reports?text=${t.id}&class=${c.id}`}>
-                  Report
+                  See report
                 </a>
               </li>
             ))}
@@ -364,7 +362,7 @@ function ManageStudent({
   async function remove() {
     const impact = await get<{ pins: number; comments: number; texts_opened: number; readings: number }>(`/admin/students/${s.id}/impact`);
     const ok = confirm(
-      `Delete ${s.display_name} (${s.username})?\n\nThis permanently deletes their account, ${impact.readings} reading(s) they added themselves, ${impact.pins} saved word(s), ${impact.comments} comment(s) and reading progress for ${impact.texts_opened} text(s). This cannot be undone.\n\nTo keep their data, choose "Disable" instead.`,
+      `Delete ${s.display_name} (${s.username})?\n\nThis permanently deletes their account, ${impact.readings} text(s) they added themselves, ${impact.pins} saved word(s), ${impact.comments} comment(s) and reading progress for ${impact.texts_opened} text(s). This cannot be undone.\n\nTo keep their data, choose "Disable" instead.`,
     );
     if (!ok) return;
     await run(() => del(`/admin/students/${s.id}`), `${s.display_name} was deleted.`);
@@ -407,22 +405,22 @@ function ManageStudent({
         </div>
       )}
       <div class="btn-group">
-        <button class="btn" type="button" onClick={() => run(() => patch(`/admin/students/${s.id}`, { disabled: !s.disabled }), s.disabled ? 'Enabled.' : 'Disabled. They can no longer sign in; their data is kept.')}>
+        <button class="btn" type="button" onClick={() => run(() => patch(`/admin/students/${s.id}`, { disabled: !s.disabled }), s.disabled ? 'Enabled.' : 'Disabled. They can no longer log in. Nothing has been deleted.')}>
           {s.disabled ? 'Enable' : 'Disable'}
         </button>
         <button
           class="btn"
           type="button"
           onClick={() => {
-            if (confirm(`Give ${s.display_name} a new username? The old username "${s.username}" stops working immediately. Their words and comments are kept.`)) {
+            if (confirm(`Give ${s.display_name} a new username? "${s.username}" will stop working straight away. Their words and comments stay.`)) {
               run(async () => {
                 const r = await post<{ username: string }>(`/admin/students/${s.id}/new-username`);
                 alert(`New username for ${s.display_name}: ${r.username}`);
-              }, 'New username issued.');
+              }, 'Done. Print a new slip for them.');
             }
           }}
         >
-          Issue new username
+          New username
         </button>
         {s.class_ids.length > 1 && (
           <button class="btn" type="button" onClick={() => run(() => del(`/admin/students/${s.id}/classes/${classId}`), 'Removed from this class.')}>
@@ -433,7 +431,7 @@ function ManageStudent({
           Print slip
         </a>
         <button class="btn btn-danger" type="button" onClick={remove}>
-          Delete…
+          Delete
         </button>
       </div>
     </div>

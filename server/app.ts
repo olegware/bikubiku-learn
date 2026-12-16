@@ -19,13 +19,13 @@ app.onError((err, c) => {
       {
         error: 'db_limit',
         message:
-          '今日の無料利用枠の上限に達しました。明日もう一度お試しください。 / The free database limit for today has been reached. Please try again tomorrow.',
+          '今日はもう使えません。明日の朝9時からまた使えます。\nThe site has reached its limit for today. It will work again from 9:00 tomorrow morning.',
       },
       503,
     );
   }
   console.error(err);
-  return c.json({ error: 'server_error', message: 'サーバーエラーが発生しました。 / Something went wrong.' }, 500);
+  return c.json({ error: 'server_error', message: 'うまくいきませんでした。少し待ってから、もう一度試してください。\nSomething went wrong. Please try again in a moment.' }, 500);
 });
 
 app.notFound((c) => c.json({ error: 'not_found', message: 'Not found' }, 404));
@@ -74,7 +74,7 @@ app.use('*', async (c, next) => {
   if (path === '/api/auth/login' || path === '/api/health') return next();
   const session = await loadSession(c);
   if (!session) {
-    return c.json({ error: 'unauthorized', message: 'ログインしてください。 / Please sign in.' }, 401);
+    return c.json({ error: 'unauthorized', message: 'ログインしてください。\nPlease log in.' }, 401);
   }
   c.set('user', session.user);
   c.set('tokenHash', session.tokenHash);

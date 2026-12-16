@@ -7,7 +7,7 @@ import { bad, str } from './util';
 export function textBody(v: unknown): string {
   const text = str(v, 'body', { max: MAX_TEXT_CHARS * 2, min: 1 });
   if (parseText(text).plain.length > MAX_TEXT_CHARS || text.length > MAX_TEXT_CHARS + 10_000) {
-    throw bad(`文章が長すぎます（${MAX_TEXT_CHARS.toLocaleString()}文字まで）。 / The text is too long (max ${MAX_TEXT_CHARS.toLocaleString()} characters).`, 'too_long');
+    throw bad(`英文が長すぎます。${MAX_TEXT_CHARS.toLocaleString()}文字までにしてください。\nThis text is too long. Please keep it under ${MAX_TEXT_CHARS.toLocaleString()} characters.`, 'too_long');
   }
   return text;
 }

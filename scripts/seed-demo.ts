@@ -55,7 +55,7 @@ On the platform, an old man was sitting on a bench. "You look worried," he said 
 
 Sora smiled for the first time that evening. A minute later, the lights of the train appeared at the end of the tunnel, and she realised he was right.`;
 
-const unitText = `# Unit 3 — Volunteering
+const unitText = `# Unit 3 Volunteering
 
 Last summer, I joined a volunteer group in my town. Every Saturday morning, we cleaned the beach and collected plastic bottles. At first, I thought it was boring. However, after a few weeks I began to enjoy it, because I could see the beach become cleaner.
 
@@ -76,7 +76,7 @@ async function main() {
   const teacher = client();
   await teacher('POST', '/auth/login', TEACHER);
 
-  const { class: oneOnOne } = await teacher('POST', '/admin/classes', { name: 'Aiko — 1-on-1' });
+  const { class: oneOnOne } = await teacher('POST', '/admin/classes', { name: 'Aiko 1-on-1' });
   const { class: hs } = await teacher('POST', '/admin/classes', { name: '高2 英語 A' });
   const { students: [aiko] } = await teacher('POST', `/admin/classes/${oneOnOne.id}/students`, { names: ['Aiko Sato'] });
   const { students: hsStudents } = await teacher('POST', `/admin/classes/${hs.id}/students`, {

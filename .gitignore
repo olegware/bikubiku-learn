@@ -9,3 +9,4 @@ playwright-report/
 .DS_Store
 e2e/.state.json
 public/ocr/
+public/fonts/

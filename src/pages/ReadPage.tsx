@@ -23,7 +23,7 @@ export function ReadPage({ id, focus }: { id: string; focus?: number }) {
       canStoreProfile={(text) => me?.role === 'instructor' || (!!me && text.owner_id === me.id)}
       tools={(text) =>
         me && text.owner_id === me.id ? (
-          <a class="btn btn-small" href={`/readings/${text.id}`} title="この文章を編集 / Edit this reading">
+          <a class="btn btn-small" href={`/readings/${text.id}`} title="Edit this text">
             <span lang="ja">編集</span>
           </a>
         ) : null
@@ -31,7 +31,7 @@ export function ReadPage({ id, focus }: { id: string; focus?: number }) {
       banner={
         preview ? (
           <div class="preview-banner">
-            Instructor preview — this is what students see. Your own pins and comments here are private.{' '}
+            This is how students see the text. Anything you save or write here stays private.{' '}
             <a href={`/admin/texts/${id}`}>Back to the editor</a>
           </div>
         ) : null

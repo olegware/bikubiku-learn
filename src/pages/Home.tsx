@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api';
-import { L } from '../components/Bi';
+import { J, jp, L } from '../components/Bi';
 import { Icon } from '../components/Icon';
-import { Loading, ErrorBox } from '../components/Status';
-import { formatDate } from '../format';
+import { Pic, type PicName } from '../components/Pic';
+import { Bubble, ErrorBox, Loading } from '../components/Status';
+import { isTouch } from '../device';
 import { T, type Key } from '../i18n';
 import { useSession } from '../session';
 import { getSettings, updateSettings } from '../settings';
 import { useStudentMode } from '../studentMode';
+import { useUnreadReplies } from '../unread';
 
 interface TextItem {
   id: number;
@@ -28,9 +30,10 @@ interface ReviewSummary {
   due: number;
   new: number;
   done_today: number;
-  streak: number;
   has_cards: boolean;
   reviewed?: boolean;
+  /** Monday to Sunday: was anything reviewed that day? */
+  week?: { done: boolean[]; today: number };
 }
 
 export function Home() {
@@ -58,86 +61,102 @@ export function Home() {
 
   const assigned = texts?.filter((t) => !t.personal) ?? [];
   const mine = texts?.filter((t) => t.personal) ?? [];
+  const started = !!texts?.some((t) => t.first_opened_at);
 
   return (
-    <main class="page home">
-      <Greeting name={me?.display_name ?? ''} />
-      {error && <ErrorBox message={error} />}
+    <main class="home">
+      <Sky texts={texts} review={review} />
+      {error && (
+        <div class="page">
+          <ErrorBox message={error} />
+        </div>
+      )}
       {!texts && !error && <Loading />}
       {texts && (
-        <>
-          {!startHidden && review && (
-            <GettingStarted
-              texts={texts}
-              reviewed={!!review.reviewed}
-              onHide={() => {
-                setStartHidden(true);
-                updateSettings({ startHidden: true });
-              }}
-            />
-          )}
+        <div class={`page home-grid${started ? '' : ' home-new'}`}>
+          <NextText texts={texts} />
 
-          <div class="next-grid">
-            <NextText texts={texts} />
+          <div class="home-side">
             {review && <ReviewPanel s={review} />}
+            {!startHidden && review && (
+              <FirstSteps
+                texts={texts}
+                reviewed={!!review.reviewed}
+                onHide={() => {
+                  setStartHidden(true);
+                  updateSettings({ startHidden: true });
+                }}
+              />
+            )}
           </div>
 
-          <section class="section">
-            <div class="section-head">
+          <div class="home-lists">
+            <section class="section">
               <h2>
                 <L k="fromTeacher" inline />
               </h2>
-            </div>
-            {assigned.length === 0 ? (
-              <p class="empty-box">
-                <L k="noTexts" inline />
-              </p>
-            ) : (
-              <TextList texts={assigned} />
-            )}
-          </section>
+              {assigned.length === 0 ? (
+                <p class="empty">
+                  <J k="noTexts" />
+                </p>
+              ) : (
+                <TextList texts={assigned} />
+              )}
+            </section>
 
-          <section class="section my-readings">
-            <div class="section-head">
+            <section class="section my-readings">
               <h2>
                 <L k="myReadings" inline />
               </h2>
-              <a class="btn btn-primary" href="/readings/new">
-                <Icon name="plus" size={18} />
-                <L k="addReading" inline />
-              </a>
-            </div>
-            {mine.length === 0 ? (
-              <p class="empty-box">
-                <Icon name="camera" size={22} />
-                <L k="myReadingsHelp" />
-              </p>
-            ) : (
-              <TextList texts={mine} editable />
-            )}
-          </section>
-        </>
+              {mine.length > 0 && <TextList texts={mine} editable />}
+              <div class="add-own">
+                {mine.length === 0 && <Pic name="scan" h={112} lazy />}
+                <div>
+                  {mine.length === 0 && (
+                    <p>
+                      <J k="myReadingsHelp" />
+                    </p>
+                  )}
+                  <a class="btn" href="/readings/new">
+                    <J k="addReading" />
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
       )}
     </main>
   );
 }
 
-/** "こんにちは、Aikoさん" and today's date. Numbered slots ("Student 03") get no name. */
-function Greeting({ name }: { name: string }) {
-  const shown = /^student \d+$/i.test(name.trim()) ? '' : name.trim();
-  const today = new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+/** The top of Home: the hamster says the one thing worth doing now. */
+function Sky({ texts, review }: { texts: TextItem[] | null; review: ReviewSummary | null }) {
+  const unread = useUnreadReplies('', false); // the menu keeps the count fresh
+  const waiting = (review?.due ?? 0) + (review?.new ?? 0);
+  let says: Key = 'hamIdle';
+  let pic: PicName = 'hamster';
+  if (unread > 0) [says, pic] = ['hamReply', 'hamster-happy'];
+  else if (texts && !texts.some((t) => t.first_opened_at)) [says, pic] = ['hamNew', 'hamster-scared'];
+  else if (waiting > 0) says = 'hamReview';
+  else if (review && review.done_today > 0) [says, pic] = ['hamDone', 'hamster-sleep'];
   return (
-    <header class="home-head">
-      <h1 class="home-hello">
-        <span lang="ja">
-          {T.hello.ja}
-          {shown && `、${shown}さん`}
-        </span>
-      </h1>
-      <p class="home-date" lang="ja">
-        {today}
-      </p>
-    </header>
+    <div class="sky">
+      <div class="sky-in">
+        <Pic name={pic} h={150} class="sky-ham" />
+        {texts && (
+          <Bubble ja={T[says].ja} en={T[says].en}>
+            {says === 'hamReply' && (
+              <a class="bubble-link" href="/comments">
+                <J k="seeReply" />
+              </a>
+            )}
+          </Bubble>
+        )}
+        <Pic name="rabbit" h={138} class="sky-mate" />
+        <Pic name="bear" h={124} class="sky-mate" />
+      </div>
+    </div>
   );
 }
 
@@ -145,226 +164,168 @@ function Greeting({ name }: { name: string }) {
 function NextText({ texts }: { texts: TextItem[] }) {
   const opened = texts.filter((t) => t.last_opened_at).sort((a, b) => (b.last_opened_at ?? 0) - (a.last_opened_at ?? 0));
   const assigned = texts.filter((t) => !t.personal);
-  const t = opened[0] ?? assigned.find((x) => !x.first_opened_at) ?? assigned[0];
-  if (!t) {
-    return (
-      <section class="next-tile next-read">
-        <p class="next-label">
-          <Icon name="read" size={18} />
-          <L k="myReadings" inline />
-        </p>
-        <p class="next-text muted" lang="ja">
-          <L k="addFirstReading" />
-        </p>
-        <a class="btn btn-primary" href="/readings/new">
-          <Icon name="plus" size={18} />
-          <L k="addReading" inline />
-        </a>
-      </section>
-    );
-  }
+  const t = opened[0] ?? assigned.find((x) => !x.first_opened_at) ?? assigned[0] ?? texts[0];
+  if (!t) return null;
   const resume = !!opened[0];
   return (
-    <section class="next-tile next-read">
-      <p class="next-label">
-        <Icon name="read" size={18} />
-        <L k={resume ? 'lastRead' : 'firstText'} inline />
-      </p>
-      <h2 class="next-title" lang="en">
-        {t.title}
+    <section class="now">
+      <h2>
+        <L k={resume ? 'nowReading' : 'firstText'} inline />
       </h2>
+      <p class="now-title" lang="en">
+        {t.title}
+      </p>
       {t.notes_ja && (
-        <p class="next-text" lang="ja">
-          {t.notes_ja.split('\n')[0]}
+        <p class="now-note" lang="ja">
+          {jp(t.notes_ja.split('\n')[0])}
         </p>
       )}
-      <div class="next-foot">
-        <a class="btn btn-primary" href={`/read/${t.id}`}>
-          <L k={resume ? 'continueReading' : 'startReading'} inline />
-          <Icon name="next" size={18} />
-        </a>
-        {(t.pin_count > 0 || t.comment_count > 0) && (
-          <span class="counts" lang="ja">
-            <span>
-              <Icon name="words" size={16} /> {t.pin_count}
-            </span>
-            <span>
-              <Icon name="comments" size={16} /> {t.comment_count}
-            </span>
-          </span>
-        )}
-      </div>
+      <a class="btn btn-primary btn-large" href={`/read/${t.id}`}>
+        <J k={resume ? 'continueReading' : 'startReading'} />
+      </a>
     </section>
   );
 }
 
-/** "今日の復習": what is waiting today, with one button to start. */
+const DAYS = ['月', '火', '水', '木', '金', '土', '日'];
+
+/** Today's review as a ring flashcard, and a sunflower seed for every day reviewed this week. */
 function ReviewPanel({ s }: { s: ReviewSummary }) {
-  if (!s.has_cards) {
-    return (
-      <section class="next-tile review-panel review-panel-empty">
-        <p class="next-label">
-          <Icon name="review" size={18} />
-          <L k="todayReview" inline />
-        </p>
-        <p class="next-text muted">
-          <L k="reviewNoCards" />
-        </p>
-      </section>
-    );
-  }
   const waiting = s.due + s.new;
   return (
-    <section class={`next-tile review-panel${waiting === 0 ? ' review-panel-done' : ''}`} aria-label="今日の復習 / Today's review">
-      <p class="next-label">
-        <Icon name="review" size={18} />
+    <section class={`review-panel ring-card${s.has_cards ? '' : ' review-panel-empty'}`}>
+      <h2>
         <L k="todayReview" inline />
-      </p>
-      {waiting > 0 ? (
-        <p class="review-big" lang="ja">
-          <b>{waiting}</b> <L k="wordsUnit" inline />
+      </h2>
+      {!s.has_cards ? (
+        <p>
+          <J k="reviewNoCards" />
+        </p>
+      ) : waiting === 0 ? (
+        <p>
+          <J k="reviewDoneShort" />
         </p>
       ) : (
-        <p class="review-big review-big-done" lang="ja">
-          <Icon name="check" size={24} />
-          <L k="reviewFinished" inline />
-        </p>
-      )}
-      <p class="review-panel-counts" lang="ja">
-        <span>
-          <b>{s.due}</b> <L k="reviewCards" inline />
-        </span>
-        <span>
-          <b>{s.new}</b> <L k="newWords" inline />
-        </span>
-        {s.streak > 0 && (
-          <span>
-            <b>{s.streak}</b> <L k="streakDays" inline />
-          </span>
-        )}
-      </p>
-      {waiting > 0 && (
-        <div class="next-foot">
+        <>
+          <p class="review-big">
+            <b>{waiting}</b>
+            <span lang="ja">語</span>
+          </p>
+          <p class="review-panel-counts" lang="ja">
+            {s.due > 0 && <span>前に見た単語 {s.due}語</span>}
+            {s.new > 0 && <span>新しい単語 {s.new}語</span>}
+          </p>
           <a class="btn btn-primary" href="/review">
-            <L k="startReview" inline />
-            <Icon name="next" size={18} />
+            <J k="startReview" />
           </a>
-        </div>
+        </>
       )}
+      {s.has_cards && s.week && <Week week={s.week} />}
     </section>
   );
 }
 
-const STEPS: { k: Key; hint: Key }[] = [
-  { k: 'step1', hint: 'step1Hint' },
-  { k: 'step2', hint: 'step2Hint' },
-  { k: 'step3', hint: 'step3Hint' },
-  { k: 'step4', hint: 'step4Hint' },
-];
+export function Week({ week }: { week: { done: boolean[]; today: number } }) {
+  return (
+    <ol class="week" aria-label={`今週は${week.done.filter(Boolean).length}日復習しました`}>
+      {week.done.map((done, i) => (
+        <li key={i} class={`${done ? 'done' : ''}${i === week.today ? ' today' : ''}`}>
+          <span class="week-day" lang="ja">
+            {DAYS[i]}
+          </span>
+          <span class="week-seed">{done && <Pic name="seed" h={17} />}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /**
- * はじめの一歩: four things to try in the first lesson. Each step ticks itself
- * from what the student has really done; the box goes away when all are done.
+ * Four things to try in the first lesson, on a sticky note. Each one gets a
+ * red-pen tick from what the student has really done.
  */
-function GettingStarted({ texts, reviewed, onHide }: { texts: TextItem[]; reviewed: boolean; onHide: () => void }) {
-  const done = [
-    texts.some((t) => t.first_opened_at),
-    texts.some((t) => t.pin_count > 0),
-    texts.some((t) => t.comment_count > 0),
-    reviewed,
+function FirstSteps({ texts, reviewed, onHide }: { texts: TextItem[]; reviewed: boolean; onHide: () => void }) {
+  const touch = isTouch();
+  const steps: { k: Key; hint?: Key; done: boolean }[] = [
+    { k: 'step1', done: texts.some((t) => t.first_opened_at) },
+    { k: 'step2', hint: touch ? 'step2HintTouch' : 'step2Hint', done: texts.some((t) => t.pin_count > 0) },
+    { k: 'step3', hint: touch ? 'step3HintTouch' : 'step3Hint', done: texts.some((t) => t.comment_count > 0) },
+    { k: 'step4', hint: 'step4Hint', done: reviewed },
   ];
-  const count = done.filter(Boolean).length;
-  if (count === done.length) return null;
-  const nextStep = done.indexOf(false);
+  if (steps.every((s) => s.done)) return null;
+  const next = steps.findIndex((s) => !s.done);
   return (
-    <section class="start surface" aria-label="はじめの一歩 / Getting started">
-      <div class="start-head">
-        <h2>
-          <L k="gettingStarted" inline />
-        </h2>
-        <span class="start-count" lang="ja">
-          {count} / {done.length}
-        </span>
-        <span class="start-actions">
-          <a class="btn btn-small btn-quiet" href="/help">
-            <Icon name="help" size={16} />
-            <L k="seeHelp" inline />
-          </a>
-          <button type="button" class="btn btn-small btn-quiet" onClick={onHide} aria-label="閉じる / Hide">
-            <Icon name="close" size={16} />
-          </button>
-        </span>
-      </div>
-      <div class="start-bar" aria-hidden="true">
-        <span style={{ width: `${(count / done.length) * 100}%` }} />
-      </div>
-      <ol class="start-steps">
-        {STEPS.map((s, i) => (
-          <li key={s.k} class={done[i] ? 'done' : i === nextStep ? 'current' : ''}>
-            <span class="start-mark" aria-hidden="true">
-              {done[i] ? <Icon name="check" size={16} /> : i + 1}
+    <section class="memo first-steps">
+      <h2>
+        <L k="step0" inline />
+      </h2>
+      <button type="button" class="memo-close" onClick={onHide} aria-label={T.close.ja} title={T.close.en}>
+        <Icon name="close" size={18} />
+      </button>
+      <ul>
+        {steps.map((s, i) => (
+          <li key={s.k} class={s.done ? 'done' : ''}>
+            <span class="tickbox" aria-hidden="true">
+              {s.done && <RedTick />}
             </span>
-            <span class="start-body">
-              <span class="start-title">
-                <L k={s.k} inline />
-                {done[i] && <span class="visually-hidden">（完了 / done）</span>}
-              </span>
-              {!done[i] && (
-                <span class="start-hint" lang="ja">
-                  {T[s.hint].ja}
+            <span>
+              <L k={s.k} inline />
+              {s.done && <span class="visually-hidden">（できました）</span>}
+              {i === next && s.hint && (
+                <span class="step-hint">
+                  <J k={s.hint} />
                 </span>
               )}
             </span>
           </li>
         ))}
-      </ol>
+      </ul>
+      <a href="/help">
+        <J k="seeHelp" />
+      </a>
     </section>
   );
 }
+
+/** A tick as a teacher draws it: quick, and a little outside the box. */
+function RedTick() {
+  return (
+    <svg viewBox="0 0 30 28" width="30" height="28">
+      <path d="M4 14.5c2.2 2 4 4.4 5.6 7.6C13 14.6 18.4 8 26.5 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+const day = (ms: number) => `${new Date(ms).getMonth() + 1}月${new Date(ms).getDate()}日`;
 
 function TextList({ texts, editable = false }: { texts: TextItem[]; editable?: boolean }) {
   return (
     <ul class="text-list">
       {texts.map((t) => (
-        <li key={t.id} class={editable ? 'text-row' : undefined}>
+        <li key={t.id} class="text-row">
           <a class="text-item" href={`/read/${t.id}`}>
-            <div class="text-item-main">
-              <span class="text-item-title">
-                {!t.first_opened_at && <span class="unread-dot" aria-hidden="true" />}
-                {t.title}
-              </span>
-              {t.notes_ja && (
-                <span class="text-item-notes" lang="ja">
-                  {t.notes_ja.split('\n')[0]}
+            <span class="text-item-title" lang="en">
+              {t.title}
+              {!t.first_opened_at && (
+                <span class="new-mark" lang="ja" title={T.unread.en}>
+                  {T.unread.ja}
                 </span>
               )}
-            </div>
-            <div class="text-item-meta">
-              <span class={t.first_opened_at ? 'status status-reading' : 'status status-unread'}>
-                {t.first_opened_at ? <L k="reading" inline /> : <L k="unread" inline />}
+            </span>
+            {t.notes_ja && (
+              <span class="text-item-notes" lang="ja">
+                {t.notes_ja.split('\n')[0]}
               </span>
-              {t.above_b1 !== null && (
-                <span
-                  class="level-chip"
-                  lang="ja"
-                  title={`共通テストの範囲（A1〜B1）の単語 ${Math.round((t.within_b1 ?? 0) * 100)}% / Words in the A1–B1 range`}
-                >
-                  B2以上 {t.above_b1}語
-                </span>
-              )}
-              <span class="counts">
-                <span lang="ja" title="保存した単語 / Saved words">
-                  <Icon name="words" size={15} /> {t.pin_count}
-                </span>
-                <span lang="ja" title="コメント / Comments">
-                  <Icon name="comments" size={15} /> {t.comment_count}
-                </span>
-              </span>
-              <span class="muted small text-item-date">{formatDate(t.created_at)}</span>
-            </div>
+            )}
+            <span class="text-item-meta" lang="ja">
+              <span>{day(t.created_at)}</span>
+              {t.pin_count > 0 && <span>単語 {t.pin_count}</span>}
+              {t.comment_count > 0 && <span>コメント {t.comment_count}</span>}
+              {!!t.above_b1 && <span title="英検準1級くらいから上の単語">B2以上の単語 {t.above_b1}</span>}
+            </span>
           </a>
           {editable && (
-            <a class="btn btn-small btn-quiet text-edit" href={`/readings/${t.id}`} aria-label={`編集 / Edit: ${t.title}`}>
+            <a class="text-edit" href={`/readings/${t.id}`} aria-label={`${t.title} を編集`} title={T.edit.en}>
               <span lang="ja">編集</span>
             </a>
           )}

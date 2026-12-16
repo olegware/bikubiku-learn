@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { Wordmark } from '../components/Nav';
 
 interface Meta {
   version: string;
@@ -39,7 +40,7 @@ const SOURCES = [
     by: 'Compiled by Yukio Tono, Tokyo University of Foreign Studies',
     url: 'https://github.com/openlanguageprofiles/olp-en-cefrj',
     license: 'Free for research and commercial use with citation',
-    use: 'レベル（A1–B2） / Word level A1–B2',
+    use: 'A1からB2のレベル / Word levels A1 to B2',
     note: 'The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from http://www.cefr-j.org/download.html',
     key: 'cefrj',
   },
@@ -48,7 +49,7 @@ const SOURCES = [
     by: 'Octanove Labs',
     url: 'https://github.com/openlanguageprofiles/olp-en-cefrj',
     license: 'Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)',
-    use: 'レベル（C1–C2） / Word level C1–C2',
+    use: 'C1とC2のレベル / Word levels C1 and C2',
     key: 'cefrj',
   },
   {
@@ -60,6 +61,25 @@ const SOURCES = [
     use: '不規則変化（went → go など）・品詞 / Irregular forms and parts of speech',
     note: 'Princeton University "About WordNet." WordNet. Princeton University. 2010.',
     key: 'wordnet',
+  },
+  {
+    name: 'いらすとや',
+    by: 'みふねたかし',
+    url: 'https://www.irasutoya.com/',
+    license: 'いらすとや ご利用規定',
+    licenseUrl: 'https://www.irasutoya.com/p/terms.html',
+    use: 'イラスト / Illustrations',
+    note: 'The pictures are not part of this project’s open-source licence. Please get them from いらすとや.',
+    key: '',
+  },
+  {
+    name: 'Zen Maru Gothic, Klee One',
+    by: 'Yoshimichi Ohira; Fontworks Inc.',
+    url: 'https://fonts.google.com/specimen/Zen+Maru+Gothic',
+    license: 'SIL Open Font License 1.1',
+    licenseUrl: 'https://openfontlicense.org/',
+    use: '文字 / Fonts',
+    key: '',
   },
   {
     name: 'Biku Biku Learn phrase list and irregular verb table',
@@ -80,11 +100,16 @@ export function Credits() {
   }, []);
   return (
     <main class="page credits">
+      <p class="credits-brand">
+        <a href="/" aria-label="Biku Biku Learn">
+          <Wordmark />
+        </a>
+      </p>
       <h1 class="page-title">
-        <span lang="ja">クレジット</span> <span class="en">Credits</span>
+        <span lang="ja">使っている辞書とイラスト</span> <span class="en">Credits</span>
       </h1>
-      <p lang="ja">Biku Biku Learn の辞書は、次のオープンなデータを組み合わせて作っています。</p>
-      <p class="en">The Biku Biku Learn dictionary is built from these open data sources.</p>
+      <p lang="ja">このサイトの辞書は、次のデータを組み合わせて作っています。</p>
+      <p class="en">The dictionary is put together from the sources below.</p>
       <ul class="credit-list">
         {SOURCES.map((s) => (
           <li key={s.name} class="credit">
@@ -125,7 +150,7 @@ export function Credits() {
       </p>
       {meta && (
         <p class="muted small">
-          Dictionary version {meta.version} · {meta.entries.toLocaleString()} entries
+          Dictionary version {meta.version}, {meta.entries.toLocaleString()} entries
         </p>
       )}
       <p class="muted small">Pronunciation audio uses your browser's built-in speech voices. Links open Weblio and 英辞郎 on the WEB (ALC) in a new tab.</p>
@@ -134,7 +159,11 @@ export function Credits() {
         <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">
           Tesseract.js
         </a>{' '}
-        and the Tesseract OCR engine and English model (Apache License 2.0), running on your own device.
+        with the Tesseract engine and English model (Apache License 2.0). It runs on your own device. Japanese line breaks use{' '}
+        <a href="https://github.com/google/budoux" target="_blank" rel="noopener noreferrer">
+          BudouX
+        </a>{' '}
+        (Apache License 2.0).
       </p>
     </main>
   );

@@ -25,7 +25,7 @@ authRoutes.post('/login', async (c) => {
       {
         error: 'rate_limited',
         retryAfter: wait,
-        message: `ログインの失敗が多すぎます。${Math.ceil(wait / 60)}分後にもう一度試してください。 / Too many failed attempts. Try again in ${Math.ceil(wait / 60)} min.`,
+        message: `何回もまちがえたので、${Math.ceil(wait / 60)}分待ってからもう一度試してください。\nToo many wrong passwords. Please try again in ${Math.ceil(wait / 60)} minutes.`,
       },
       429,
     );
@@ -44,7 +44,7 @@ authRoutes.post('/login', async (c) => {
       return c.json(
         {
           error: 'disabled',
-          message: 'このアカウントは現在使えません。先生に聞いてください。 / This account is disabled. Please ask your teacher.',
+          message: 'このユーザー名は今は使えません。先生に聞いてください。\nThis username has been switched off. Please ask your teacher.',
         },
         403,
       );
@@ -52,7 +52,7 @@ authRoutes.post('/login', async (c) => {
     return c.json(
       {
         error: 'bad_credentials',
-        message: 'ユーザー名かパスワードが違います。 / Wrong username or password.',
+        message: 'ユーザー名かパスワードが違います。\nWrong username or password.',
       },
       401,
     );

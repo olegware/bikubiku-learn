@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { del, get, post, put } from '../api';
-import { L } from '../components/Bi';
-import { ErrorBox, Loading } from '../components/Status';
+import { J, L } from '../components/Bi';
+import { Pic } from '../components/Pic';
+import { ErrorBox, Loading, PageHead } from '../components/Status';
 import { both, ja } from '../i18n';
 import { navigate } from '../router';
 import { MAX_TEXT_CHARS, parseText } from '../../shared/textformat';
@@ -137,7 +138,7 @@ export function ReadingEditor({ id }: { id?: string }) {
     input.value = '';
     if (!file) return;
     if (!/\.(txt|md|markdown)$/i.test(file.name) && file.type !== 'text/plain') {
-      setError('.txt のファイルを選んでください。 / Please choose a .txt file.');
+      setError('テキストファイル（.txt）を選んでください。');
       return;
     }
     addText((await file.text()).replace(/^﻿/, ''));
@@ -180,18 +181,11 @@ export function ReadingEditor({ id }: { id?: string }) {
   if (!ready) return <main class="page">{error ? <ErrorBox message={error} /> : <Loading />}</main>;
 
   return (
-    <main class="page reading-editor">
-      <p class="crumbs">
-        <a href="/">
-          ← <L k="back" inline />
-        </a>
-      </p>
-      <h1 class="page-title">
+    <main class="reading-editor">
+      <PageHead>
         <L k={isNew ? 'addReading' : 'editReading'} inline />
-      </h1>
-      <p class="muted small">
-        <L k="teacherCanSeeReadings" inline />
-      </p>
+      </PageHead>
+      <div class="page">
       {error && <ErrorBox message={error} />}
 
       <form class="form" onSubmit={save}>
@@ -212,21 +206,24 @@ export function ReadingEditor({ id }: { id?: string }) {
 
         <div class="scan-box">
           {!scanning && (
-            <>
-              <div class="btn-group">
-                <label class="btn btn-primary upload">
-                  <L k="scanPhoto" inline />
-                  <input type="file" accept="image/*" multiple onChange={onPhotos} aria-label={both('scanPhoto')} />
-                </label>
-                <label class="btn upload">
-                  <L k="openFile" inline />
-                  <input type="file" accept=".txt,.md,text/plain" onChange={onFile} aria-label={both('openFile')} />
-                </label>
+            <div class="scan-start">
+              <Pic name="scan" h={124} />
+              <div>
+                <p>
+                  <J k="scanHint" />
+                </p>
+                <div class="btn-group">
+                  <label class="btn btn-primary upload">
+                    <J k="scanPhoto" />
+                    <input type="file" accept="image/*" multiple onChange={onPhotos} aria-label={ja('scanPhoto')} />
+                  </label>
+                  <label class="link-btn upload">
+                    <J k="openFile" />
+                    <input type="file" accept=".txt,.md,text/plain" onChange={onFile} aria-label={ja('openFile')} />
+                  </label>
+                </div>
               </div>
-              <p class="field-hint">
-                <L k="scanHint" />
-              </p>
-            </>
+            </div>
           )}
           {scanning && !rotated && <Loading />}
           {scanning && rotated && (
@@ -246,12 +243,12 @@ export function ReadingEditor({ id }: { id?: string }) {
           )}
           {partEmpty && (
             <p class="form-error" role="status">
-              <L k="scanNothing" />
+              <J k="scanNothing" />
             </p>
           )}
           {scanResult && !scanning && (
             <p class={scanResult === 'done' ? 'notice' : 'form-error'} role="status">
-              <L k={scanResult === 'done' ? 'scanDone' : scanResult === 'nothing' ? 'scanNothing' : 'scanFailed'} />
+              <J k={scanResult === 'done' ? 'scanDone' : scanResult === 'nothing' ? 'scanNothing' : 'scanFailed'} />
             </p>
           )}
         </div>
@@ -274,32 +271,35 @@ export function ReadingEditor({ id }: { id?: string }) {
           />
           <div class="editor-help">
             <span>
-              <L k="paragraphHelp" inline />
+              <J k="paragraphHelp" />
             </span>
             <span class={tooLong ? 'over' : ''}>
-              {plainLength.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()} <L k="characters" inline />
+              {plainLength.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()} <J k="characters" />
             </span>
           </div>
           <p class="field-hint">
-            <L k="liveTextTip" />
+            <J k="liveTextTip" />
+            <br />
+            <J k="teacherCanSeeReadings" />
           </p>
         </div>
         <div class="btn-group">
-          <button class="btn btn-primary" type="submit" disabled={busy || scanning || tooLong || !title.trim() || !body.trim()}>
-            <L k="saveAndRead" inline />
+          <button class="btn btn-primary btn-large" type="submit" disabled={busy || scanning || tooLong || !title.trim() || !body.trim()}>
+            <J k="saveAndRead" />
           </button>
           {dirty && (
             <span class="muted small">
-              <L k="unsavedChanges" inline />
+              <J k="unsavedChanges" />
             </span>
           )}
           {!isNew && (
-            <button class="btn btn-danger push-right" type="button" disabled={busy || scanning} onClick={remove}>
-              <L k="deleteReading" inline />
+            <button class="link-btn danger push-right" type="button" disabled={busy || scanning} onClick={remove}>
+              <J k="deleteReading" />
             </button>
           )}
         </div>
       </form>
+      </div>
     </main>
   );
 }

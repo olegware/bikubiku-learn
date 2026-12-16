@@ -1,150 +1,152 @@
-import { L } from '../components/Bi';
-import { TourDemo } from '../reader/Tour';
-import { Level } from '../reader/EntryView';
+import type { ComponentChildren } from 'preact';
+import { jp } from '../components/Bi';
+import { Pic } from '../components/Pic';
+import { PageHead } from '../components/Status';
+import { isTouch } from '../device';
 import { EIKEN } from '../levels';
+import { Level } from '../reader/EntryView';
+import { TourDemo } from '../reader/Tour';
+
+function Part({ ja, en, children }: { ja: string; en: string; children: ComponentChildren }) {
+  return (
+    <section class="help-part">
+      <h2>
+        <span lang="ja">{jp(ja)}</span> <span class="en">{en}</span>
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function P({ ja, en }: { ja: string; en: string }) {
+  return (
+    <>
+      <p lang="ja">{jp(ja)}</p>
+      <p class="en">{en}</p>
+    </>
+  );
+}
 
 export function Help() {
+  const touch = isTouch();
   return (
-    <main class="page help">
-      <h1 class="page-title">
-        <L k="help" />
-      </h1>
+    <main class="help">
+      <PageHead pic="dog">
+        <span class="bi bi-inline">
+          <span lang="ja">使い方</span> <span class="en">Help</span>
+        </span>
+      </PageHead>
+      <div class="page">
+        <Part ja="単語の意味を見る" en="Look up a word">
+          <TourDemo kind="hover" />
+          <P
+            ja={
+              touch
+                ? '英文の中の単語をタップすると、意味と発音が出ます。look up のような熟語は、まとめて出てきます。「文を聞く」を押すと、その文を読み上げます。'
+                : '英文の中の単語にマウスを合わせると、意味と発音が出ます。look up のような熟語は、まとめて出てきます。「文を聞く」を押すと、その文を読み上げます。'
+            }
+            en="Point at a word (tap it on a phone) to see what it means and how to say it. Phrases such as “look up” come up together. 文を聞く reads the whole sentence aloud."
+          />
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          1. <span lang="ja">意味を見る</span> <span class="en">See the meaning</span>
-        </h2>
-        <TourDemo kind="hover" />
-        <p lang="ja">
-          単語にマウスを乗せると、日本語の意味・発音・レベルが出ます。スマホやタブレットでは単語をタップします。
-          <br />
-          「look up」のような熟語は、まとめて表示されます。スピーカーのボタンで発音を聞けます。
-        </p>
-        <p class="en">
-          Point at a word (tap on a phone) to see its Japanese meaning, pronunciation and level. Phrases like “look up” are shown together.
-        </p>
-      </section>
+        <Part ja="単語を保存する" en="Save a word">
+          <TourDemo kind="pin" />
+          <P
+            ja={
+              touch
+                ? '覚えたい単語はダブルタップで保存します。保存した単語には黄色い印がつき、「単語帳」に入ります。'
+                : '覚えたい単語はダブルクリックで保存します。保存した単語には黄色い印がつき、「単語帳」に入ります。'
+            }
+            en="Double-click (or double-tap) a word you want to learn. It is marked in yellow and goes into 単語帳."
+          />
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          2. <span lang="ja">単語を保存する</span> <span class="en">Save a word</span>
-        </h2>
-        <TourDemo kind="pin" />
-        <p lang="ja">
-          単語をダブルクリック（スマホはダブルタップ）すると、右の「単語」に保存されます。保存した単語は黄色になります。
-          「単語帳」ページでまとめて見たり、CSV で Quizlet や Anki に書き出したりできます。
-        </p>
-        <p class="en">Double-click (double-tap) a word to save it. See all saved words on the “My words” page and export them as CSV.</p>
-      </section>
+        <Part ja="コメントを書く" en="Write a comment">
+          <TourDemo kind="comment" />
+          <P
+            ja={
+              touch
+                ? 'わからない文を長押しして選ぶと「コメント」ボタンが出ます。「先生に質問」を選ぶと、先生が返事を書いてくれます。コメントは先生も読めます。'
+                : 'わからない文をなぞって選ぶと「コメント」ボタンが出ます。「先生に質問」を選ぶと、先生が返事を書いてくれます。コメントは先生も読めます。'
+            }
+            en="Select a sentence (long-press on a phone) and press コメント. Choose 先生に質問 if you want your teacher to answer. Your teacher can read all your comments."
+          />
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          3. <span lang="ja">コメントを書く</span> <span class="en">Write a comment</span>
-        </h2>
-        <TourDemo kind="comment" />
-        <p lang="ja">
-          文をドラッグして選ぶ（スマホは長押ししてから範囲を調整）と「コメント」ボタンが出ます。
-          「わからない」「質問」「メモ」を選べます。「質問」は先生への質問です。コメントは先生も読めます。
-        </p>
-        <p class="en">
-          Select a sentence (on a phone: long-press, then drag the handles) and press “Comment”. Choose “Don't understand”, “Question” (for your
-          teacher) or “Note”. Your teacher can read your comments.
-        </p>
-      </section>
+        <Part ja="保存した単語を復習する" en="Review your words">
+          <div class="help-with-pic">
+            <div>
+              <P
+                ja="保存した単語は、単語カードになって「復習」に出てきます。意味を思い出してから赤いシートをめくり、どのくらい覚えていたかを選んでください。忘れかけたころに、また同じカードが出てきます。1日数分でだいじょうぶです。"
+                en="Saved words turn into flashcards. Try to remember the meaning, lift the red sheet, then choose how well you knew it. The card comes back when you are about to forget it. A few minutes a day is enough."
+              />
+            </div>
+            <Pic name="rabbit" h={150} lazy />
+          </div>
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          <span lang="ja">復習する</span> <span class="en">Review your words</span>
-        </h2>
-        <p lang="ja">
-          保存した単語は「復習」で練習できます。単語と例文を見て意味を思い出し、「答えを見る」を押します。思い出せなかったら「もう一度」、時間がかかったら「難しい」、思い出せたら「正解」、すぐ分かったら「簡単」。忘れそうなころにまた出てくるので、毎日少しずつ続けましょう（Anki と同じ FSRS という方法です）。
-        </p>
-        <p class="en">
-          Practise your saved words in “Review”. Look at the word and sentence, remember the meaning, then press “Show answer”. Choose Again if you
-          couldn’t remember, Hard if it took a while, Good if you remembered, Easy if you knew it at once. Words come back just before you would forget
-          them (FSRS, the method Anki uses), so a few minutes every day is best.
-        </p>
-      </section>
+        <Part ja="自分の教科書やプリントを読む" en="Read your own books and handouts">
+          <div class="help-with-pic">
+            <div>
+              <P
+                ja="ホームの「英文を追加」から、ページを写真に撮って読み取れます。文字をまちがえることもあるので、保存する前に見直してください。"
+                en="Press 英文を追加 on Home and take a photo of the page. It sometimes misreads letters, so check the text before you save it."
+              />
+            </div>
+            <Pic name="scan" h={150} lazy />
+          </div>
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          <span lang="ja">読みやすくする</span> <span class="en">Make reading easier</span>
-        </h2>
-        <p lang="ja">
-          文章の上の「読みやすさ」ボタン（または「設定」）で、自分に合う読み方に変えられます：太字ガイド（単語の前半を太く）、すっきりした文字、文字と単語の間を広げる、読んでいる行に色をつける、画面の色（ライト・クリーム・ダーク）、読み上げの速さ。単語をタップしたときの「文を聞く」で、その文を読み上げます。合わないと思ったら、いつでも元に戻せます。
-        </p>
-        <p class="en">
-          Use the “読みやすさ” button above a text (or Settings) to change how text looks: bold word starts, a clean font, wider letter and word spacing,
-          a highlight on the line you are reading, background colour (light, cream, dark) and reading-aloud speed. In the word popup, “文を聞く” reads the
-          whole sentence aloud. Try them and keep whatever helps.
-        </p>
-      </section>
+        <Part ja="読みにくいとき" en="If the text is hard to read">
+          <P
+            ja="英文の上の「読みやすさ」で、文字の大きさや形、文字の間、画面の色を変えられます。読んでいる行に色をつけたり、単語のはじめを太くしたりもできます。いろいろ試して、自分に合うものを選んでください。"
+            en="Press 読みやすさ above a text to change the size and shape of the letters, the spacing and the colours. You can also highlight the line you are on, or bold the start of each word. Try a few and keep what suits you."
+          />
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          <span lang="ja">単語のレベル</span> <span class="en">Word levels</span>
-        </h2>
-        <p lang="ja">
-          辞書の単語には CEFR のレベル（A1 がやさしく、C2 が難しい）がついています。英検との対応は文部科学省の対照表によるもので、その級の力がある人のレベルという意味です。共通テストは A1〜B1 の範囲で作られています。文章の上の「この文章の単語レベル」を開くと、難しめの単語の一覧が見られます。
-        </p>
-        <table class="table help-levels">
-          <thead>
-            <tr>
-              <th>CEFR</th>
-              <th lang="ja">英検（相当）</th>
-              <th lang="ja">共通テスト</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map((l) => (
-              <tr key={l}>
-                <td>
-                  <Level level={l} />
-                </td>
-                <td lang="ja">{EIKEN[l] ?? '—'}</td>
-                <td lang="ja">{l === 'A1' || l === 'A2' || l === 'B1' ? '範囲内' : '—'}</td>
+        <Part ja="単語のレベル" en="Word levels">
+          <P
+            ja="A1がいちばんやさしく、C2がいちばん難しいレベルです。共通テストの英語は、A1からB1くらいの問題が出ます。"
+            en="A1 words are the easiest and C2 the hardest. The 共通テスト is set at about A1 to B1."
+          />
+          <table class="help-levels" lang="ja">
+            <thead>
+              <tr>
+                <th>レベル</th>
+                <th>英検のめやす</th>
+                <th>共通テスト</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p class="en">
-          Every dictionary word has a CEFR level (A1 easiest, C2 hardest). The 英検 column follows the MEXT CEFR table: it is the level of people who hold
-          that grade. The 共通テスト is set at A1–B1. Open “Word levels in this text” above a text to see its harder words. Sources: CEFR-J Wordlist (A1–B2),
-          Octanove (C1–C2), MEXT (2018), 大学入試センター.
-        </p>
-      </section>
+            </thead>
+            <tbody>
+              {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map((l) => (
+                <tr key={l}>
+                  <td>
+                    <Level level={l} />
+                  </td>
+                  <td>{EIKEN[l] ?? ''}</td>
+                  <td>{l === 'A1' || l === 'A2' || l === 'B1' ? '○' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="fine" lang="ja">
+            {jp('単語のレベルはCEFR-J単語リストとOctanove、英検との対応は文部科学省の対照表、共通テストの範囲は大学入試センターの資料をもとにしています。')}
+          </p>
+        </Part>
 
-      <section class="help-step">
-        <h2>
-          <span lang="ja">自分の文章を読む</span> <span class="en">Read your own texts</span>
-        </h2>
-        <p lang="ja">
-          ホームの「自分の文章」→「文章を追加」で、教科書やプリントのページを写真で読み取るか、文章を貼り付けます。読み取った文字はまちがえることがあるので、確認してから保存しましょう。保存した文章も、先生の文章と同じように辞書・単語の保存・コメントが使えます。
+        <Part ja="そのほか" en="Good to know">
+          <ul lang="ja" class="help-list">
+            <li>{jp('前に読んだところから、つづきを読めます。')}</li>
+            <li>{jp('インターネットが切れても、保存した単語やコメントはあとで自動的に送られます。')}</li>
+            {!touch && <li>{jp('Hキーで辞書のオンとオフを切り替えられます。')}</li>}
+          </ul>
+        </Part>
+        <p class="fine">
+          <a href="/credits" lang="ja">
+            このサイトで使っている辞書とイラスト
+          </a>
         </p>
-        <p class="en">
-          On Home, under “My readings”, press “Add a reading” to scan a textbook page with your camera or paste text. Scanning can make mistakes, so check the text
-          before saving. Your own readings work just like your teacher’s texts: dictionary, saved words and comments.
-        </p>
-      </section>
-
-      <section class="help-step">
-        <h2>
-          <span lang="ja">便利な機能</span> <span class="en">Tips</span>
-        </h2>
-        <ul lang="ja">
-          <li>
-            キーボードの <kbd>H</kbd> でホバー辞書の ON/OFF を切り替えられます。<kbd>Esc</kbd> で辞書を閉じます。
-          </li>
-          <li>「設定」で文字の大きさ・行間・ダークモード・発音（アメリカ／イギリス）を変えられます。</li>
-          <li>文章は前回読んだ場所から再開します。</li>
-          <li>オフラインのときに保存した単語やコメントは、つながったときに自動で保存されます。</li>
-        </ul>
-        <ul class="en">
-          <li>Press H to turn the hover dictionary on or off, Esc to close it.</li>
-          <li>Change text size, spacing, dark mode and voice in Settings.</li>
-          <li>Texts reopen where you stopped reading. Words saved offline are sent when you reconnect.</li>
-        </ul>
-      </section>
+      </div>
     </main>
   );
 }

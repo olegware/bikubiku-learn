@@ -60,21 +60,21 @@ test.describe('instructor', () => {
 
     await page.fill('#body', 'On Monday, Ken went to the big library. He needed to look up a word.\n\nThe library was busy, and the word was easy.');
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.locator('.notice')).toContainText('1 detached');
+    await expect(page.locator('.notice')).toContainText('1 saved word or comment lost its place');
 
     await openText(student, textId);
     await student.locator('.panel-tab').nth(1).click();
     const kept = student.locator('.comment-card', { hasText: 'look up?' });
     await expect(kept).not.toHaveClass(/is-detached/);
     await expect(student.locator('.text .c').filter({ hasText: 'look' })).toHaveCount(1);
-    await expect(student.locator('.detached')).toContainText('外れたコメント');
+    await expect(student.locator('.detached')).toContainText('場所がわからなくなったコメント');
     await expect(student.locator('.detached .comment-card')).toContainText('quiet?');
   });
 
   test('reports: most-pinned words and the questions inbox', async ({ page }) => {
     await loginTeacher(page);
     await page.goto(`/admin/reports?text=${state.textId}&class=${state.classId}`);
-    await expect(page.getByRole('heading', { name: 'Most-pinned words' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Words they saved most' })).toBeVisible();
     await expect(page.locator('table').first()).toContainText('whale');
   });
 });

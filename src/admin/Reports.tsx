@@ -2,7 +2,6 @@ import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { downloadCsv, formatDateTime } from '../format';
-import { navigate } from '../router';
 import { TeacherReplies } from '../components/Replies';
 import type { Reply } from '../reader/types';
 
@@ -134,23 +133,23 @@ export function Reports({ query }: { query: URLSearchParams }) {
           <div class="admin-grid">
             <div>
               <div class="section-head">
-                <h2>Most-pinned words</h2>
+                <h2>Words they saved most</h2>
                 <button
                   class="btn btn-small"
                   type="button"
                   disabled={!words?.length}
                   onClick={() =>
-                    downloadCsv(`${text.title} - ${cls.name} - pinned words.csv`, [
+                    downloadCsv(`${text.title} - ${cls.name} - saved words.csv`, [
                       ['Word', 'Students', 'CEFR level', 'Meaning'],
                       ...(words ?? []).map((w) => [w.lemma, w.students, w.level, w.meaning]),
                     ])
                   }
                 >
-                  Export CSV
+                  Download as CSV
                 </button>
               </div>
               {!words && <Loading />}
-              {words && words.length === 0 && <p class="empty">No pins yet from this class.</p>}
+              {words && words.length === 0 && <p class="empty">Nobody has saved a word from this text yet.</p>}
               {words && words.length > 0 && (
                 <table class="table">
                   <thead>
@@ -166,7 +165,7 @@ export function Reports({ query }: { query: URLSearchParams }) {
                       <tr key={w.lemma}>
                         <td>{w.lemma}</td>
                         <td class="num">{w.students}</td>
-                        <td>{w.level || '—'}</td>
+                        <td>{w.level}</td>
                         <td lang="ja">{w.meaning}</td>
                       </tr>
                     ))}
@@ -175,7 +174,7 @@ export function Reports({ query }: { query: URLSearchParams }) {
               )}
             </div>
             <div>
-              <h2>Haven’t opened this text</h2>
+              <h2>Haven’t opened it yet</h2>
               {!unopened && <Loading />}
               {unopened && unopened.length === 0 && <p class="empty">Everyone in {cls.name} has opened it.</p>}
               {unopened && unopened.length > 0 && (
@@ -206,26 +205,24 @@ export function Reports({ query }: { query: URLSearchParams }) {
 
         {text && cls && (
           <div class="hard-sentences">
-            <h2>Sentences students found hard</h2>
-            <p class="muted small">
-              Sentences in this text that students in {cls.name} marked わからない or 質問, most students first — a quick list of what to go over in class.
-            </p>
+            <h2>Sentences they found hard</h2>
+            <p class="muted">Students in {cls.name} didn’t understand these, or asked you about them.</p>
             {!hard && <Loading />}
-            {hard && hard.length === 0 && <p class="empty">No sentences marked yet.</p>}
+            {hard && hard.length === 0 && <p class="empty">None so far.</p>}
             {hard && hard.length > 0 && (
               <ol class="sentence-list">
                 {hard.map((s) => (
                   <li key={s.sentence} class="sentence-item">
                     <blockquote lang="en">{s.sentence}</blockquote>
                     <p class="muted small">
-                      {s.students} student{s.students === 1 ? '' : 's'} marked it
-                      {s.saved_by > 0 && ` · ${s.saved_by} student${s.saved_by === 1 ? '' : 's'} saved a word in it`}
+                      {s.students} student{s.students === 1 ? '' : 's'}
+                      {s.saved_by > 0 && `, and ${s.saved_by} saved a word from it`}
                     </p>
                     <ul class="sentence-notes">
                       {s.comments.map((m) => (
                         <li key={m.id}>
-                          <span class={`tag-badge tag-${m.tag}`} lang="ja">
-                            {m.tag === 'question' ? '質問' : 'わからない'}
+                          <span class={`tag-badge tag-${m.tag}`}>
+                            {m.tag === 'question' ? 'Question' : 'Didn’t understand'}
                           </span>{' '}
                           <a href={`/admin/view?user=${m.user_id}&text=${textId}&c=${m.id}`}>{m.display_name}</a>: <span lang="ja">{m.body}</span>
                         </li>
@@ -241,12 +238,12 @@ export function Reports({ query }: { query: URLSearchParams }) {
 
       <section class="section" id="questions">
         <div class="section-head">
-          <h2>Questions inbox (質問)</h2>
+          <h2>Questions for you</h2>
           {questions && questions.length > 0 && (
             <div class="seg" role="radiogroup" aria-label="Which questions">
               <label class={`seg-opt${!allQuestions ? ' selected' : ''}`}>
                 <input type="radio" name="qfilter" checked={!allQuestions} onChange={() => setAllQuestions(false)} />
-                Waiting for a reply ({unanswered.length})
+                Need a reply ({unanswered.length})
               </label>
               <label class={`seg-opt${allQuestions ? ' selected' : ''}`}>
                 <input type="radio" name="qfilter" checked={allQuestions} onChange={() => setAllQuestions(true)} />
@@ -256,8 +253,8 @@ export function Reports({ query }: { query: URLSearchParams }) {
           )}
         </div>
         {!questions && <Loading />}
-        {questions && questions.length === 0 && <p class="empty">No questions yet. Students tag a comment 質問 to ask you something.</p>}
-        {questions && questions.length > 0 && shownQuestions.length === 0 && <p class="empty">Every question has a reply.</p>}
+        {questions && questions.length === 0 && <p class="empty">No questions yet. Students choose 先生に質問 on a comment to ask you something.</p>}
+        {questions && questions.length > 0 && shownQuestions.length === 0 && <p class="empty">You have answered everything.</p>}
         {shownQuestions.length > 0 && (
           <ul class="question-list">
             {shownQuestions.map((q) => (
@@ -267,9 +264,12 @@ export function Reports({ query }: { query: URLSearchParams }) {
                     <b>{q.display_name}</b>
                   </a>
                   <span class="muted small">
-                    {q.text_title} · {formatDateTime(q.created_at)}
+                    <a href={`/admin/view?user=${q.user_id}&text=${q.text_id}&c=${q.id}`} title="See it in the text">
+                      {q.text_title}
+                    </a>
+                    , {formatDateTime(q.created_at)}
                   </span>
-                  {q.detached ? <span class="tag">Detached</span> : null}
+                  {q.detached ? <span class="tag">Lost its place</span> : null}
                   {q.replies.length > 0 && <span class="tag tag-ok">Replied</span>}
                 </div>
                 <blockquote lang="en">{q.quote}</blockquote>
@@ -284,9 +284,6 @@ export function Reports({ query }: { query: URLSearchParams }) {
                     setQuestions((qs) => qs?.map((x) => (x.id === q.id ? { ...x, replies } : x)) ?? qs);
                   }}
                 />
-                <button class="btn btn-small btn-quiet" type="button" onClick={() => navigate(`/admin/view?user=${q.user_id}&text=${q.text_id}&c=${q.id}`)}>
-                  Show in the text
-                </button>
               </li>
             ))}
           </ul>

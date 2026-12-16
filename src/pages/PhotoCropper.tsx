@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { L } from '../components/Bi';
+import { J, L } from '../components/Bi';
 import { ja } from '../i18n';
 import { WHOLE, type Box, type ScanProgress } from '../ocr/scan';
 
@@ -121,22 +121,22 @@ export function PhotoCropper({
         </strong>
         {total > 1 && (
           <span class="muted small" lang="ja">
-            {index + 1} / {total} 枚目
+            {total}枚中 {index + 1}枚目
           </span>
         )}
       </div>
       <p class="field-hint">
-        <L k="cropHint" />
+        <J k="cropHint" />
       </p>
       <div class="btn-group">
         <button type="button" class="btn btn-small" disabled={reading} onClick={() => onRotate(-1)}>
-          ↺ <L k="rotateLeft" inline />
+          <J k="rotateLeft" />
         </button>
         <button type="button" class="btn btn-small" disabled={reading} onClick={() => onRotate(1)}>
-          ↻ <L k="rotateRight" inline />
+          <J k="rotateRight" />
         </button>
         <button type="button" class="btn btn-small" disabled={reading} onClick={() => setBox(WHOLE)}>
-          <L k="selectWhole" inline />
+          <J k="selectWhole" />
         </button>
       </div>
       <div class="cropper-stage">
@@ -167,15 +167,15 @@ export function PhotoCropper({
       )}
       <div class="btn-group">
         <button type="button" class="btn btn-primary" disabled={reading} onClick={() => onRead(box)}>
-          <L k="readThisPart" inline />
+          <J k="readThisPart" />
         </button>
         {total > 1 && (
           <button type="button" class="btn" disabled={reading} onClick={onSkip}>
-            <L k="skipPhoto" inline />
+            <J k="skipPhoto" />
           </button>
         )}
-        <button type="button" class="btn btn-quiet" disabled={reading} onClick={onStop}>
-          <L k="stopScanning" inline />
+        <button type="button" class="link-btn" disabled={reading} onClick={onStop}>
+          <J k="stopScanning" />
         </button>
       </div>
     </div>

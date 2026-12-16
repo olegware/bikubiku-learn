@@ -1,7 +1,7 @@
 export const TAG_LABEL: Record<string, string> = {
   '': 'コメント',
   unclear: 'わからない',
-  question: '質問',
+  question: '先生に質問',
   memo: 'メモ',
 };
 

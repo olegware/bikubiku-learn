@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyCard, Rating, State } from 'ts-fsrs';
-import { answer, dayNumber, limitsFrom, nextDayStart, preview, scheduler, streak, type CardRow } from '../server/review';
+import { answer, dayNumber, limitsFrom, nextDayStart, preview, scheduler, streak, weekOf, type CardRow } from '../server/review';
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -56,6 +56,12 @@ describe('review days (Japan time, starting at 04:00)', () => {
     expect(nextDayStart(Date.UTC(2026, 11, 7, 3, 0))).toBe(Date.UTC(2026, 11, 7, 19, 0)); // 12:00 JST -> next 04:00 JST
     expect(nextDayStart(Date.UTC(2026, 11, 6, 18, 0))).toBe(Date.UTC(2026, 11, 6, 19, 0)); // 03:00 JST -> 04:00 JST
   });
+  it('puts review days into the current week, Monday first', () => {
+    const wed = Math.floor(Date.UTC(2026, 11, 16) / 86_400_000); // Wednesday 16 December 2026
+    expect(weekOf([wed, wed - 2, wed - 3], wed)).toEqual({ done: [true, false, true, false, false, false, false], today: 2 });
+    expect(weekOf([], wed - 3)).toEqual({ done: [false, false, false, false, false, false, false], today: 6 });
+  });
+
   it('counts a streak of consecutive days ending today or yesterday', () => {
     expect(streak([10, 9, 8, 6], 10)).toBe(3);
     expect(streak([9, 8], 10)).toBe(2);

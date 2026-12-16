@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { del, patch, post } from '../api';
 import { formatDate, formatDateTime } from '../format';
 import type { Reply } from '../reader/types';
-import { L } from './Bi';
+import { J, jp } from './Bi';
 
 /** The teacher's replies, as a student sees them (Japanese first). New ones are marked. */
 export function StudentReplies({ replies }: { replies?: Reply[] }) {
@@ -13,16 +13,16 @@ export function StudentReplies({ replies }: { replies?: Reply[] }) {
         <div key={r.id} class={`reply${r.seen_at ? '' : ' reply-new'}`}>
           <div class="reply-meta">
             <span class="reply-label">
-              <L k="teacherReply" inline />
+              <J k="teacherReply" />
             </span>
             {!r.seen_at && (
               <span class="reply-new-tag">
-                <L k="newReply" inline />
+                <J k="newReply" />
               </span>
             )}
-            <span class="muted small">{formatDate(r.updated_at || r.created_at)}</span>
+            <span class="reply-date">{formatDate(r.updated_at || r.created_at)}</span>
           </div>
-          <p class="reply-body">{r.body}</p>
+          <p class="reply-body pen">{jp(r.body)}</p>
         </div>
       ))}
     </div>
@@ -75,15 +75,15 @@ export function TeacherReplies({
             <div class="reply-meta">
               <span class="reply-label">Your reply</span>
               <span class="muted small">
-                {formatDateTime(r.updated_at || r.created_at)} · {r.seen_at ? `seen ${formatDate(r.seen_at)}` : 'not seen yet'}
+                {formatDateTime(r.updated_at || r.created_at)}, {r.seen_at ? `seen ${formatDate(r.seen_at)}` : 'not seen yet'}
               </span>
             </div>
-            <p class="reply-body">{r.body}</p>
+            <p class="reply-body pen">{jp(r.body)}</p>
             <div class="btn-group">
-              <button type="button" class="btn btn-small btn-quiet" onClick={() => setEditing(r.id)}>
+              <button type="button" class="link-btn" onClick={() => setEditing(r.id)}>
                 Edit
               </button>
-              <button type="button" class="btn btn-small btn-quiet btn-danger-text" onClick={() => remove(r.id)}>
+              <button type="button" class="link-btn danger" onClick={() => remove(r.id)}>
                 Delete
               </button>
             </div>
@@ -139,7 +139,7 @@ function ReplyForm({
         rows={3}
         value={body}
         maxLength={2000}
-        placeholder="Write a reply. The student sees it next to their comment."
+        placeholder="Your reply appears next to the student's comment"
         aria-label="Reply"
         onInput={(e) => setBody((e.target as HTMLTextAreaElement).value)}
         ref={box}
@@ -149,7 +149,7 @@ function ReplyForm({
         <button type="submit" class="btn btn-small btn-primary" disabled={busy || !body.trim()}>
           {submitLabel}
         </button>
-        <button type="button" class="btn btn-small btn-quiet" onClick={onCancel}>
+        <button type="button" class="link-btn" onClick={onCancel}>
           Cancel
         </button>
       </div>

@@ -1,11 +1,11 @@
 export function formatDate(ms: number | null | undefined): string {
-  if (!ms) return '—';
+  if (!ms) return '';
   const d = new Date(ms);
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 export function formatDateTime(ms: number | null | undefined): string {
-  if (!ms) return '—';
+  if (!ms) return 'Never';
   const d = new Date(ms);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');

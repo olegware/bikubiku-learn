@@ -1,7 +1,10 @@
 import { useState } from 'preact/hooks';
 import { post, ApiError } from '../api';
-import { L } from '../components/Bi';
-import { Icon } from '../components/Icon';
+import { J, jp, L } from '../components/Bi';
+import { Wordmark } from '../components/Nav';
+import { Pic } from '../components/Pic';
+import { Bubble } from '../components/Status';
+import { T } from '../i18n';
 import type { Me } from '../session';
 
 export function Login({ query }: { query: URLSearchParams }) {
@@ -25,22 +28,34 @@ export function Login({ query }: { query: URLSearchParams }) {
     }
   }
 
+  // the hamster is scared of English until someone is about to come in
+  const ready = !!username.trim() && !!password;
+  const ham = error
+    ? ({ pic: 'hamster-trouble', says: 'あれ、ちがうみたい…' } as const)
+    : ready
+      ? ({ pic: 'hamster-happy', says: 'いっしょに読もう！' } as const)
+      : ({ pic: 'hamster-scared', says: '英語、こわい…' } as const);
+
   return (
     <main class="login-page">
-      <div class="login-card">
-        <h1 class="login-brand">
-          <span class="brand-mark" aria-hidden="true">
-            Bb
-          </span>
-          Biku Biku Learn
-        </h1>
-        <p class="login-tagline">
-          <span lang="ja">英語の文章を、日本語の辞書つきで読もう。</span>
-          <span class="en">Read English with a Japanese dictionary.</span>
-        </p>
-        <form onSubmit={submit} class="form">
+      <div class="login-in">
+        <div class="login-hello">
+          <h1>
+            <Wordmark />
+          </h1>
+          <p class="login-catch" lang="ja">
+            {jp(T.loginCatch.ja)}
+          </p>
+          <p class="login-lead" lang="ja">
+            {jp(T.loginLead.ja)}
+          </p>
+          <p class="en">
+            {T.loginCatch.en} {T.loginLead.en}
+          </p>
+        </div>
+        <form onSubmit={submit} class="login-form form">
           <label class="field">
-            <L k="username" />
+            <L k="username" inline />
             <input
               name="username"
               autocomplete="username"
@@ -54,7 +69,7 @@ export function Login({ query }: { query: URLSearchParams }) {
             />
           </label>
           <label class="field">
-            <L k="password" />
+            <L k="password" inline />
             <input
               name="password"
               type="password"
@@ -70,38 +85,33 @@ export function Login({ query }: { query: URLSearchParams }) {
               {error}
             </p>
           )}
-          <button class="btn btn-primary btn-block" type="submit" disabled={busy}>
-            <L k="loginButton" inline />
+          <button class="btn btn-primary btn-large btn-block" type="submit" disabled={busy}>
+            <J k="loginButton" />
           </button>
+          <p class="login-hint">
+            <L k="loginHint" />
+          </p>
         </form>
-        <p class="login-hint">
-          <span lang="ja">ユーザー名とパスワードは先生からもらった紙に書いてあります。</span>
-          <span class="en">Your username and password are on the slip from your teacher.</span>
+      </div>
+      <div class="classroom">
+        <div class="classroom-in">
+          <div class="classroom-row">
+            <div class="classroom-ham">
+              <Bubble ja={ham.says} side="bottom" />
+              <Pic name={ham.pic} h={170} />
+            </div>
+            <Pic name="cat" h={176} class="mate mate-1" />
+            <Pic name="bear" h={176} class="mate mate-2" />
+            <Pic name="rabbit" h={196} class="mate mate-3" />
+            <Pic name="dog" h={176} class="mate mate-4" />
+          </div>
+        </div>
+        <p class="classroom-foot">
+          <a href="/credits" lang="ja">
+            このサイトについて
+          </a>
         </p>
       </div>
-      <ul class="login-features" lang="ja">
-        <li>
-          <Icon name="read" size={18} />
-          <span>
-            辞書つきで読む <span class="en">Read with a dictionary</span>
-          </span>
-        </li>
-        <li>
-          <Icon name="review" size={18} />
-          <span>
-            単語を保存して復習 <span class="en">Save and review words</span>
-          </span>
-        </li>
-        <li>
-          <Icon name="comments" size={18} />
-          <span>
-            先生に質問 <span class="en">Ask your teacher</span>
-          </span>
-        </li>
-      </ul>
-      <p class="login-footer">
-        <a href="/credits">クレジット / Credits</a>
-      </p>
     </main>
   );
 }

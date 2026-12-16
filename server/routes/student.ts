@@ -166,7 +166,7 @@ studentRoutes.post('/my-texts', async (c) => {
   const have = await db.prepare('SELECT COUNT(*) AS n FROM text_owners WHERE user_id = ?').bind(user.id).first<{ n: number }>();
   if ((have?.n ?? 0) >= MAX_READINGS) {
     throw bad(
-      `文章は${MAX_READINGS}件まで保存できます。古い文章を削除してください。 / You can keep up to ${MAX_READINGS} readings. Please delete an old one first.`,
+      `英文は${MAX_READINGS}個まで追加できます。使わないものを先に削除してください。\nYou can add up to ${MAX_READINGS} texts. Please delete one first.`,
       'too_many',
     );
   }
@@ -349,7 +349,7 @@ studentRoutes.post('/texts/:id/comments', async (c) => {
   const start = int(body.start, 'start', { min: 0, max: plain.length });
   const end = int(body.end, 'end', { min: start + 1, max: plain.length });
   if (end - start > MAX_COMMENT_SPAN) {
-    throw bad('選択が長すぎます（500文字まで）。 / Selection is too long (max 500 characters).', 'too_long');
+    throw bad('一度に選べるのは500文字までです。\nYou can select up to 500 characters at a time.', 'too_long');
   }
   const note = str(body.body, 'body', { max: MAX_COMMENT_BODY, min: 1 }).trim();
   const tag = commentTag(body.tag);

@@ -10,12 +10,14 @@ import { profileText } from '../dict/profile';
 import { profileOutdated, saveProfile } from '../dict/useProfile';
 import { StudentProfile } from '../components/LevelProfile';
 import { ReadingSupport } from '../components/ReadingSupport';
-import { L } from '../components/Bi';
+import { J, jp, L } from '../components/Bi';
 import { Icon } from '../components/Icon';
+import { Pic } from '../components/Pic';
 import { speak } from './speech';
 import { put } from '../api';
 import { getSettings, onSettings, updateSettings, FONT_SIZES } from '../settings';
-import { ErrorBox, Loading } from '../components/Status';
+import { Bubble, ErrorBox, Loading } from '../components/Status';
+import { T } from '../i18n';
 import { TextView, type Deco } from './TextView';
 import { Popup, type PopupState } from './Popup';
 import { SidePanel, type Tab } from './SidePanel';
@@ -84,7 +86,9 @@ export function Reader({
     return (
       <main class="page">
         <ErrorBox message={error} />
-        <a href={backHref}>← 戻る / Back</a>
+        <a class="btn" href={backHref}>
+          <J k="back" />
+        </a>
       </main>
     );
   }
@@ -196,7 +200,7 @@ function ReaderView({
         setEditingComment((a) => (a === temp ? c.id : a));
       },
       failed: (m) => showToast(m),
-      pending: (n, offline) => setStatus(n > 0 && offline ? 'オフラインです。つながったら保存します。 / Offline — will save when you reconnect.' : ''),
+      pending: (n, offline) => setStatus(n > 0 && offline ? 'インターネットにつながっていません。つながったら自動で保存します。' : ''),
     });
     return () => setSyncEvents({});
   }, []);
@@ -213,7 +217,7 @@ function ReaderView({
     const words = tokens.filter((t) => t.word).map((t) => t.text);
     prefetchText(words)
       .then(() => !cancelled && setDictReady(true))
-      .catch(() => !cancelled && showToast('辞書を読み込めませんでした。 / Could not load the dictionary.'));
+      .catch(() => !cancelled && showToast('辞書を読み込めませんでした。ページを開き直してみてください。'));
     return () => {
       cancelled = true;
     };
@@ -393,7 +397,7 @@ function ReaderView({
     });
     setTab('words');
     setActivePin(pin.id);
-    if (window.matchMedia('(max-width: 899px)').matches) showToast(`保存しました: ${pin.lemma} / Saved`);
+    if (window.matchMedia('(max-width: 899px)').matches) showToast(`${pin.lemma} を保存しました`);
   }
 
   function unpin(pin: Pin) {
@@ -717,11 +721,8 @@ function ReaderView({
   return (
     <div class={`reader${panelOpen ? ' sheet-open' : ''}`}>
       <div class="reader-toolbar">
-        <a class="btn btn-quiet btn-small reader-back" href={backHref} aria-label="戻る / Back">
-          <Icon name="back" size={18} />
-          <span lang="ja" class="reader-back-label">
-            戻る
-          </span>
+        <a class="reader-back" href={backHref} aria-label={T.back.ja} title={T.back.en}>
+          <Icon name="back" size={22} />
         </a>
         <h1 class="reader-title">{text.title}</h1>
         <div class="reader-tools">
@@ -730,26 +731,21 @@ function ReaderView({
             type="button"
             class={`toggle${hoverOn ? ' on' : ''}`}
             aria-pressed={hoverOn}
-            title="ホバー辞書のON/OFF（ショートカット: H） / Hover dictionary (shortcut: H)"
+            title="単語の意味を出す・出さない（Hキー）"
             onClick={() => {
               if (hoverOn) closePopup();
               setHoverOn(!hoverOn);
             }}
           >
-            <span lang="ja" class="toggle-long">
-              ホバー辞書
-            </span>
-            <span lang="ja" class="toggle-short">
-              辞書
-            </span>
-            <span class="toggle-state">{hoverOn ? 'ON' : 'OFF'}</span>
+            <J k="hoverDict" />
+            <span class="toggle-state" aria-hidden="true" />
           </button>
-          <span class="font-btns" role="group" aria-label="文字の大きさ / Text size">
+          <span class="font-btns" role="group" aria-label={T.fontSize.ja}>
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を小さく / Smaller text"
-              title="文字を小さく / Smaller text"
+              aria-label="文字を小さく"
+              title="Smaller text"
               disabled={settings.fontSize <= 0}
               onClick={() => updateSettings({ fontSize: settings.fontSize - 1 })}
             >
@@ -758,8 +754,8 @@ function ReaderView({
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を大きく / Larger text"
-              title="文字を大きく / Larger text"
+              aria-label="文字を大きく"
+              title="Larger text"
               disabled={settings.fontSize >= FONT_SIZES.length - 1}
               onClick={() => updateSettings({ fontSize: settings.fontSize + 1 })}
             >
@@ -770,18 +766,16 @@ function ReaderView({
             type="button"
             class={`btn btn-small support-btn${supportOpen ? ' on' : ''}`}
             aria-expanded={supportOpen}
-            title="読みやすさ（文字の大きさ・太字ガイド・フォント・間隔・行ガイド・色・読み上げ） / Reading support"
             onClick={() => setSupportOpen(!supportOpen)}
           >
-            <Icon name="support" size={16} />
-            <span lang="ja">読みやすさ</span>
+            <J k="readingSupport" />
           </button>
         </div>
         {supportOpen && (
-          <div class="support-pop" role="dialog" aria-label="読みやすさ / Reading support">
+          <div class="support-pop" role="dialog" aria-label={T.readingSupport.ja}>
             <ReadingSupport compact />
             <button type="button" class="btn btn-small" onClick={() => setSupportOpen(false)}>
-              <L k="close" inline />
+              <J k="close" />
             </button>
           </div>
         )}
@@ -790,34 +784,29 @@ function ReaderView({
       <div class="reader-layout">
         <div class="reader-main reader-column">
           {text.notes_ja && (
-            <details class="notes-ja" open={notesOpen} onToggle={(e) => setNotesOpen((e.target as HTMLDetailsElement).open)}>
-              <summary lang="ja">
-                先生からのメモ <span class="en">Teacher's notes</span>
+            <details class="memo notes-ja" open={notesOpen} onToggle={(e) => setNotesOpen((e.target as HTMLDetailsElement).open)}>
+              <summary>
+                <L k="notesJa" inline />
               </summary>
-              <p lang="ja">{text.notes_ja}</p>
+              <p class="pen" lang="ja">
+                {jp(text.notes_ja)}
+              </p>
             </details>
           )}
           {/* always rendered (space reserved from the start) so the text never jumps when the count arrives */}
           {(!profile || profile.tokens > 0) && (
-            <details class="notes-ja level-panel">
-              <summary lang="ja">
+            <details class="level-panel">
+              <summary>
                 <L k="wordLevels" inline />
-                <span class="level-panel-brief">
-                  {profile ? (
-                    <>
-                      A1〜B1 {Math.round(profile.within * 100)}%
-                      {profile.above.length > 0 && ` ・ B2以上 ${profile.above.length}語`}
-                    </>
-                  ) : (
-                    '…'
-                  )}
+                <span class="level-panel-brief" lang="ja">
+                  {!profile ? '…' : profile.above.length > 0 ? `B2以上が${profile.above.length}語` : 'A1からB1まで'}
                 </span>
               </summary>
               {profile ? (
                 <StudentProfile profile={profile} saved={savedLemmas} onJump={(offset) => scrollToRange(offset, offset + 1)} />
               ) : (
-                <p class="muted small">
-                  <L k="loading" inline />
+                <p class="muted">
+                  <J k="loading" />
                 </p>
               )}
             </details>
@@ -840,6 +829,7 @@ function ReaderView({
             {settings.ruler && ruler && <div class="ruler" style={{ top: `${ruler.top}px`, height: `${ruler.height}px` }} aria-hidden="true" />}
             <TextView parsed={parsed} tokens={tokens} decos={decos} dotted={dotted} containerRef={containerRef} bionic={settings.bionic} />
           </div>
+          {!readOnly && <TheEnd saved={pins.filter((p) => !p.detached).length} />}
         </div>
         <SidePanel
           tab={tab}
@@ -894,11 +884,9 @@ function ReaderView({
           disabled={commentBtn.tooLong}
         >
           {commentBtn.tooLong ? (
-            <span lang="ja">選択が長すぎます（500文字まで）</span>
+            <span lang="ja">一度に選べるのは500文字までです</span>
           ) : (
-            <>
-              <span lang="ja">コメント</span> <span class="en">Comment</span>
-            </>
+            <J k="comment" />
           )}
         </button>
       )}
@@ -923,6 +911,25 @@ function ReaderView({
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Under the last line: the hamster is pleased, and the words saved here are one tap away. */
+function TheEnd({ saved }: { saved: number }) {
+  return (
+    <div class="the-end">
+      <Pic name="hamster-happy" h={118} lazy />
+      <Bubble ja={T.hamEnd.ja}>
+        {saved > 0 && (
+          <p class="the-end-words" lang="ja">
+            {jp(`この英文で${saved}語保存しました。`)}
+            <a class="bubble-link" href="/review">
+              <J k="startReview" />
+            </a>
+          </p>
+        )}
+      </Bubble>
     </div>
   );
 }

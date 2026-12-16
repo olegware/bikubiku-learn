@@ -108,7 +108,9 @@ export function TextEditor({ id }: { id?: string }) {
         const total = a.kept + a.moved + a.detached;
         setMsg(
           r.changed && total > 0
-            ? `Saved. Students' pins and comments were re-anchored: ${a.kept + a.moved} still on their words${a.moved ? ` (${a.moved} moved with the text)` : ''}, ${a.detached} detached (shown to the student as 外れたコメント, never deleted).`
+            ? a.detached > 0
+              ? `Saved. ${a.detached} saved word${a.detached === 1 ? '' : 's'} or comment${a.detached === 1 ? '' : 's'} lost ${a.detached === 1 ? 'its' : 'their'} place because you changed the words around ${a.detached === 1 ? 'it' : 'them'}. Students can still see them in a list.`
+              : "Saved. Students' words and comments are still in the right places."
             : 'Saved.',
         );
         const d = await get<Loaded>(`/admin/texts/${id}`);
@@ -142,7 +144,7 @@ export function TextEditor({ id }: { id?: string }) {
   async function remove() {
     const s = loaded?.stats;
     const ok = confirm(
-      `Delete "${title}"?\n\nThis also deletes ${s?.pins ?? 0} saved word(s) and ${s?.comments ?? 0} comment(s) that students made on this text, and their reading progress. This cannot be undone.\n\nTo hide it instead, set it to Draft.`,
+      `Delete "${title}"?\n\nThe ${s?.pins ?? 0} words and ${s?.comments ?? 0} comments students saved on it will be deleted too, and you can't get them back.\n\nIf you only want to hide it, set it to Draft instead.`,
     );
     if (!ok) return;
     await del(`/admin/texts/${id}`);
@@ -158,31 +160,33 @@ export function TextEditor({ id }: { id?: string }) {
   return (
     <main class="page page-wide">
       <p class="crumbs">
-        <a href="/admin">Classes &amp; texts</a> /
+        <a href="/admin">Classes and texts</a>
       </p>
       <div class="section-head">
         <h1>{isNew ? 'New text' : 'Edit text'}</h1>
         {!isNew && (
           <div class="btn-group">
             <a class="btn" href={`/read/${id}`}>
-              Preview as student
+              See it as a student
             </a>
             <a class="btn" href={`/admin/reports?text=${id}`}>
-              Report
+              See report
             </a>
             <button class="btn" type="button" onClick={duplicate}>
-              Duplicate
+              Make a copy
             </button>
             <button class="btn btn-danger" type="button" onClick={remove}>
-              Delete…
+              Delete
             </button>
           </div>
         )}
       </div>
       {loaded && (
         <p class="muted small">
-          Version {loaded.text.version} · last saved {formatDateTime(loaded.text.updated_at)} · {loaded.stats.readers} student(s) opened it ·{' '}
-          {loaded.stats.pins} pins · {loaded.stats.comments} comments
+          Saved {formatDateTime(loaded.text.updated_at)}.{' '}
+          {loaded.stats.readers === 0
+            ? 'Nobody has opened it yet.'
+            : `${loaded.stats.readers} student${loaded.stats.readers === 1 ? ' has' : 's have'} opened it, with ${loaded.stats.pins} words saved and ${loaded.stats.comments} comments.`}
         </p>
       )}
       {msg && (
@@ -198,7 +202,7 @@ export function TextEditor({ id }: { id?: string }) {
           <input value={title} maxLength={200} required onInput={(e) => change(setTitle)((e.target as HTMLInputElement).value)} />
         </label>
         <label class="field">
-          <span class="label">Notes in Japanese (optional) — shown above the text</span>
+          <span class="label">A note for students, shown above the text (you can leave this empty)</span>
           <textarea rows={2} value={notes} maxLength={5000} onInput={(e) => change(setNotes)((e.target as HTMLTextAreaElement).value)} lang="ja" />
         </label>
         <div class="field">
@@ -207,7 +211,7 @@ export function TextEditor({ id }: { id?: string }) {
               Text
             </label>
             <label class="btn btn-small upload">
-              Upload .txt / .md
+              Open a file
               <input type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" onChange={upload} />
             </label>
           </div>
@@ -223,7 +227,7 @@ export function TextEditor({ id }: { id?: string }) {
           />
           <div class="editor-help">
             <span>
-              Blank line = new paragraph · <code># Heading</code> · <code>**bold**</code> · <code>*italic*</code>
+              Leave a blank line between paragraphs. You can write <code># Heading</code>, <code>**bold**</code> and <code>*italic*</code>.
             </span>
             <span class={tooLong ? 'over' : ''}>
               {plainLength.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()} characters
@@ -235,8 +239,7 @@ export function TextEditor({ id }: { id?: string }) {
           </section>
           {!isNew && dirty && loaded && loaded.stats.pins + loaded.stats.comments > 0 && (
             <p class="field-hint">
-              Students have {loaded.stats.pins} pins and {loaded.stats.comments} comments on this text. When you save, they are moved to follow your edits;
-              any whose words were removed are kept as “detached”.
+              Students have already saved words or written comments here. They will follow your changes when you save.
             </p>
           )}
         </div>
@@ -268,11 +271,11 @@ export function TextEditor({ id }: { id?: string }) {
           <div class="check-list">
             <label class="check">
               <input type="radio" name="status" checked={!published} onChange={() => change(setPublished)(false)} />
-              Draft — only you can see it
+              Draft. Only you can see it.
             </label>
             <label class="check">
               <input type="radio" name="status" checked={published} onChange={() => change(setPublished)(true)} />
-              Published — students in the ticked classes can read it
+              Published. Students in the ticked classes can read it.
             </label>
           </div>
         </fieldset>
@@ -280,7 +283,7 @@ export function TextEditor({ id }: { id?: string }) {
           <button class="btn btn-primary" type="submit" disabled={busy || tooLong || !title.trim() || !body.trim()}>
             {isNew ? 'Create text' : 'Save changes'}
           </button>
-          {dirty && <span class="muted small">Unsaved changes</span>}
+          {dirty && <span class="muted">Not saved yet</span>}
         </div>
       </form>
     </main>

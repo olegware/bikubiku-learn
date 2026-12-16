@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api';
-import { L } from '../components/Bi';
-import { ErrorBox, Loading } from '../components/Status';
+import { J, jp, L } from '../components/Bi';
+import { Empty, ErrorBox, Loading, PageHead } from '../components/Status';
+import { isTouch } from '../device';
 import { formatDate } from '../format';
 import { TAG_LABEL } from '../reader/tags';
 import type { Reply } from '../reader/types';
@@ -39,57 +40,59 @@ export function MyComments() {
   const newReplies = rows?.filter((r) => r.replies.some((x) => !x.seen_at)) ?? [];
 
   return (
-    <main class="page">
-      <h1 class="page-title">
-        <L k="comments" />
-      </h1>
-      {error && <ErrorBox message={error} />}
-      {!rows && !error && <Loading />}
-      {newReplies.length > 0 && (
-        <p class="notice">
-          <L k="newReplies" inline />（{newReplies.length}）
-        </p>
-      )}
-      {rows && rows.length > 0 && (
-        <div class="filters">
-          <label class="filter">
-            <span lang="ja">種類</span>
-            <select value={tag} onChange={(e) => setTag((e.target as HTMLSelectElement).value)}>
-              <option value="all">すべて / All</option>
-              <option value="">コメント / Comment</option>
-              <option value="unclear">わからない / Don't understand</option>
-              <option value="question">質問 / Question</option>
-              <option value="memo">メモ / Note</option>
+    <main>
+      <PageHead pic="bear">
+        <L k="comments" inline />
+      </PageHead>
+      <div class="page">
+        {error && <ErrorBox message={error} />}
+        {!rows && !error && <Loading />}
+        {newReplies.length > 0 && (
+          <p class="notice">
+            <L k="newReplies" inline />
+          </p>
+        )}
+        {rows && rows.length > 0 && (
+          <div class="filters">
+            <select value={tag} onChange={(e) => setTag((e.target as HTMLSelectElement).value)} aria-label="種類">
+              <option value="all">すべて</option>
+              <option value="question">先生に質問</option>
+              <option value="unclear">わからない</option>
+              <option value="memo">メモ</option>
+              <option value="">そのほか</option>
             </select>
-          </label>
-        </div>
-      )}
-      {rows && rows.length === 0 && (
-        <p class="empty">
-          <L k="noComments" />
-        </p>
-      )}
-      <ul class="comment-list">
-        {shown.map((c) => (
-          <li key={c.id} class={`comment-row tag-${c.tag || 'none'}`}>
-            <a class="comment-row-link" href={`/read/${c.text_id}?c=${c.id}`}>
-              <span class="comment-row-text">{c.text_title}</span>
-              <blockquote lang="en">{c.quote.length > 160 ? `${c.quote.slice(0, 160)}…` : c.quote}</blockquote>
-            </a>
-            <div class="comment-meta">
-              <span class={`tag-badge tag-${c.tag || 'none'}`} lang="ja">
-                {TAG_LABEL[c.tag] ?? 'コメント'}
-              </span>
-              {c.detached ? <span class="tag">外れたコメント</span> : null}
-              <span class="muted small">{formatDate(c.updated_at || c.created_at)}</span>
-            </div>
-            <p class="comment-body" lang="ja">
-              {c.body}
+          </div>
+        )}
+        {rows && rows.length === 0 && (
+          <Empty pic="hamster">
+            <p>
+              <L k="noCommentsYet" />
             </p>
-            <StudentReplies replies={c.replies} />
-          </li>
-        ))}
-      </ul>
+            <p class="muted">
+              <J k={isTouch() ? 'noCommentsTouch' : 'noComments'} />
+            </p>
+          </Empty>
+        )}
+        <ul class="comment-list">
+          {shown.map((c) => (
+            <li key={c.id} class={`comment-row tag-${c.tag || 'none'}`}>
+              <a class="comment-row-link" href={`/read/${c.text_id}?c=${c.id}`}>
+                <blockquote lang="en">{c.quote.length > 160 ? `${c.quote.slice(0, 160)}…` : c.quote}</blockquote>
+              </a>
+              <p class="comment-body" lang="ja">
+                {c.tag && <span class={`tag-badge tag-${c.tag}`}>{TAG_LABEL[c.tag]}</span>}
+                {jp(c.body)}
+              </p>
+              <StudentReplies replies={c.replies} />
+              <p class="comment-meta">
+                <span lang="en">{c.text_title}</span>
+                <span>{formatDate(c.updated_at || c.created_at)}</span>
+                {c.detached ? <span lang="ja">場所がわからなくなったコメント</span> : null}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }

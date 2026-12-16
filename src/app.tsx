@@ -6,6 +6,8 @@ import { loadSettings } from './settings';
 import { match, navigate, useLocation } from './router';
 import { AdminNav, StudentNav } from './components/Nav';
 import { Loading } from './components/Status';
+import { J, L } from './components/Bi';
+import { Pic } from './components/Pic';
 import { Login } from './pages/Login';
 import { Home } from './pages/Home';
 import { Dashboard } from './admin/Dashboard';
@@ -155,13 +157,14 @@ function Redirect({ to }: { to: string }) {
 
 function NotFound() {
   return (
-    <main class="page">
-      <h1 class="page-title">
-        <span lang="ja">ページが見つかりません</span> <span class="en">Page not found</span>
+    <main class="page lost">
+      <Pic name="hamster-trouble" h={190} />
+      <h1>
+        <L k="notFoundPage" />
       </h1>
-      <p>
-        <a href="/">ホーム / Home</a>
-      </p>
+      <a class="btn btn-primary" href="/">
+        <J k="toHome" />
+      </a>
     </main>
   );
 }

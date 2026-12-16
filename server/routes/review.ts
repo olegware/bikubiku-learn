@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import type { Grade } from 'ts-fsrs';
 import type { AppEnv } from '../env';
 import { bool, idParam, int, notFound, readJson } from '../util';
-import { answer, CARD_COLUMNS, dayNumber, limitsFrom, nextDayStart, preview, State, streak, type CardRow } from '../review';
+import { answer, CARD_COLUMNS, dayNumber, limitsFrom, nextDayStart, preview, State, streak, weekOf, type CardRow } from '../review';
 
 export const reviewRoutes = new Hono<AppEnv>();
 
@@ -55,6 +55,11 @@ reviewRoutes.get('/summary', async (c) => {
     new: n.new_cards,
     done_today: t.done.answers,
     streak: streak(
+      (days.results as { day: number }[]).map((d) => d.day),
+      t.day,
+    ),
+    /** Monday to Sunday: the days with a review (the seeds on Home). */
+    week: weekOf(
       (days.results as { day: number }[]).map((d) => d.day),
       t.day,
     ),

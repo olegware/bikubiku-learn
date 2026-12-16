@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import qrcode from 'qrcode-generator';
 import { get } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
+import { Wordmark } from '../components/Nav';
+import { Pic } from '../components/Pic';
 
 interface SlipData {
   class: { id: number; name: string };
@@ -54,9 +56,9 @@ export function Slips({ id, query }: { id: string; query: URLSearchParams }) {
   return (
     <main class="slips-page">
       <div class="slips-toolbar no-print">
-        <a href={`/admin/classes/${id}`}>← {data.class.name}</a>
+        <a href={`/admin/classes/${id}`}>{data.class.name}</a>
         <span class="muted">
-          {students.length} slip{students.length === 1 ? '' : 's'} · A4, 10 per page · cut along the dashed lines
+          {students.length} slip{students.length === 1 ? '' : 's'}, ten to an A4 page. Cut along the dotted lines.
         </span>
         <button class="btn btn-primary" type="button" onClick={() => window.print()} disabled={students.length === 0}>
           Print
@@ -70,24 +72,26 @@ export function Slips({ id, query }: { id: string; query: URLSearchParams }) {
             return (
               <div class="slip" key={s.id}>
                 <div class="slip-main">
-                  <div class="slip-top">
-                    <span class="slip-brand">Biku Biku Learn</span>
-                    <span class="slip-name">{s.display_name}</span>
-                  </div>
-                  <div class="slip-site">{site.replace(/^https?:\/\//, '')}</div>
+                  <Wordmark />
+                  <span class="slip-name">{s.display_name}</span>
                   <div class="slip-cred">
-                    <span class="slip-label">ユーザー名 Username</span>
+                    <span class="slip-label">アドレス</span>
+                    <span class="slip-site">{site.replace(/^https?:\/\//, '')}</span>
+                  </div>
+                  <div class="slip-cred">
+                    <span class="slip-label">ユーザー名</span>
                     <span class="slip-value">{s.username}</span>
                   </div>
                   <div class="slip-cred">
-                    <span class="slip-label">パスワード Password</span>
+                    <span class="slip-label">パスワード</span>
                     <span class="slip-value">{data.shared_password}</span>
                   </div>
-                  <p class="slip-help" lang="ja">
-                    QRコードを読み取るか、上のアドレスを開いてログインしてください。
-                  </p>
                 </div>
-                <Qr text={url} />
+                <div class="slip-side">
+                  <Pic name="hamster-scared" h={58} class="slip-ham" />
+                  <Qr text={url} />
+                  <span class="slip-label">スマホで読み取る</span>
+                </div>
               </div>
             );
           })}

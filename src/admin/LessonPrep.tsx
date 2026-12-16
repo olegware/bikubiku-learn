@@ -70,29 +70,30 @@ function ReviewStats({ r, name }: { r: Prep['review']; name: string }) {
   const pct = r.review_answers > 0 ? Math.round((100 * r.remembered) / r.review_answers) : null;
   return (
     <div class="prep-review">
-      <h3>Word review (復習)</h3>
+      <h3>Flashcards</h3>
       {r.cards === 0 ? (
-        <p class="empty">{name} has no saved words to review yet.</p>
+        <p class="empty">{name} has not saved any words yet.</p>
       ) : (
         <>
-          <p class="prep-review-numbers">
-            <span>
-              <b>{r.answers}</b> answer{r.answers === 1 ? '' : 's'} on <b>{r.days}</b> day{r.days === 1 ? '' : 's'}
-            </span>
-            <span title="Share of answers on already-learned words that were not もう一度 (Anki's “true retention”)">
-              remembered <b>{pct === null ? '—' : `${pct}%`}</b>
-              {pct !== null && <span class="muted"> of learned words</span>}
-            </span>
-            <span>
-              <b>{r.due}</b> due today
-            </span>
-            <span>
-              <b>{r.cards}</b> words in review ({r.unseen} not started)
-            </span>
+          <p>
+            {r.answers === 0 ? (
+              <>{name} has not done any reviews in this period. </>
+            ) : (
+              <>
+                <b>{r.answers}</b> answer{r.answers === 1 ? '' : 's'} on <b>{r.days}</b> day{r.days === 1 ? '' : 's'}
+                {pct !== null && (
+                  <span title="Answers other than もう一度, on words learned before this period">
+                    , and <b>{pct}%</b> of older words remembered
+                  </span>
+                )}
+                .{' '}
+              </>
+            )}
+            {r.due} of {r.cards} words {r.due === 1 ? 'is' : 'are'} due today{r.unseen > 0 && `, and ${r.unseen} ${r.unseen === 1 ? 'has' : 'have'} not come up yet`}.
           </p>
           {r.struggling.length > 0 && (
             <>
-              <p class="muted small">Words {name} keeps forgetting (times forgotten after learning them):</p>
+              <p>Words {name} keeps forgetting, and how many times:</p>
               <table class="table prep-words">
                 <tbody>
                   {r.struggling.map((w) => (
@@ -103,7 +104,7 @@ function ReviewStats({ r, name }: { r: Prep['review']; name: string }) {
                       <td lang="ja" class="small">
                         {w.meaning}
                       </td>
-                      <td class="num">{w.lapses}×</td>
+                      <td class="num">{w.lapses}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -121,7 +122,7 @@ const levelRank = (l: string) => {
   const i = LEVEL_ORDER.indexOf(l.slice(0, 2).toUpperCase());
   return i < 0 ? LEVEL_ORDER.length : i;
 };
-const TAG_NAME: Record<string, string> = { question: '質問 Question', unclear: 'わからない Don’t understand', memo: 'メモ Note', '': 'Comment' };
+const TAG_NAME: Record<string, string> = { question: 'Question', unclear: 'Didn’t understand', memo: 'Note', '': 'Comment' };
 /** Questions first, then "don't understand", then the rest. */
 const tagRank = (t: string) => (t === 'question' ? 0 : t === 'unclear' ? 1 : 2);
 
@@ -188,15 +189,13 @@ export function LessonPrep({ studentId }: { studentId: number }) {
     ([, n]) => n > 0,
   );
   const comments = [...data.comments].sort((a, b) => tagRank(a.tag) - tagRank(b.tag) || b.created_at - a.created_at);
-  const questions = data.comments.filter((c) => c.tag === 'question').length;
-  const unclear = data.comments.filter((c) => c.tag === 'unclear').length;
   const waiting = data.comments.filter((c) => c.tag === 'question' && c.replies.length === 0).length;
   const sinceLabel =
     data.range === 'all'
-      ? 'all time'
+      ? 'So far'
       : data.range === 'lesson' && data.last_lesson_at
-        ? `the last lesson (${formatDateTime(data.last_lesson_at)})`
-        : `${formatDate(data.since)} (${data.range === '30' ? 'last 30 days' : 'last 7 days'})`;
+        ? `Since the lesson on ${formatDate(data.last_lesson_at)}`
+        : `In the last ${data.range === '30' ? '30' : '7'} days`;
 
   function copyWords() {
     const lines = words.map((w) => `${w.lemma}\t${w.meaning}${w.level ? `\t${w.level}` : ''}`);
@@ -211,16 +210,16 @@ export function LessonPrep({ studentId }: { studentId: number }) {
       <div class="section-head">
         <h2>Before the lesson</h2>
         <div class="btn-group">
-          <button type="button" class="btn btn-primary" onClick={lessonDone} title="The next summary starts from now">
-            Lesson done — start a new period
+          <button type="button" class="btn btn-primary" onClick={lessonDone} title="Start counting again from now">
+            Lesson done
           </button>
         </div>
       </div>
       {error && <ErrorBox message={error} />}
       {msg === 'done' && (
         <p class="notice">
-          New period started. Everything {name} does from now on will show here before your next lesson.{' '}
-          <button type="button" class="btn btn-small btn-quiet" onClick={undoLesson}>
+          Starting fresh. What {name} does from now on will be here before your next lesson.{' '}
+          <button type="button" class="link-btn" onClick={undoLesson}>
             Undo
           </button>
         </p>
@@ -230,10 +229,10 @@ export function LessonPrep({ studentId }: { studentId: number }) {
         <div class="seg" role="radiogroup" aria-label="Period">
           {(
             [
-              ['lesson', data.last_lesson_at ? 'Since last lesson' : 'Since last lesson (none yet: 7 days)'],
+              ['lesson', 'Since the last lesson'],
               ['7', 'Last 7 days'],
               ['30', 'Last 30 days'],
-              ['all', 'All'],
+              ['all', 'Everything'],
             ] as [Range, string][]
           ).map(([value, label]) => (
             <label key={value} class={`seg-opt${range === value ? ' selected' : ''}`}>
@@ -245,35 +244,32 @@ export function LessonPrep({ studentId }: { studentId: number }) {
       </div>
 
       <p class="prep-summary">
-        Since {sinceLabel}, {name} opened <b>{data.texts.length}</b> text{data.texts.length === 1 ? '' : 's'}, saved <b>{data.words.length}</b> word
-        {data.words.length === 1 ? '' : 's'}
-        {data.words.length > 0 && ` (${data.words.filter((w) => levelRank(w.level) <= 3).length} at B1 or above)`} and wrote{' '}
-        <b>{data.comments.length}</b> comment{data.comments.length === 1 ? '' : 's'}
-        {data.comments.length > 0 && ` (${questions} question${questions === 1 ? '' : 's'}, ${unclear} “don’t understand”)`}. Last signed in{' '}
-        {formatDateTime(data.student.last_login_at)}.
+        {sinceLabel}, {name} opened <b>{data.texts.length}</b> text{data.texts.length === 1 ? '' : 's'}, saved <b>{data.words.length}</b> word
+        {data.words.length === 1 ? '' : 's'} and wrote <b>{data.comments.length}</b> comment{data.comments.length === 1 ? '' : 's'}.
         {waiting > 0 && (
-          <>
+          <b class="needs-reply">
             {' '}
-            <span class="tag tag-warn">
-              {waiting} question{waiting === 1 ? '' : 's'} waiting for a reply
-            </span>
-          </>
+            {waiting === 1 ? 'One question still needs a reply.' : `${waiting} questions still need a reply.`}
+          </b>
         )}
       </p>
 
       <div class="prep-grid">
         <div class="prep-col">
-          <h3>Questions and comments ({comments.length})</h3>
-          {comments.length === 0 && <p class="empty">No comments in this period.</p>}
+          <h3>Questions and comments</h3>
+          {comments.length === 0 && <p class="empty">No comments yet.</p>}
           <ul class="question-list">
             {comments.map((c) => (
               <li key={c.id} class={`question prep-comment tag-${c.tag || 'none'}`}>
                 <div class="question-head">
                   <span class={`tag-badge tag-${c.tag || 'none'}`}>{TAG_NAME[c.tag] ?? 'Comment'}</span>
                   <span class="muted small">
-                    {c.text_title} · {formatDateTime(c.created_at)}
+                    <a href={`/admin/view?user=${studentId}&text=${c.text_id}&c=${c.id}`} title="See it in the text">
+                      {c.text_title}
+                    </a>
+                    , {formatDate(c.created_at)}
                   </span>
-                  {c.detached ? <span class="tag">Detached</span> : null}
+                  {c.detached ? <span class="tag">Lost its place</span> : null}
                 </div>
                 <blockquote lang="en">
                   <InContext sentence={c.sentence} quote={c.quote} />
@@ -286,9 +282,6 @@ export function LessonPrep({ studentId }: { studentId: number }) {
                   replies={c.replies}
                   onChange={(replies) => setData((d) => d && { ...d, comments: d.comments.map((x) => (x.id === c.id ? { ...x, replies } : x)) })}
                 />
-                <a class="btn btn-small btn-quiet" href={`/admin/view?user=${studentId}&text=${c.text_id}&c=${c.id}`}>
-                  Show in the text
-                </a>
               </li>
             ))}
           </ul>
@@ -297,11 +290,11 @@ export function LessonPrep({ studentId }: { studentId: number }) {
         <div class="prep-col">
           <ReviewStats r={data.review} name={name} />
           <div class="section-head">
-            <h3>Words saved ({words.length})</h3>
+            <h3>Words saved</h3>
             {words.length > 0 && (
               <div class="btn-group">
-                <button type="button" class="btn btn-small" onClick={copyWords} title="Word, meaning and level, one per line (pastes into a spreadsheet)">
-                  {copied ? 'Copied' : 'Copy list'}
+                <button type="button" class="btn btn-small" onClick={copyWords} title="You can paste this into a spreadsheet">
+                  {copied ? 'Copied' : 'Copy'}
                 </button>
                 <button
                   type="button"
@@ -328,7 +321,7 @@ export function LessonPrep({ studentId }: { studentId: number }) {
             </p>
           )}
           {words.length === 0 ? (
-            <p class="empty">No words saved in this period.</p>
+            <p class="empty">No words yet.</p>
           ) : (
             <table class="table prep-words">
               <tbody>
@@ -350,17 +343,16 @@ export function LessonPrep({ studentId }: { studentId: number }) {
             </table>
           )}
 
-          <h3>Texts read ({data.texts.length})</h3>
+          <h3>Texts opened</h3>
           {data.texts.length === 0 ? (
-            <p class="empty">No texts opened in this period.</p>
+            <p class="empty">None yet.</p>
           ) : (
             <ul class="plain-list">
               {data.texts.map((t) => (
                 <li key={t.id}>
-                  <a href={`/admin/view?user=${studentId}&text=${t.id}`}>{t.title}</a> {t.personal ? <span class="tag">Own reading</span> : null}{' '}
+                  <a href={`/admin/view?user=${studentId}&text=${t.id}`}>{t.title}</a> {t.personal ? <span class="tag">Added by student</span> : null}{' '}
                   <span class="muted small">
-                    last opened {formatDateTime(t.last_opened_at)} · {t.new_pins} new word{t.new_pins === 1 ? '' : 's'} · {t.new_comments} new comment
-                    {t.new_comments === 1 ? '' : 's'}
+                    {formatDate(t.last_opened_at)}, {t.new_pins} word{t.new_pins === 1 ? '' : 's'}, {t.new_comments} comment{t.new_comments === 1 ? '' : 's'}
                   </span>
                 </li>
               ))}
@@ -368,13 +360,13 @@ export function LessonPrep({ studentId }: { studentId: number }) {
           )}
 
           <h3>Your notes for the next lesson</h3>
-          <p class="muted small">Private: only you see these.</p>
+          <p class="muted">Only you can see these.</p>
           <textarea
             class="prep-notes"
             rows={5}
             value={notes}
             maxLength={10_000}
-            placeholder="e.g. Review past tense; ask about the bottle story; bring the Unit 4 handout."
+            placeholder="Go over past tense again. Bring the Unit 4 handout."
             aria-label="Your notes for the next lesson"
             onInput={(e) => {
               setNotes((e.target as HTMLTextAreaElement).value);

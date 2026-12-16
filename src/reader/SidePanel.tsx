@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { L } from '../components/Bi';
+import { J, jp, L } from '../components/Bi';
+import { Icon } from '../components/Icon';
+import { isTouch } from '../device';
 import type { ResultEntry } from '../dict/lookup';
-import { formatDate } from '../format';
+import { both } from '../i18n';
 import { CommentForm } from './CommentForm';
 import { smooth } from './dom';
 import { EntryView, Level } from './EntryView';
@@ -43,7 +45,7 @@ export function SidePanel(p: PanelProps) {
   const detachedC = p.comments.filter((x) => x.detached);
 
   return (
-    <aside class={`panel${p.open ? ' panel-open' : ''}`} aria-label="単語とコメント / Words and comments">
+    <aside class={`panel${p.open ? ' panel-open' : ''}`} aria-label="単語とコメント">
       <div class="panel-tabs" role="tablist">
         <button
           type="button"
@@ -55,7 +57,7 @@ export function SidePanel(p: PanelProps) {
             if (!p.open || p.tab === 'words') p.setOpen(!p.open || p.tab !== 'words');
           }}
         >
-          <span lang="ja">単語</span> <span class="en">Words</span> <span class="count">{attached.length}</span>
+          <L k="tabWords" inline /> <span class="count">{attached.length}</span>
         </button>
         <button
           type="button"
@@ -67,10 +69,10 @@ export function SidePanel(p: PanelProps) {
             if (!p.open || p.tab === 'comments') p.setOpen(!p.open || p.tab !== 'comments');
           }}
         >
-          <span lang="ja">コメント</span> <span class="en">Comments</span> <span class="count">{attachedC.length}</span>
+          <L k="tabComments" inline /> <span class="count">{attachedC.length}</span>
         </button>
-        <button type="button" class="panel-close icon-btn" aria-label="閉じる / Close" onClick={() => p.setOpen(false)}>
-          ×
+        <button type="button" class="panel-close icon-btn" aria-label="閉じる" title="Close" onClick={() => p.setOpen(false)}>
+          <Icon name="close" size={20} />
         </button>
       </div>
       {p.status && <div class="panel-status">{p.status}</div>}
@@ -81,7 +83,7 @@ export function SidePanel(p: PanelProps) {
               <div class="panel-empty">
                 {!p.readOnly && <TourDemo kind="pin" />}
                 <p>
-                  <L k="noPins" />
+                  <J k={isTouch() ? 'noPinsTouch' : 'noPins'} />
                 </p>
               </div>
             )}
@@ -94,7 +96,7 @@ export function SidePanel(p: PanelProps) {
                   <L k="detachedPins" inline />
                 </h3>
                 <p class="detached-help">
-                  <L k="detachedHelp" />
+                  <J k="detachedHelp" />
                 </p>
                 {detachedPins.map((pin) => (
                   <PinCard key={pin.id} pin={pin} {...p} />
@@ -108,7 +110,7 @@ export function SidePanel(p: PanelProps) {
               <div class="panel-empty">
                 {!p.readOnly && <TourDemo kind="comment" />}
                 <p>
-                  <L k="noComments" />
+                  <J k={isTouch() ? 'noCommentsTouch' : 'noComments'} />
                 </p>
               </div>
             )}
@@ -121,7 +123,7 @@ export function SidePanel(p: PanelProps) {
                   <L k="detachedComments" inline />
                 </h3>
                 <p class="detached-help">
-                  <L k="detachedHelp" />
+                  <J k="detachedHelp" />
                 </p>
                 {detachedC.map((c) => (
                   <CommentCard key={c.id} c={c} {...p} />
@@ -169,14 +171,14 @@ function PinCard({ pin, ...p }: { pin: Pin } & PanelProps) {
           )}
         </button>
         {!p.readOnly && (
-          <button type="button" class="icon-btn unpin" title="外す / Remove" aria-label={`${pin.lemma} を外す`} onClick={() => p.onUnpin(pin)}>
-            ×
+          <button type="button" class="icon-btn unpin" title="Remove" aria-label={`${pin.lemma} を削除`} onClick={() => p.onUnpin(pin)}>
+            <Icon name="close" size={16} />
           </button>
         )}
       </div>
       {open && (
         <div class="card-body">
-          {entry ? <EntryView e={entry} inCard /> : <p lang="ja">{pin.meaning}</p>}
+          {entry ? <EntryView e={entry} inCard /> : <p lang="ja">{jp(pin.meaning)}</p>}
           {pin.sentence && (
             <p class="card-sentence" lang="en">
               {pin.sentence}
@@ -209,14 +211,9 @@ function CommentCard({ c, ...p }: { c: Comment } & PanelProps) {
         />
       ) : (
         <>
-          <div class="comment-meta">
-            <span class={`tag-badge tag-${c.tag || 'none'}`} lang="ja">
-              {TAG_LABEL[c.tag] ?? 'コメント'}
-            </span>
-            <span class="muted small">{formatDate(c.updated_at || c.created_at)}</span>
-          </div>
           <p class="comment-body" lang="ja">
-            {c.body}
+            {c.tag && <span class={`tag-badge tag-${c.tag}`}>{TAG_LABEL[c.tag]}</span>}
+            {jp(c.body)}
           </p>
           {p.canReply ? (
             <TeacherReplies commentId={c.id} replies={c.replies} onChange={(r) => p.onRepliesChange?.(c, r)} startOpen={active && c.tag === 'question'} />
@@ -225,17 +222,17 @@ function CommentCard({ c, ...p }: { c: Comment } & PanelProps) {
           )}
           {!p.readOnly && (
             <div class="btn-group">
-              <button type="button" class="btn btn-small btn-quiet" onClick={() => p.onEditComment(c)}>
-                編集 <span class="en">Edit</span>
+              <button type="button" class="link-btn" onClick={() => p.onEditComment(c)}>
+                <J k="edit" />
               </button>
               <button
                 type="button"
-                class="btn btn-small btn-quiet btn-danger-text"
+                class="link-btn danger"
                 onClick={() => {
-                  if (confirm('このコメントを削除しますか？ / Delete this comment?')) p.onDeleteComment(c);
+                  if (confirm(both('confirmDelete'))) p.onDeleteComment(c);
                 }}
               >
-                削除 <span class="en">Delete</span>
+                <J k="delete" />
               </button>
             </div>
           )}

@@ -3,7 +3,7 @@ import { get, post } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { formatDate } from '../format';
 import { navigate } from '../router';
-import { Icon, type IconName } from '../components/Icon';
+import { Pic } from '../components/Pic';
 
 interface ClassRow {
   id: number;
@@ -29,7 +29,6 @@ interface Overview {
   classes: ClassRow[];
   texts: TextRow[];
   question_count: number;
-  student_count: number;
 }
 
 export function Dashboard() {
@@ -66,18 +65,15 @@ export function Dashboard() {
 
   return (
     <main class="page page-wide">
-      <div class="stats">
-        <Stat icon="classes" n={data.classes.filter((c) => !c.archived).length} label="Classes" />
-        <Stat icon="students" n={data.student_count} label="Students" />
-        <Stat icon="texts" n={data.texts.length} label="Texts" />
-        <Stat
-          icon="comments"
-          n={data.question_count}
-          label={data.question_count === 1 ? 'Question waiting for a reply' : 'Questions waiting for a reply'}
-          href="/admin/reports#questions"
-          alert={data.question_count > 0}
-        />
-      </div>
+      {data.question_count > 0 && (
+        <p class="waiting">
+          <Pic name="hamster" h={72} />
+          <span>
+            {data.question_count === 1 ? 'A student has a question for you.' : `Students have ${data.question_count} questions for you.`}{' '}
+            <a href="/admin/reports#questions">{data.question_count === 1 ? 'Read it and reply' : 'Read them and reply'}</a>
+          </span>
+        </p>
+      )}
 
       <section class="section">
         <div class="section-head">
@@ -85,19 +81,18 @@ export function Dashboard() {
           {archivedCount > 0 && (
             <label class="check">
               <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived((e.target as HTMLInputElement).checked)} />
-              Show archived ({archivedCount})
+              Show {archivedCount} archived
             </label>
           )}
         </div>
         {classes.length === 0 ? (
-          <p class="empty">No classes yet. Create one below.</p>
+          <p class="empty">Name your first class below. It can be just one student.</p>
         ) : (
           <table class="table">
             <thead>
               <tr>
                 <th>Class</th>
                 <th class="num">Students</th>
-                <th>Status</th>
                 <th />
               </tr>
             </thead>
@@ -105,17 +100,14 @@ export function Dashboard() {
               {classes.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <a href={`/admin/classes/${c.id}`}>{c.name}</a>
+                    <a href={`/admin/classes/${c.id}`}>{c.name}</a> {c.archived ? <span class="tag">Archived</span> : null}
                   </td>
                   <td class="num">{c.student_count}</td>
-                  <td>{c.archived ? <span class="tag">Archived</span> : <span class="muted">Active</span>}</td>
                   <td class="quick">
-                    {c.student_count === 1 && c.first_student_id ? (
+                    {c.student_count === 1 && c.first_student_id && (
                       <a href={`/admin/students/${c.first_student_id}`} title={`What ${c.first_student_name} did since the last lesson`}>
-                        Before the lesson →
+                        Before the lesson
                       </a>
-                    ) : (
-                      <a href={`/admin/classes/${c.id}`}>Open class →</a>
                     )}
                   </td>
                 </tr>
@@ -145,35 +137,27 @@ export function Dashboard() {
           </a>
         </div>
         {data.texts.length === 0 ? (
-          <p class="empty">No texts yet.</p>
+          <p class="empty">You have not added any texts yet.</p>
         ) : (
           <table class="table">
             <thead>
               <tr>
                 <th>Title</th>
                 <th>Classes</th>
-                <th title="Share of running words at A1–B1 (the 共通テスト range), and different words above B1">Word levels</th>
-                <th>Status</th>
-                <th>Updated</th>
+                <th title="How much of the text is at A1 to B1, the 共通テスト range">Words up to B1</th>
+                <th>Last changed</th>
               </tr>
             </thead>
             <tbody>
               {data.texts.map((t) => (
                 <tr key={t.id}>
                   <td>
-                    <a href={`/admin/texts/${t.id}`}>{t.title}</a>
+                    <a href={`/admin/texts/${t.id}`}>{t.title}</a> {t.published ? null : <span class="tag">Draft</span>}
                   </td>
-                  <td>{t.class_ids.length ? t.class_ids.map(className).join(', ') : <span class="muted">None</span>}</td>
-                  <td class="small">
-                    {t.within_b1 === null || t.above_b1 === null ? (
-                      <span class="muted" title="Counted the next time the text is opened">—</span>
-                    ) : (
-                      <>
-                        A1–B1 {Math.round(t.within_b1 * 100)}% · {t.above_b1} above B1
-                      </>
-                    )}
+                  <td>{t.class_ids.length ? t.class_ids.map(className).join(', ') : <span class="muted">No class yet</span>}</td>
+                  <td title={t.within_b1 === null ? 'Counted the next time someone opens the text' : undefined}>
+                    {t.within_b1 !== null && `${Math.round(t.within_b1 * 100)}%`}
                   </td>
-                  <td>{t.published ? <span class="tag tag-ok">Published</span> : <span class="tag">Draft</span>}</td>
                   <td class="muted">{formatDate(t.updated_at)}</td>
                 </tr>
               ))}
@@ -185,24 +169,3 @@ export function Dashboard() {
   );
 }
 
-/** One number at the top of the dashboard. */
-function Stat({ icon, n, label, href, alert = false }: { icon: IconName; n: number; label: string; href?: string; alert?: boolean }) {
-  const body = (
-    <>
-      <span class="stat-icon">
-        <Icon name={icon} size={20} />
-      </span>
-      <span class="stat-text">
-        <b>{n}</b>
-        <span>{label}</span>
-      </span>
-    </>
-  );
-  return href ? (
-    <a class={`stat${alert ? ' stat-alert' : ''}`} href={href}>
-      {body}
-    </a>
-  ) : (
-    <div class="stat">{body}</div>
-  );
-}

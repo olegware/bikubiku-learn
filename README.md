@@ -1,14 +1,14 @@
 # Biku Biku Learn
 
-An English reader for Japanese students. Students open a text their teacher assigned and:
+A website where Japanese students read English texts from their teacher.
 
-- **point at a word** (tap on a phone) to see its meaning in Japanese, with pronunciation, level and related Japanese words;
-- **double-click a word** (double-tap) to save it to their word list;
-- **select a sentence** to write a comment or a question for the teacher.
+- Point at a word (or tap it on a phone) to see what it means in Japanese and hear how it sounds.
+- Double-click a word to save it. Saved words come back as flashcards.
+- Select a sentence to write a comment, or ask the teacher about it. The teacher writes back in red pen.
 
-The teacher has one instructor account to create classes, add students, print login slips, upload texts and see reports.
+びくびく is how you say "nervous" in Japanese. The site is for students who feel that way about English.
 
-It runs for free on Cloudflare Pages (a `something.pages.dev` address) with a Cloudflare D1 database.
+It runs for free on Cloudflare Pages with a D1 database.
 
 ---
 
@@ -41,7 +41,7 @@ You need a free Cloudflare account and this code in a GitHub repository.
    |---|---|---|
    | `SHARED_PASSWORD` | the password all students use (if missing: `EngToolTest`) | no |
    | `INSTRUCTOR_USERNAME` | your instructor username, e.g. `teacher` | no |
-   | `INSTRUCTOR_PASSWORD` | a long password only you know | **yes — select Encrypt** |
+   | `INSTRUCTOR_PASSWORD` | a long password only you know | **yes, select Encrypt** |
 
    Then open **Deployments**, open the menu (**⋯**) on the latest deployment and choose **Retry deployment**, so the new settings are used.
 
@@ -56,89 +56,76 @@ From now on, every push to `main` on GitHub deploys a new version automatically 
 
 ### Your first lesson
 
-1. On **Classes & texts**, type a class name and click **Create class**.
-2. On the class page, paste your students' names (one per line) into **Add many students**, or type a number to make "Student 01…" slots. Every student gets a username like `maple-river-38`. (Once a class has students, these forms open from the **Add students** button above the list.)
-3. Click **Print login slips**. You get A4 pages with 10 slips each: site address, username, password, a QR code that opens the login page with the username filled in, and one line of Japanese instructions. Cut along the dashed lines.
-4. Click **New text**, paste or upload a `.txt`/`.md` file, tick the class, choose **Published**, and save.
-   Formatting: a blank line starts a new paragraph, `# ` makes a heading, `**bold**`, `*italic*`.
-5. Click **Preview as student** to see what students see. Pins and comments you make there are private to you.
+1. On **Classes and texts**, type a class name and click **Create class**. One student is fine.
+2. Paste your students' names into **Add many students**, one per line. If you don't have names yet, type a number and you get Student 01, Student 02 and so on. Every student gets a username like `maple-river-38`. Once a class has students, these boxes open from **Add students**.
+3. Click **Print login slips**. You get ten slips to an A4 page, each with the address, a username, the password and a QR code that fills in the username. Cut along the dotted lines.
+4. Click **New text**, paste your text or open a `.txt` or `.md` file, tick the class, choose **Published** and save. Leave a blank line between paragraphs. `# ` makes a heading, `**bold**` and `*italic*` work too.
+5. Click **See it as a student** to check it. Anything you save or write there stays private.
 
-### The students' first 5 minutes
+### The students' first five minutes
 
-You don't need to explain much; the app shows students what to do:
+The hamster on the login page is scared of English (びくびく). It cheers up as students get going, and it tells them on Home what to do next.
 
-- **Home** greets them and shows two things to do next: the text to read (or carry on with) and today's review. Below that, **はじめの一歩** (Getting started) lists four steps — open a text, save a word, write a comment, do a review — and ticks each one as they really do it. It disappears when all four are done (or they can close it; Settings can bring it back).
-- **The first time they open a text**, a three-step picture tour shows the three gestures (point/tap for the meaning, double-click/double-tap to save, select to comment). On phones it says "tap" instead of "point".
-- **Empty panels teach too**: the Words and Comments panels show a small picture of how to fill them.
-- **On phones** the menu is a bar at the bottom of the screen (ホーム・復習・単語帳・コメント・設定), like other apps; Help and Log out are at the top right.
+- **まずはこの4つ** is a sticky note on Home with four things to try: open a text, save a word, write a comment, do a review. Each one gets a red tick when the student has really done it. The note goes away when all four are done. Students can also close it, and bring it back from 設定.
+- The first time they open a text, three short cards show how to look up a word, save it and write a comment.
+- On phones and tablets the menu is at the bottom of the screen.
 
-A good first lesson: let them sign in with the slip, open the text you assigned, save two or three words, write one わからない comment, then press **復習** on Home together.
+For a first lesson, let them log in with the slip, open your text, save two or three words, write one わからない comment, then go back to ホーム and press **復習する** together.
 
 ### Student mode
 
-Click **Student mode** at the top right of the instructor area to use the whole app exactly as a student does: Home, the reader, My words, My comments, My readings, Settings and Help. A thin bar at the top lets you choose which class's texts to show (or all classes) and has **Back to teacher view**. Words, comments and readings you add in student mode are yours alone and never appear in reports. Drafts are not shown, because students can't see them; use **Preview as student** in the text editor for those.
+**Student mode**, at the top right of your pages, shows you the site as a student sees it. Pick one class or all of them in the yellow bar, and press **Back to teacher view** when you are done. Words and comments you add there are yours alone and never show up in reports. Drafts don't appear, because students can't see them either.
 
-### Before the lesson, and replying to students
+### Replying, and getting ready for a lesson
 
-- **Replies.** In **Reports → Questions inbox** (it opens on the questions still waiting for a reply), on a student's page, or in **Show in the text**, press **Reply** under any comment. The student sees **先生の返信 / Teacher's reply** under their comment in the text and on **My comments**, a small number next to **コメント** in their menu until they have seen it, and the reader opens on the Comments tab. You see "seen" or "not seen yet" under each reply; editing a reply shows it to the student as new again.
-- **Before the lesson** (top of each student's page; on a class with one student there is a **Before the lesson →** button). Everything the student did since your last lesson: their questions and わからない comments with the whole sentence, the words they saved (hardest first, with **Copy list** and **CSV**), and the texts they opened. Your private notes for the next lesson are saved there too. After the lesson press **Lesson done — start a new period**; the next summary starts from then (**Undo** if pressed by mistake). You can also look at the last 7 or 30 days, or everything.
-- **For bigger classes**, **Reports** shows, for a text and class, the **sentences students found hard** (marked わからない or 質問), most students first, with what each student wrote — a ready list of what to go over in class.
+- **Replying.** When students have questions for you, your front page says so. You can reply there, on a student's page, or in the text itself. The student sees your reply in red pen under their comment, the hamster tells them about it, and you can see when they have read it.
+- **Before the lesson** is at the top of each student's page. It shows what they did since your last lesson: their questions and わからない comments with the whole sentence, the words they saved (hardest first), the texts they opened and how their flashcards are going. There is a box for your own notes, which only you can see. After the lesson, press **Lesson done** and it starts again from zero. A class with one student has a link to this page on your front page.
+- **Reports** is for bigger classes. Choose a text and a class to see the words they saved most, who hasn't opened it yet, and the sentences they found hard.
 
-### Review (復習) — built-in flashcards
+### 復習 (flashcards)
 
-Every word a student saves becomes a flashcard automatically (words saved before this feature were added too). **復習 / Review** in the menu, and **今日の復習** on Home, show today's cards:
+Every word a student saves becomes a flashcard. The front has the word and the sentence they found it in. They lift the red sheet to see the answer, then pick one of four hamsters: もう一度, 難しい, 正解 or 簡単. On a computer, Space lifts the sheet and the keys 1 to 4 answer.
 
-- the front shows the word, a pronunciation button and the student's own sentence from the text; **答えを見る** shows the meaning and the full dictionary entry;
-- four buttons like Anki — **もう一度 / 難しい / 正解 / 簡単** — each showing when the card will come back (for example 1分, 10分, 3日); on a computer Space and the keys 1–4 work;
-- scheduling uses **FSRS-6**, the algorithm in current Anki, with Anki's default settings (90% target, learning steps of 1 and 10 minutes); the review day starts at 04:00 Japan time;
-- students start with **10 new words a day** and up to 100 reviews (changeable in 設定); **もう覚えた** takes a word out of review (saving it again brings it back); removing a word from 単語帳 also removes its card, keeping its history.
+The timing comes from FSRS-6, the method used in Anki, with Anki's normal settings. Students get 10 new words a day and at most 100 reviews, and can change both in 設定. A new day starts at 4 in the morning, Japan time. Each day they review puts a sunflower seed in that week's row on Home.
 
-In **Before the lesson** you see, for the period: how many cards the student answered and on how many days, how much they remembered of words they had already learned (Anki's "true retention"), how many cards are due, and the words they keep forgetting.
+In 単語帳, **赤シートで意味をかくす** covers the meanings so students can test themselves.
 
-### Reading support (learning differences)
+### Reading support
 
-Each student can change how texts look and sound, from the **読みやすさ** button above any text or in 設定. Choices are saved per student and apply at once:
+Students can change how a text looks from **読みやすさ** above it, or in 設定. Each student's choices are remembered.
 
-- **太字ガイド (bionic reading):** the first part of each word in bold. Offered because some students like it; note that a 2024 peer-reviewed study found no gain in reading speed or comprehension, so treat it as a preference.
-- **Wider letter and word spacing:** shown to reduce reading errors for children with dyslexia (Zorzi et al., PNAS 2012; Hakvoort et al. 2017).
-- **Font:** the standard serif font or a clean sans-serif (dyslexia organisations note there is no single best font, so it is a choice).
-- **Reading guide:** a soft band on the line being read (follows the mouse; on phones, the last tapped word).
-- **Background:** light, **cream** (off-white with dark navy text, suggested for visual stress) or dark.
-- **Listening:** "文を聞く" in the word popup reads the whole sentence aloud; reading-aloud speed normal or slow.
-- A fifth, larger text size; animations are reduced when the device asks for reduced motion.
+- **Wider spacing between letters and words.** This has been shown to cut reading errors for children with dyslexia (Zorzi et al., PNAS 2012; Hakvoort et al. 2017).
+- **Bold word starts (bionic reading).** Some students like it. A 2024 study found that it does not make reading faster or easier to understand, so treat it as a matter of taste.
+- **A plain font**, a **coloured band** on the line being read, and **cream or dark colours**.
+- **文を聞く** in the word popup reads the whole sentence aloud, at normal or slow speed.
 
-### Word and text levels
+### Word levels
 
-- **Words:** the dictionary popup, review cards and teacher reports show each word's CEFR-J level; the popup and cards add the 英検 equivalent from MEXT's official CEFR table (A1 3級 · A2 準2級 · B1 2級 · B2 準1級 · C1 1級; it describes the level of learners holding that grade). Help has the table and sources.
-- **Texts:** every text gets a *counted* (not estimated) word-level profile: the share of its running words at each level, the share inside the 共通テスト range (A1–B1, per 大学入試センター), and the list of words above B1 with meanings — words worth pre-teaching. Names and numbers are left out; inflections count as their base word. You see it live in the text editor; students see it folded above each text ("この文章の単語レベル", tap a word to find it); the texts list and students' Home show a short summary.
-- An *estimated* overall level for a text (CVLA method) is not included: its exact published formulas couldn't be obtained (see `docs/plan-review-and-levels.md`).
+Every word shows its CEFR level and roughly which 英検 grade that is, following the 文部科学省 table (A1 is 3級, A2 準2級, B1 2級, B2 準1級, C1 1級). 使い方 explains this to students.
 
-### My readings (texts students add themselves)
+For every text you see how many of its words are between A1 and B1, the range the 共通テスト is set at, and a list of the harder ones with their meanings. Students can open the same list above the text. Names and numbers are not counted.
 
-On Home, students have a **自分の文章 / My readings** section with **文章を追加 / Add a reading**. They can:
+There is no single "level" for a whole text. The published method for that (CVLA) is not available to us; see `docs/plan-review-and-levels.md`.
 
-- **scan photos** of a textbook page or handout (several pages at once). Each photo is shown first: they turn it the right way up if needed (phones often save photos of a page lying flat upside down or sideways) and draw a box around the text they want, so headings, page numbers or the facing page stay out. The text is read on their own phone or computer, the photo is never uploaded, and they check and fix the text before saving;
-- **paste text**, or open a `.txt` file.
+### Texts students add themselves
 
-The student types the title themselves (for example 教科書 Unit 3 p.24); it is required.
+With **英文を追加** on Home, students can photograph a page from a textbook or handout, turn it the right way up, draw around the part they want and read it here with the dictionary. The photo is read on their own phone and never sent anywhere. They can also paste text or open a `.txt` file. It sometimes misreads letters, so they check the text before saving.
 
-A reading works like one of your texts: dictionary, saved words and comments. You can see each student's readings on their student page (**Own reading**, with **Open reading**), the **Own readings** count on the class page, and 質問 questions on them in the Questions inbox. Only the student can edit or delete a reading. Deleting a student also deletes their readings. Each student can keep up to 300 readings.
-
-Scanning works best with one page per photo, good light, and the camera straight above the page. The first scan downloads the reading engine (about 7 MB) once; after that it is cached.
+You can read the texts they add on their student page, and the site tells them so. These texts stay out of your own list and out of reports. Clean printed text works best. The first scan downloads about 7 MB, once. Each student can keep up to 300 texts.
 
 ### Changing passwords
 
-- **Shared student password:** change `SHARED_PASSWORD` in **Settings → Variables and Secrets**, then **Retry deployment**. Students use the new password from then on; reprint the slips (old slips show the old password). Students who are already signed in stay signed in.
-- **Instructor password or username:** change `INSTRUCTOR_PASSWORD` / `INSTRUCTOR_USERNAME` the same way and redeploy. The shared student password can never open the instructor account.
-- **One student lost their slip or someone else knows their username:** on the class page click **Manage → Issue new username**. The old username stops working at once; their words and comments are kept.
+- **The students' shared password:** change `SHARED_PASSWORD` in **Settings > Variables and Secrets**, then **Retry deployment**. Print new slips afterwards. Students who are already logged in stay logged in.
+- **Your password:** change `INSTRUCTOR_PASSWORD` the same way. The students' password never opens your pages.
+- **A student lost their slip, or someone else knows their username:** on the class page click **Manage**, then **New username**. The old one stops working straight away. Their words and comments stay.
 
 ### Good to know
 
-- **Free tier.** Cloudflare's free plan allows about 5 million database reads and 100,000 writes per day. A class of 40 reading every day uses a small part of that. If a daily limit is ever reached, students see a short message in Japanese and English and everything works again the next day.
-- **Many failed logins.** After 10 wrong passwords from the same internet address in 10 minutes, that address waits 10 minutes. A whole school often shares one address, so if a class gets locked out while learning to sign in, add the variable `LOGIN_MAX_FAILURES` with a bigger number such as `50` and redeploy.
-- **Disabling vs deleting.** *Disable* stops a student signing in but keeps their data. *Delete* removes their account, words, comments and reading progress; the confirmation tells you how many items will be lost.
-- **Editing a text after students used it.** Pins and comments follow your edits. If you delete the words a comment was on, the comment is kept and shown to the student at the bottom of their panel as 外れたコメント (detached).
-- **Comments.** Students only see their own comments and your replies to them. You see all of them: questions tagged 質問 appear in **Reports → Questions inbox**, and **Show in the text** opens the student's view of that spot, where you can also reply.
+- Students see only their own comments and your replies. You see all of them.
+- If you change a text after students have used it, their words and comments move with your changes. If you delete the words around one, the student still finds it in a list at the side.
+- **Disable** stops a student from logging in and keeps everything. **Delete** removes their words, comments and texts for good, and tells you how much first.
+- After ten wrong passwords from one internet connection in ten minutes, that connection has to wait ten minutes. A school often shares one connection. If a class gets locked out, add a variable `LOGIN_MAX_FAILURES` with a bigger number such as `50` and redeploy.
+- Cloudflare's free plan is far more than a few classes need. If the daily limit is ever reached, a message says so and everything works again the next day (at 9:00 in the morning, Japan time).
 
 ---
 
@@ -156,7 +143,7 @@ npm run seed                       # (in a second terminal) one class, 3 student
 `npm run seed` prints the three student usernames. Sign in at <http://localhost:8788/login>.
 
 For screenshots or a demo with realistic data (a 1-on-1 class, a class of five, saved words, comments and a reply), start the separate test server `bikubiku-design` from `.claude/launch.json` (port 8797, its own database and made-up logins `design-teacher` / `design-teacher-pw`, students use `design-shared-pw`) and run `npm run seed:demo`.
-The local database lives in `.wrangler/` — delete that folder to start from scratch.
+The local database lives in `.wrangler/`. Delete that folder to start from scratch.
 
 For UI work with hot reload, keep `npm run dev` running and also run `npm run dev:ui` (Vite on port 5173, forwarding `/api` to 8788).
 
@@ -223,11 +210,15 @@ shared/                      text format parser and anchoring (used by server an
 src/                         Preact app: reader/, admin/, pages/, dict/ (lookup library)
 public/dict/                 generated dictionary
 public/ocr/                  photo-to-text engine, copied from node_modules at build time (git-ignored)
-scripts/                     dictionary build, OCR copy, seed, migrations
+public/fonts/                Zen Maru Gothic and Klee One, copied from node_modules at build time (git-ignored)
+public/illust/               illustrations from いらすとや (see below)
+scripts/                     dictionary build, OCR and font copy, seed, migrations
 tests/                       Vitest unit + API tests       e2e/  Playwright tests
 ```
 
-Design decisions made while building are listed at the end of [SPEC.md](SPEC.md).
+The look and the writing are described in [docs/design.md](docs/design.md). Other decisions are at the end of [SPEC.md](SPEC.md).
+
+The pictures are by [いらすとや](https://www.irasutoya.com/) and are used under its [terms](https://www.irasutoya.com/p/terms.html). They are not covered by this project's licence. If you want to use them, get them from the original site.
 
 ---
 

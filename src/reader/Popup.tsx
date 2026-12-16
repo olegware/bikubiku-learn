@@ -32,31 +32,30 @@ export function Popup({
   onSpeakSentence?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; above: boolean } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; above: boolean; maxHeight?: number } | null>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
+    el.style.maxHeight = '';
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const r = state.rect;
     let left = r.left;
     left = Math.max(MARGIN, Math.min(left, vw - w - MARGIN));
-    const below = r.bottom + GAP;
-    const fitsBelow = below + h <= vh - MARGIN;
-    const fitsAbove = r.top - GAP - h >= MARGIN;
-    let top: number;
-    let above = false;
-    if (fitsBelow || !fitsAbove) {
-      top = below;
-      if (!fitsBelow) top = Math.max(MARGIN, vh - MARGIN - h); // never off-screen
-    } else {
-      top = r.top - GAP - h;
-      above = true;
-    }
-    setPos({ left: left + window.scrollX, top: top + window.scrollY, above });
+    // The card never covers its word, or the second tap of a double-tap would
+    // land on the card. If it fits on neither side it goes where there is more
+    // room and scrolls. On phones the words sheet takes the bottom of the screen.
+    const sheet = window.matchMedia('(max-width: 899px)').matches ? (document.querySelector('.panel-tabs')?.clientHeight ?? 0) : 0;
+    const ceiling = document.querySelector('.reader-toolbar')?.getBoundingClientRect().bottom ?? 0;
+    const roomBelow = vh - sheet - MARGIN - (r.bottom + GAP);
+    const roomAbove = r.top - GAP - ceiling - MARGIN;
+    const above = h > roomBelow && roomAbove > roomBelow;
+    const room = Math.max(120, above ? roomAbove : roomBelow);
+    const top = above ? r.top - GAP - Math.min(h, room) : r.bottom + GAP;
+    setPos({ left: left + window.scrollX, top: top + window.scrollY, above, maxHeight: h > room ? room : undefined });
   }, [state]);
 
   const res = state.result;
@@ -65,8 +64,8 @@ export function Popup({
       ref={ref}
       class={`popup${pos?.above ? ' popup-above' : ''}`}
       role="dialog"
-      aria-label="辞書 / Dictionary"
-      style={pos ? { left: `${pos.left}px`, top: `${pos.top}px` } : { left: '-9999px', top: '0px' }}
+      aria-label="辞書"
+      style={pos ? { left: `${pos.left}px`, top: `${pos.top}px`, maxHeight: pos.maxHeight ? `${pos.maxHeight}px` : undefined } : { left: '-9999px', top: '0px' }}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >
@@ -78,12 +77,12 @@ export function Popup({
           <span class="popup-comment-body">{c.body}</span>
           {c.replies && c.replies.length > 0 && (
             <span class="popup-comment-reply">
-              先生の返信: {c.replies[c.replies.length - 1].body}
+              先生より：{c.replies[c.replies.length - 1].body}
             </span>
           )}
         </button>
       ))}
-      {!res && <div class="popup-loading">読み込み中… <span class="en">Loading…</span></div>}
+      {!res && <div class="popup-loading">読み込んでいます…</div>}
       {res?.note && (
         <div class="popup-note" lang="ja">
           {res.note.surface} = {res.note.expansion}
@@ -92,12 +91,12 @@ export function Popup({
       )}
       {res?.hint === 'proper' && (
         <div class="popup-hint" lang="ja">
-          固有名詞（人名・地名など）かもしれません
+          人や場所の名前かもしれません
         </div>
       )}
       {res?.hint === 'notfound' && (
         <div class="popup-hint" lang="ja">
-          辞書に見つかりません
+          この辞書にはのっていません
         </div>
       )}
       {res && res.entries.length === 0 && <DictLinks word={res.surface} />}
@@ -113,7 +112,7 @@ export function Popup({
             <button
               type="button"
               class="popup-sentence"
-              title="この文を読み上げる / Read this sentence aloud"
+              title="Read this sentence aloud"
               onClick={(e) => {
                 e.stopPropagation();
                 onSpeakSentence();

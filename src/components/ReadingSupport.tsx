@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
-import { L } from './Bi';
+import { J, L } from './Bi';
+import { T } from '../i18n';
 import { FONT_SIZES, getSettings, onSettings, updateSettings, type Settings, type Theme } from '../settings';
 
 /**
@@ -15,8 +16,8 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
   return (
     <div class={`reading-support${compact ? ' compact' : ''}`}>
       {!compact && (
-        <p class="muted small">
-          <L k="readingSupportHelp" />
+        <p class="muted">
+          <J k="readingSupportHelp" />
         </p>
       )}
       {compact && (
@@ -29,7 +30,7 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を小さく / Smaller text"
+              aria-label="文字を小さく" title="Smaller text"
               disabled={s.fontSize <= 0}
               onClick={() => set({ fontSize: s.fontSize - 1 })}
             >
@@ -38,7 +39,7 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を大きく / Larger text"
+              aria-label="文字を大きく" title="Larger text"
               disabled={s.fontSize >= FONT_SIZES.length - 1}
               onClick={() => set({ fontSize: s.fontSize + 1 })}
             >
@@ -69,11 +70,11 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="readFont" />
         </span>
-        <div class="seg" role="radiogroup" aria-label="文字の形 / Font">
+        <div class="seg" role="radiogroup" aria-label={T.readFont.ja}>
           {(['serif', 'sans'] as const).map((f) => (
             <label key={f} class={`seg-opt font-opt-${f}${s.readFont === f ? ' selected' : ''}`}>
               <input type="radio" name={`font-${compact ? 'c' : 'p'}`} checked={s.readFont === f} onChange={() => set({ readFont: f })} />
-              <L k={f === 'serif' ? 'fontSerif' : 'fontSans'} />
+              <J k={f === 'serif' ? 'fontSerif' : 'fontSans'} />
             </label>
           ))}
         </div>
@@ -83,11 +84,11 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="theme" />
         </span>
-        <div class="seg" role="radiogroup" aria-label="画面の色 / Theme">
+        <div class="seg" role="radiogroup" aria-label={T.theme.ja}>
           {(['light', 'cream', 'dark'] as Theme[]).map((t) => (
             <label key={t} class={`seg-opt${s.theme === t ? ' selected' : ''}`}>
               <input type="radio" name={`theme-${compact ? 'c' : 'p'}`} checked={s.theme === t} onChange={() => set({ theme: t })} />
-              <L k={t === 'light' ? 'themeLight' : t === 'cream' ? 'themeCream' : 'themeDark'} />
+              <J k={t === 'light' ? 'themeLight' : t === 'cream' ? 'themeCream' : 'themeDark'} />
             </label>
           ))}
         </div>
@@ -97,11 +98,11 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="speechRate" />
         </span>
-        <div class="seg" role="radiogroup" aria-label="読み上げの速さ / Reading-aloud speed">
+        <div class="seg" role="radiogroup" aria-label={T.speechRate.ja}>
           {(['normal', 'slow'] as const).map((r) => (
             <label key={r} class={`seg-opt${s.speechRate === r ? ' selected' : ''}`}>
               <input type="radio" name={`rate-${compact ? 'c' : 'p'}`} checked={s.speechRate === r} onChange={() => set({ speechRate: r })} />
-              <L k={r === 'normal' ? 'speechNormal' : 'speechSlow'} />
+              <J k={r === 'normal' ? 'speechNormal' : 'speechSlow'} />
             </label>
           ))}
         </div>
