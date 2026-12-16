@@ -448,6 +448,16 @@ function ReaderView({
     sel?.removeAllRanges();
   }
 
+  // near the bottom of the window the comment box would open partly off screen
+  const draftRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = draftRef.current;
+    if (!draft || !el || getComputedStyle(el).position === 'fixed') return;
+    const hidden = el.getBoundingClientRect().bottom + 16 - window.innerHeight;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (hidden > 0) window.scrollBy({ top: hidden, behavior: still ? 'auto' : 'smooth' });
+  }, [draft]);
+
   function saveDraft(body: string, tag: string) {
     if (!draft) return;
     const now = Date.now();
@@ -552,7 +562,8 @@ function ReaderView({
     if (e.pointerType !== 'touch') {
       mouseDown.current = true;
       setCommentBtn(null);
-      if (popupRef.current) closePopup();
+      // also when it is not open yet: it would open in the middle of a selection
+      closePopup();
     }
   }
 
@@ -897,7 +908,7 @@ function ReaderView({
       )}
 
       {draft && (
-        <div class="comment-draft" style={{ left: `${draft.left}px`, top: `${draft.top}px` }}>
+        <div ref={draftRef} class="comment-draft" style={{ left: `${draft.left}px`, top: `${draft.top}px` }}>
           <CommentForm quote={plain.slice(draft.start, draft.end)} onSave={saveDraft} onCancel={() => setDraft(null)} />
         </div>
       )}

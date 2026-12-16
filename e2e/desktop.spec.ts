@@ -85,6 +85,26 @@ test.describe('reader on desktop', () => {
     await expect(page.locator('.comment-card.active .comment-body')).toContainText('お昼の場面');
   });
 
+  test('no popup opens while selecting, and the comment box is never cut off', async ({ page }) => {
+    const para = page.locator('.blk-p', { hasText: 'At noon' });
+    // put the paragraph near the bottom of the window
+    await para.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight + 60));
+    const a = (await para.locator('.w').first().boundingBox())!;
+    const b = (await para.locator('.w').nth(4).boundingBox())!;
+    // press at once, before the popup's 120 ms are over, then take time over the selection
+    await page.mouse.move(a.x + 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 1, b.y + b.height / 2, { steps: 4 });
+    await page.waitForTimeout(400);
+    await expect(page.locator('.popup')).toHaveCount(0);
+    await page.mouse.up();
+    await page.locator('.comment-btn').click();
+    const box = page.locator('.comment-draft');
+    await expect(box).toBeVisible();
+    await expect.poll(async () => { const r = (await box.boundingBox())!; return r.y + r.height; }).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await page.keyboard.press('Escape');
+  });
+
   test('hover toggle and shortcut', async ({ page }) => {
     await page.keyboard.press('h');
     await expect(page.locator('.toggle')).toHaveAttribute('aria-pressed', 'false');
