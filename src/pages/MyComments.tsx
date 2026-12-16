@@ -3,8 +3,9 @@ import { get } from '../api';
 import { J, jp, L } from '../components/Bi';
 import { Empty, ErrorBox, Loading, PageHead } from '../components/Status';
 import { isTouch } from '../device';
-import { formatDate } from '../format';
-import { TAG_LABEL } from '../reader/tags';
+import { tx } from '../lang';
+import { formatDay } from '../format';
+import { tagLabel } from '../reader/tags';
 import type { Reply } from '../reader/types';
 import { StudentReplies } from '../components/Replies';
 import { refreshUnread } from '../unread';
@@ -54,12 +55,12 @@ export function MyComments() {
         )}
         {rows && rows.length > 0 && (
           <div class="filters">
-            <select value={tag} onChange={(e) => setTag((e.target as HTMLSelectElement).value)} aria-label="種類">
-              <option value="all">すべて</option>
-              <option value="question">先生に質問</option>
-              <option value="unclear">わからない</option>
-              <option value="memo">メモ</option>
-              <option value="">そのほか</option>
+            <select value={tag} onChange={(e) => setTag((e.target as HTMLSelectElement).value)} aria-label={tx('種類', 'Kind')}>
+              <option value="all">{tx('すべて', 'All')}</option>
+              <option value="question">{tagLabel('question')}</option>
+              <option value="unclear">{tagLabel('unclear')}</option>
+              <option value="memo">{tagLabel('memo')}</option>
+              <option value="">{tx('そのほか', 'Others')}</option>
             </select>
           </div>
         )}
@@ -80,14 +81,14 @@ export function MyComments() {
                 <blockquote lang="en">{c.quote.length > 160 ? `${c.quote.slice(0, 160)}…` : c.quote}</blockquote>
               </a>
               <p class="comment-body" lang="ja">
-                {c.tag && <span class={`tag-badge tag-${c.tag}`}>{TAG_LABEL[c.tag]}</span>}
+                {c.tag && <span class={`tag-badge tag-${c.tag}`}>{tagLabel(c.tag)}</span>}
                 {jp(c.body)}
               </p>
               <StudentReplies replies={c.replies} />
               <p class="comment-meta">
                 <span lang="en">{c.text_title}</span>
-                <span>{formatDate(c.updated_at || c.created_at)}</span>
-                {c.detached ? <span lang="ja">場所がわからなくなったコメント</span> : null}
+                <span>{formatDay(c.updated_at || c.created_at)}</span>
+                {c.detached ? <J k="detachedComments" /> : null}
               </p>
             </li>
           ))}

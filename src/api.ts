@@ -1,3 +1,10 @@
+import { english } from './lang';
+/** Server messages are "Japanese\nEnglish"; in all-English mode only the English is shown. */
+const inLang = (message: string): string => {
+  const en = message.split('\n')[1];
+  return english() && en ? en : message;
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -29,7 +36,7 @@ export async function api<T = unknown>(method: Method, path: string, body?: unkn
       keepalive: opts.keepalive,
     });
   } catch {
-    throw new ApiError(0, 'offline', 'インターネットにつながっていないようです。\nYou seem to be offline.');
+    throw new ApiError(0, 'offline', inLang('インターネットにつながっていないようです。\nYou seem to be offline.'));
   }
   let data: Record<string, unknown> = {};
   try {
@@ -39,7 +46,7 @@ export async function api<T = unknown>(method: Method, path: string, body?: unkn
   }
   if (!res.ok) {
     const code = String(data.error ?? 'error');
-    const message = String(data.message ?? res.statusText);
+    const message = inLang(String(data.message ?? res.statusText));
     if (res.status === 401 && code === 'unauthorized' && onUnauthorized) onUnauthorized();
     if (code === 'db_limit' && onLimit) onLimit(message);
     throw new ApiError(res.status, code, message);

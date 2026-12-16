@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { del, get } from '../api';
-import { J, jp, L } from '../components/Bi';
+import { J, jp, L, Say } from '../components/Bi';
+import { tx } from '../lang';
 import { Empty, ErrorBox, Loading, PageHead } from '../components/Status';
 import { downloadCsv } from '../format';
 import { Level } from '../reader/EntryView';
@@ -88,14 +89,14 @@ export function MyWords() {
         {rows && rows.length > 0 && (
           <>
             <div class="filters">
-              <select value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as typeof sort)} aria-label="並び順">
-                <option value="date">新しい順</option>
-                <option value="alpha">ABC順</option>
-                <option value="level">やさしい順</option>
+              <select value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as typeof sort)} aria-label={tx('並び順', 'Order')}>
+                <option value="date">{tx('新しい順', 'Newest first')}</option>
+                <option value="alpha">{tx('ABC順', 'A to Z')}</option>
+                <option value="level">{tx('やさしい順', 'Easiest first')}</option>
               </select>
               {texts.length > 1 && (
-                <select value={textId} onChange={(e) => setTextId(Number((e.target as HTMLSelectElement).value))} aria-label="英文でしぼる">
-                  <option value={0}>すべての英文</option>
+                <select value={textId} onChange={(e) => setTextId(Number((e.target as HTMLSelectElement).value))} aria-label={tx('英文でしぼる', 'From which text')}>
+                  <option value={0}>{tx('すべての英文', 'All texts')}</option>
                   {texts.map(([id, title]) => (
                     <option key={id} value={id}>
                       {title}
@@ -123,7 +124,7 @@ export function MyWords() {
                       {r.lemma}
                     </span>
                     {canSpeak() && (
-                      <button type="button" class="icon-btn" aria-label={`${r.lemma} の発音`} onClick={() => speak(r.lemma)}>
+                      <button type="button" class="icon-btn" aria-label={tx(`${r.lemma} の発音`, `Hear ${r.lemma}`)} onClick={() => speak(r.lemma)}>
                         <SpeakerIcon />
                       </button>
                     )}
@@ -131,14 +132,14 @@ export function MyWords() {
                   </div>
                   <div class="word-right">
                     {sheet && !peeked.has(r.id) ? (
-                      <button type="button" class="word-sheet" onClick={() => setPeeked(new Set(peeked).add(r.id))} aria-label={`${r.lemma} の意味を見る`}>
+                      <button type="button" class="word-sheet" onClick={() => setPeeked(new Set(peeked).add(r.id))} aria-label={tx(`${r.lemma} の意味を見る`, `Show what ${r.lemma} means`)}>
                         <span class="word-ja" lang="ja" aria-hidden="true">
                           {r.meaning || ' '}
                         </span>
                       </button>
                     ) : (
                       <span class="word-ja" lang="ja">
-                        {r.meaning ? jp(r.meaning) : '（辞書にありません）'}
+                        {r.meaning ? jp(r.meaning) : tx('（辞書にありません）', '(not in the dictionary)')}
                       </span>
                     )}
                     {r.sentence && (
@@ -150,7 +151,7 @@ export function MyWords() {
                       <a href={`/read/${r.text_id}`} lang="en">
                         {r.text_title}
                       </a>
-                      {r.detached ? <span lang="ja">場所がわからなくなった単語</span> : null}
+                      {r.detached ? <J k="detachedPins" /> : null}
                       <button type="button" class="link-btn" onClick={() => unpin(r)}>
                         <J k="unpin" />
                       </button>
@@ -159,8 +160,8 @@ export function MyWords() {
                 </li>
               ))}
             </ul>
-            <p class="word-foot" lang="ja">
-              ぜんぶで{shown.length}語。QuizletやAnkiでも使えます。{' '}
+            <p class="word-foot">
+              <Say ja={`ぜんぶで${shown.length}語。QuizletやAnkiでも使えます。`} en={`${shown.length} word${shown.length === 1 ? '' : 's'}. You can use them in Quizlet or Anki too.`} />{' '}
               <button type="button" class="link-btn" onClick={exportCsv} disabled={shown.length === 0}>
                 <J k="exportCsv" />
               </button>

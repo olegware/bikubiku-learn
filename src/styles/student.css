@@ -1,6 +1,6 @@
 /* Student pages: sign-in, Home, review, word list, comments, settings, help, adding texts. */
 
-/* ---------- sign-in: a classroom, with a hamster who is scared of English ---------- */
+/* ---------- sign-in: a corrected worksheet above a classroom ---------- */
 
 .login-page {
   display: flex;
@@ -9,43 +9,80 @@
   min-height: 100svh;
   background: var(--sky);
 }
+.login-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 28px 32px 0;
+}
+.login-top .wordmark {
+  font-size: 28px;
+}
 .login-in {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 384px;
+  grid-template-columns: minmax(0, 1fr) 330px;
   align-items: center;
-  gap: 56px;
+  gap: 72px;
   width: 100%;
-  max-width: 980px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 40px 32px 32px;
+  padding: 24px 32px 40px;
 }
-.login-hello h1 {
-  margin-bottom: 26px;
+.headline {
+  display: block;
+  width: 100%;
+  overflow: visible;
 }
-.login-hello .wordmark {
-  font-size: 30px;
+.headline-paper {
+  fill: #fff;
 }
-.login-catch {
-  margin: 0 0 14px;
-  font-size: 44px;
-  font-weight: 900;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
+.headline-under {
+  fill: #a3cbde;
+}
+.headline-print {
+  fill: #38302b;
+}
+.headline-pen {
+  fill: #d63a2e;
+  mix-blend-mode: multiply;
+}
+.headline mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: pen linear backwards;
+}
+@keyframes pen {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  2% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+:root[data-theme='dark'] .headline-under {
+  fill: #16262f;
+}
+:root[data-theme='cream'] .headline-under {
+  fill: #d9c694;
 }
 .login-lead {
-  margin: 0 0 6px;
+  margin: 26px 0 0;
+}
+.login-lead .ja {
   font-size: 18px;
-}
-.login-hello .en {
-  max-width: 400px;
-  margin: 0;
-  font-size: 14px;
-}
-.login-form {
-  padding: 28px 28px 24px;
-  border-radius: 14px;
-  background: var(--bubble);
 }
 .login-hint {
   margin: 0;
@@ -60,25 +97,11 @@
 .classroom-row {
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  gap: 26px;
-  max-width: 1120px;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 0 24px;
-}
-.classroom-ham {
-  position: relative;
-  margin-right: 78px;
-}
-.classroom-ham .bubble {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 44%;
-  width: max-content;
-  padding: 8px 18px;
-}
-.classroom-ham .bubble::after {
-  left: 12px;
+  padding: 0 32px;
 }
 .classroom-foot {
   margin: 0;
@@ -94,71 +117,58 @@
 }
 @media (max-width: 860px) {
   .login-in {
-    grid-template-columns: minmax(0, 400px);
+    grid-template-columns: minmax(0, 440px);
     justify-content: center;
     align-content: start;
-    gap: 22px;
-    padding: 26px 20px 64px;
+    gap: 26px;
+    padding: 14px 20px 36px;
   }
-  .login-hello h1 {
-    margin-bottom: 14px;
+  .login-top {
+    max-width: 480px;
+    padding: 20px 20px 0;
   }
-  .login-hello .wordmark {
-    font-size: 24px;
+  .login-top .wordmark {
+    font-size: 23px;
   }
-  .login-catch {
-    margin-bottom: 8px;
-    font-size: 27px;
+  .login-top .lang-switch {
+    gap: 14px;
   }
   .login-lead {
-    font-size: 15px;
+    margin-top: 14px;
   }
-  .login-hello .en {
-    font-size: 13px;
+  .login-lead .ja {
+    font-size: 15px;
   }
   .login-form {
-    gap: 14px;
-    padding: 20px 20px 18px;
+    gap: 16px;
   }
   .classroom-row {
-    gap: 10px;
-    padding: 0 12px;
-  }
-  .classroom-ham {
-    margin-right: 44px;
-  }
-  .classroom-ham .pic {
-    width: auto;
-    height: 116px;
-  }
-  .classroom-ham .bubble {
-    left: 36%;
-    padding: 6px 14px;
-  }
-  .classroom-ham .bubble > p {
-    font-size: 15px;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 14px;
   }
   .mate {
     width: auto;
-    height: 112px;
+    height: 108px;
   }
   .mate-3 {
-    height: 124px;
+    height: 120px;
   }
 }
 @media (max-width: 560px) {
-  .mate-2,
   .mate-4 {
     display: none;
   }
 }
 @media (max-width: 374px) {
-  .classroom-ham {
-    margin-right: 12px;
+  .login-top .wordmark {
+    font-size: 19px;
   }
-  .classroom-ham .pic,
+  .login-top .lang-switch button {
+    font-size: 13px;
+  }
   .mate {
-    height: 92px;
+    height: 90px;
   }
 }
 
@@ -269,10 +279,11 @@
   line-height: 1.5;
 }
 .text-item-notes {
+  display: -webkit-box;
   overflow: hidden;
   font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .text-item-meta {
   display: flex;
@@ -469,7 +480,7 @@ body:has(.review-page) .topbar {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 22px;
+  margin-bottom: 34px;
 }
 .review-count b {
   font-size: 22px;
@@ -481,21 +492,8 @@ body:has(.review-page) .topbar {
   gap: 12px;
 }
 .review-card {
-  min-height: 300px;
-  padding: 26px 28px 26px 64px;
-}
-.review-card::before {
-  top: 19px;
-  left: 19px;
-  width: 20px;
-  height: 20px;
-}
-.review-card::after {
-  top: -18px;
-  left: -18px;
-  width: 52px;
-  height: 52px;
-  border-width: 5px;
+  --card-hole: var(--sky);
+  padding: 36px 40px 34px 44px;
 }
 .review-word-row {
   display: flex;
@@ -519,23 +517,40 @@ body:has(.review-page) .topbar {
   padding: 0 2px;
   background: var(--hl-pin);
 }
-/* the red sheet (赤シート) laid over the answer */
+/* the red sheet (赤シート) laid over the answer, with one corner coming up like the sticky note */
 .review-show {
+  position: relative;
   display: block;
-  width: calc(100% + 44px);
-  margin: 26px -30px 4px -14px;
-  padding: 42px 16px;
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 40px 16px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 4px 4px 0 4px;
   background: var(--red-sheet);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
   color: #fff;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   cursor: pointer;
-  transform: rotate(-0.7deg);
+  transition: clip-path 0.15s;
+}
+.review-show::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px 0 0;
+  background: var(--red-sheet-back);
+  transition: width 0.15s, height 0.15s;
 }
 .review-show:hover {
-  transform: rotate(-0.7deg) translateY(-3px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%);
+}
+.review-show:hover::after {
+  width: 44px;
+  height: 44px;
 }
 .review-back {
   margin-top: 20px;
@@ -549,11 +564,20 @@ body:has(.review-page) .topbar {
   font-weight: 700;
   line-height: 1.4;
 }
+.review-ask {
+  margin: 20px 0 10px;
+  font-weight: 700;
+}
 .review-grades {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin: 22px 0 12px;
+  margin: 0 0 12px;
+}
+.review-entry {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px dotted var(--border);
 }
 .grade {
   display: flex;
@@ -581,11 +605,6 @@ body:has(.review-page) .topbar {
 .grade-wait {
   color: var(--muted);
   font-size: 13px;
-}
-.review-help {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 14px;
 }
 .review-done {
   overflow-x: clip; /* the stamp comes down from larger than the screen */
@@ -622,32 +641,13 @@ body:has(.review-page) .topbar {
 }
 @media (max-width: 560px) {
   .review-card {
-    padding: 20px 18px 20px 50px;
-  }
-  .review-card::before {
-    top: 15px;
-    left: 15px;
-    width: 17px;
-    height: 17px;
-  }
-  .review-card::after {
-    top: -13px;
-    left: -13px;
-    width: 42px;
-    height: 42px;
+    padding: 34px 22px 24px;
   }
   .review-word {
     font-size: 31px;
   }
   .review-sentence {
     font-size: 18px;
-  }
-  .review-show {
-    width: calc(100% + 40px);
-    margin: 22px -28px 4px -12px;
-  }
-  .review-back {
-    margin-left: -30px;
   }
   .review-grades {
     gap: 6px;
@@ -723,7 +723,7 @@ body:has(.review-page) .topbar {
 }
 .word-sheet {
   display: block;
-  width: 100%;
+  width: min(100%, 250px);
   min-height: 32px;
   padding: 0 10px;
   border: 0;
@@ -775,6 +775,9 @@ body:has(.review-page) .topbar {
   .word-en {
     flex-basis: 100%;
     font-size: 17px;
+  }
+  .word-left .icon-btn {
+    margin-left: -9px;
   }
   .word-right {
     padding: 12px 0 10px 12px;
@@ -892,7 +895,8 @@ body:has(.review-page) .topbar {
   align-items: flex-start;
   margin: 12px 0;
 }
-.check input {
+.settings .check input,
+.reading-support .check input {
   margin-top: 1px;
 }
 .setting-sample {
@@ -944,14 +948,28 @@ body:has(.review-page) .topbar {
   align-items: flex-start;
 }
 .support-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 138px 1fr;
   align-items: center;
-  gap: 6px 14px;
+  gap: 6px 12px;
 }
 .support-label {
-  min-width: 116px;
   font-weight: 700;
+}
+@media (max-width: 560px) {
+  .support-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .support-label .bi {
+    display: inline;
+  }
+  .support-label .en {
+    margin-left: 0.3em;
+  }
+  .support-row:has(.font-btn) {
+    grid-template-columns: 1fr auto;
+  }
 }
 /* wider letter and word spacing (Zorzi et al. 2012: fewer errors for dyslexic readers) */
 .wide-spacing .text,
@@ -1023,6 +1041,7 @@ body:has(.topbar) .credits-brand {
 .credit p {
   margin: 2px 0;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 .credit-note {
   color: var(--muted);

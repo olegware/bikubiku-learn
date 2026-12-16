@@ -1,8 +1,11 @@
-import { put } from './api';
+import { api } from './api';
+import { lang, langSaved, type Lang } from './lang';
 
 export type Theme = 'light' | 'cream' | 'dark';
 
 export interface Settings {
+  /** Interface language, when the student has chosen one (see lang.ts). */
+  lang?: Lang;
   fontSize: number; // 0..4
   lineSpacing: number; // 0..2
   theme: Theme;
@@ -56,6 +59,7 @@ export const LINE_SPACINGS = [1.55, 1.8, 2.1];
 let current: Settings = { ...DEFAULT_SETTINGS };
 const listeners = new Set<(s: Settings) => void>();
 let saveTimer: number | undefined;
+let unsaved = false;
 
 export function getSettings(): Settings {
   return current;
@@ -73,14 +77,26 @@ export function updateSettings(patch: Partial<Settings>): Settings {
   current = { ...current, ...patch };
   applySettings(current);
   listeners.forEach((l) => l(current));
+  unsaved = true;
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    put('/me/settings', { settings: current }).catch(() => {
-      /* settings are not critical; next change retries */
-    });
-  }, 400);
+  saveTimer = window.setTimeout(saveSettings, 400);
   return current;
 }
+
+/** Save what has changed now: after a short pause, when leaving the page, and before logging out. */
+export async function saveSettings(): Promise<void> {
+  clearTimeout(saveTimer);
+  if (!unsaved) return;
+  unsaved = false;
+  const sent = current;
+  try {
+    await api('PUT', '/me/settings', { settings: sent }, { keepalive: true });
+    if (sent.lang === lang()) langSaved();
+  } catch {
+    /* settings are not critical; the next change sends them again */
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => void saveSettings());
 
 export function onSettings(l: (s: Settings) => void): () => void {
   listeners.add(l);

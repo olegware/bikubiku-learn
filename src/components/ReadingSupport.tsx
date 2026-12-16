@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { J, L } from './Bi';
-import { T } from '../i18n';
+import { t } from '../i18n';
 import { FONT_SIZES, getSettings, onSettings, updateSettings, type Settings, type Theme } from '../settings';
+import { tx } from '../lang';
 
 /**
  * Reading-support options for students with learning differences (dyslexia,
@@ -30,7 +31,8 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を小さく" title="Smaller text"
+              aria-label={tx('文字を小さく', 'Smaller text')}
+              title="Smaller text"
               disabled={s.fontSize <= 0}
               onClick={() => set({ fontSize: s.fontSize - 1 })}
             >
@@ -39,7 +41,8 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を大きく" title="Larger text"
+              aria-label={tx('文字を大きく', 'Larger text')}
+              title="Larger text"
               disabled={s.fontSize >= FONT_SIZES.length - 1}
               onClick={() => set({ fontSize: s.fontSize + 1 })}
             >
@@ -70,7 +73,7 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="readFont" />
         </span>
-        <div class="seg" role="radiogroup" aria-label={T.readFont.ja}>
+        <div class="seg" role="radiogroup" aria-label={t('readFont')}>
           {(['serif', 'sans'] as const).map((f) => (
             <label key={f} class={`seg-opt font-opt-${f}${s.readFont === f ? ' selected' : ''}`}>
               <input type="radio" name={`font-${compact ? 'c' : 'p'}`} checked={s.readFont === f} onChange={() => set({ readFont: f })} />
@@ -84,7 +87,7 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="theme" />
         </span>
-        <div class="seg" role="radiogroup" aria-label={T.theme.ja}>
+        <div class="seg" role="radiogroup" aria-label={t('theme')}>
           {(['light', 'cream', 'dark'] as Theme[]).map((t) => (
             <label key={t} class={`seg-opt${s.theme === t ? ' selected' : ''}`}>
               <input type="radio" name={`theme-${compact ? 'c' : 'p'}`} checked={s.theme === t} onChange={() => set({ theme: t })} />
@@ -98,7 +101,7 @@ export function ReadingSupport({ compact = false }: { compact?: boolean }) {
         <span class="support-label">
           <L k="speechRate" />
         </span>
-        <div class="seg" role="radiogroup" aria-label={T.speechRate.ja}>
+        <div class="seg" role="radiogroup" aria-label={t('speechRate')}>
           {(['normal', 'slow'] as const).map((r) => (
             <label key={r} class={`seg-opt${s.speechRate === r ? ' selected' : ''}`}>
               <input type="radio" name={`rate-${compact ? 'c' : 'p'}`} checked={s.speechRate === r} onChange={() => set({ speechRate: r })} />

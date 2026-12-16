@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { get, post } from '../api';
 import { J, jp, L } from '../components/Bi';
 import { Pic, type PicName } from '../components/Pic';
+import { RingCard } from '../components/RingCard';
 import { Empty, ErrorBox, Loading } from '../components/Status';
 import { InContext } from '../components/InContext';
-import { T, type Key } from '../i18n';
+import { t, tip, type Key } from '../i18n';
+import { tx } from '../lang';
 import { Week } from './Home';
 import { browserDict, prepareWords } from '../dict/store';
 import type { ResultEntry } from '../dict/lookup';
@@ -46,15 +48,18 @@ const GRADES: { g: Grade; k: Key; face: PicName }[] = [
 ];
 
 /** "1分", "10分", "3日", "2.5か月" — how long until the card comes back. */
+const one = (n: number) => n.toFixed(1).replace(/\.0$/, '');
+const plural = (n: number | string, unit: string) => `${n} ${unit}${String(n) === '1' ? '' : 's'}`;
+
 export function formatWait(ms: number): string {
   const min = ms / 60_000;
-  if (min < 60) return `${Math.max(1, Math.round(min))}分`;
+  if (min < 60) return tx(`${Math.max(1, Math.round(min))}分`, `${Math.max(1, Math.round(min))} min`);
   const h = min / 60;
-  if (h < 24) return `${Math.round(h)}時間`;
+  if (h < 24) return tx(`${Math.round(h)}時間`, plural(Math.round(h), 'hour'));
   const d = h / 24;
-  if (d < 30) return `${Math.round(d)}日`;
-  if (d < 365) return `${(d / 30).toFixed(1).replace(/\.0$/, '')}か月`;
-  return `${(d / 365).toFixed(1).replace(/\.0$/, '')}年`;
+  if (d < 30) return tx(`${Math.round(d)}日`, plural(Math.round(d), 'day'));
+  if (d < 365) return tx(`${one(d / 30)}か月`, plural(one(d / 30), 'month'));
+  return tx(`${one(d / 365)}年`, plural(one(d / 365), 'year'));
 }
 
 /**
@@ -221,8 +226,9 @@ export function Review() {
           <L k="review" inline />
         </h1>
         {current && (
-          <span class="review-count" lang="ja">
-            のこり <b>{left}</b> 枚
+          <span class="review-count">
+            {tx('のこり ', '')}
+            <b>{left}</b> {tx('枚', 'left')}
           </span>
         )}
       </div>
@@ -239,13 +245,13 @@ export function Review() {
       )}
 
       {current ? (
-        <div class="review-card ring-card" key={current.id}>
+        <RingCard class="review-card" key={current.id}>
           <div class="review-word-row">
             <span class="review-word" lang="en">
               {current.lemma}
             </span>
             {canSpeak() && (
-              <button type="button" class="icon-btn" onClick={() => speak(current.lemma)} aria-label={T.listenWord.ja} title={T.listenWord.en}>
+              <button type="button" class="icon-btn" onClick={() => speak(current.lemma)} aria-label={t('listenWord')} title={tip('listenWord')}>
                 <SpeakerIcon />
               </button>
             )}
@@ -267,31 +273,31 @@ export function Review() {
               <p class="review-meaning" lang="ja">
                 {jp(current.info.meaning)}
               </p>
+              <p class="review-ask" id="review-ask">
+                <L k="howWell" inline />
+              </p>
+              <div class="review-grades" role="group" aria-labelledby="review-ask">
+                {GRADES.map(({ g, k, face }) => (
+                  <button key={g} type="button" class={`grade grade-${g}`} disabled={busy} onClick={() => answer(g)}>
+                    <Pic name={face} h={56} class="face" />
+                    <span class="grade-label" title={tip(k)}>
+                      {t(k)}
+                    </span>
+                    <span class="grade-wait">{formatWait(current.preview[String(g)] - now())}{tx('後', '')}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" class="link-btn" onClick={iKnowThis}>
+                <J k="iKnowThis" />
+              </button>
               {entry && (
                 <div class="review-entry">
                   <EntryView e={entry} inCard showLinks={false} />
                 </div>
               )}
-              <div class="review-grades" role="group" aria-label="どのくらい覚えていましたか">
-                {GRADES.map(({ g, k, face }) => (
-                  <button key={g} type="button" class={`grade grade-${g}`} disabled={busy} onClick={() => answer(g)}>
-                    <Pic name={face} h={46} class="face" />
-                    <span class="grade-label" lang="ja" title={T[k].en}>
-                      {T[k].ja}
-                    </span>
-                    <span class="grade-wait">{formatWait(current.preview[String(g)] - now())}後</span>
-                  </button>
-                ))}
-              </div>
-              <p class="review-help">
-                <J k="gradeHelp" />
-              </p>
-              <button type="button" class="link-btn" onClick={iKnowThis}>
-                <J k="iKnowThis" />
-              </button>
             </div>
           )}
-        </div>
+        </RingCard>
       ) : summary && !summary.has_cards ? (
         <Empty pic="cat">
           <p>
@@ -305,13 +311,15 @@ export function Review() {
         <div class="review-done">
           <div class="review-done-pics">
             <Pic name="hamster-happy" h={190} />
-            <Pic name="stamp" h={128} alt="たいへんよくできました" class="review-stamp" />
+            <Pic name="stamp" h={128} alt={tx('たいへんよくできました', 'Very well done')} class="review-stamp" />
           </div>
           <h2>
             <J k="reviewFinished" />
           </h2>
-          <p class="review-done-stats" lang="ja">
-            今日は <b>{summary?.done_today ?? doneBefore + answered}</b> 枚めくりました。
+          <p class="review-done-stats">
+            {tx('今日は ', 'You did ')}
+            <b>{summary?.done_today ?? doneBefore + answered}</b>
+            {tx(' 枚めくりました。', ' cards today.')}
           </p>
           {summary?.week && <Week week={summary.week} />}
           <p class="muted">

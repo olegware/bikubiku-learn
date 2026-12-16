@@ -51,44 +51,46 @@ export function StudentPage({ id }: { id: string }) {
       {data.texts.length === 0 ? (
         <p class="empty">Nothing yet. Texts you give their class will appear here.</p>
       ) : (
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Text</th>
-              <th>First opened</th>
-              <th>Last opened</th>
-              <th class="num">Words saved</th>
-              <th class="num">Comments</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {data.texts.map((t) => (
-              <tr key={t.id}>
-                <td>
-                  {t.title} {t.personal ? <span class="tag">Added by student</span> : !t.published && <span class="tag">Draft</span>}
-                </td>
-                <td class="muted">{t.first_opened_at ? formatDateTime(t.first_opened_at) : 'Not opened'}</td>
-                <td class="muted">{t.last_opened_at ? formatDateTime(t.last_opened_at) : ''}</td>
-                <td class="num">{t.pin_count}</td>
-                <td class="num">{t.comment_count}</td>
-                <td>
-                  {t.personal ? (
-                    <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
-                      Open
-                    </a>
-                  ) : (
-                    (t.pin_count > 0 || t.comment_count > 0) && (
-                      <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
-                        See their notes
-                      </a>
-                    )
-                  )}
-                </td>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Text</th>
+                <th>First opened</th>
+                <th>Last opened</th>
+                <th class="num">Words saved</th>
+                <th class="num">Comments</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.texts.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    {t.title} {t.personal ? <span class="tag">Added by student</span> : !t.published && <span class="tag">Draft</span>}
+                  </td>
+                  <td class="muted">{t.first_opened_at ? formatDateTime(t.first_opened_at) : 'Not opened'}</td>
+                  <td class="muted">{t.last_opened_at ? formatDateTime(t.last_opened_at) : ''}</td>
+                  <td class="num">{t.pin_count}</td>
+                  <td class="num">{t.comment_count}</td>
+                  <td class="quick">
+                    {t.personal ? (
+                      <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
+                        Open
+                      </a>
+                    ) : (
+                      (t.pin_count > 0 || t.comment_count > 0) && (
+                        <a class="btn btn-small" href={`/admin/view?user=${s.id}&text=${t.id}`}>
+                          See their notes
+                        </a>
+                      )
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );

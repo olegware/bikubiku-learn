@@ -5,31 +5,31 @@
 const PATHS = {
   home: (
     <>
-      <path d="M4.5 10.5 12 4l7.5 6.5V20h-15z" />
+      <path class="icon-fill" d="M4.5 10.5 12 4l7.5 6.5V20h-15z" />
       <path d="M10 20v-5.5h4V20" />
     </>
   ),
-  // ring flashcards (単語カード)
+  // go over it again
   review: (
     <>
-      <path d="M7.5 9.5 19 6.5l2 8-11.5 3z" />
-      <path d="M8.5 13.2 3 14.6l1.6 6 11-2.8" />
-      <path d="M9.6 10.6a3 3 0 1 1-2.6-4.4" />
+      <circle class="icon-fill" cx="12" cy="12" r="7.5" stroke="none" />
+      <path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9" />
+      <path d="M18.4 3.2v4.3h-4.3M5.6 20.8v-4.3h4.3" />
     </>
   ),
   // a notebook with a bound spine
   words: (
     <>
-      <path d="M5 3.5h14v17H5z" />
+      <path class="icon-fill" d="M5 3.5h14v17H5z" />
       <path d="M8.5 3.5v17M12 8.5h4M12 12h4" />
     </>
   ),
-  comments: <path d="M4 5h16v11.5h-8.5L7 20.5v-4H4z" />,
+  comments: <path class="icon-fill" d="M4 5h16v11.5h-8.5L7 20.5v-4H4z" />,
   settings: (
     <>
-      <path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8" />
-      <circle cx="15" cy="7.5" r="2.6" />
-      <circle cx="9" cy="16.5" r="2.6" />
+      <circle class="icon-fill" cx="12" cy="12" r="6.2" />
+      <path d="M18.37 14.64L19.95 15.29M14.64 18.37L15.29 19.95M9.36 18.37L8.71 19.95M5.63 14.64L4.05 15.29M5.63 9.36L4.05 8.71M9.36 5.63L8.71 4.05M14.64 5.63L15.29 4.05M18.37 9.36L19.95 8.71" stroke-width="3.4" stroke-linecap="butt" />
+      <circle class="icon-hole" cx="12" cy="12" r="2.2" />
     </>
   ),
   back: <path d="M14.5 5.5 8 12l6.5 6.5" />,

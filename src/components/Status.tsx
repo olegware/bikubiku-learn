@@ -1,5 +1,7 @@
 import type { ComponentChildren } from 'preact';
-import { J, jp } from './Bi';
+import { T, type Key } from '../i18n';
+import { english } from '../lang';
+import { J } from './Bi';
 import { Pic, type PicName } from './Pic';
 
 export function Loading() {
@@ -25,11 +27,13 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 
 /** What a hamster (or someone else) says. The tail points at whoever is next to it. */
-export function Bubble({ ja, en, children, side = 'left' }: { ja: string; en?: string; children?: ComponentChildren; side?: 'left' | 'bottom' }) {
+export function Bubble({ k, sub = true, children }: { k: Key; /** show the small English under the Japanese */ sub?: boolean; children?: ComponentChildren }) {
   return (
-    <div class={`bubble bubble-${side}`}>
-      <p lang="ja">{jp(ja)}</p>
-      {en && <p class="en">{en}</p>}
+    <div class="bubble bubble-left">
+      <p>
+        <J k={k} />
+      </p>
+      {sub && !english() && <p class="en">{T[k].en}</p>}
       {children}
     </div>
   );

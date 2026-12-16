@@ -64,7 +64,9 @@ From now on, every push to `main` on GitHub deploys a new version automatically 
 
 ### The students' first five minutes
 
-The hamster on the login page is scared of English (びくびく). It cheers up as students get going, and it tells them on Home what to do next.
+On Home, a hamster tells students what to do next.
+
+The site is in Japanese with small English labels. Students who want it all in English can switch on the login page, in the top bar, or in 設定 (Settings). Their account remembers it. Word meanings stay in Japanese.
 
 - **まずはこの4つ** is a sticky note on Home with four things to try: open a text, save a word, write a comment, do a review. Each one gets a red tick when the student has really done it. The note goes away when all four are done. Students can also close it, and bring it back from 設定.
 - The first time they open a text, three short cards show how to look up a word, save it and write a comment.

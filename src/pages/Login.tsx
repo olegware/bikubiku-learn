@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import { post, ApiError } from '../api';
-import { J, jp, L } from '../components/Bi';
+import { J, L } from '../components/Bi';
 import { Wordmark } from '../components/Nav';
 import { Pic } from '../components/Pic';
-import { Bubble } from '../components/Status';
-import { T } from '../i18n';
+import { Headline } from '../components/Headline';
+import { LangSwitch } from '../components/LangSwitch';
 import type { Me } from '../session';
 
 export function Login({ query }: { query: URLSearchParams }) {
@@ -28,29 +28,19 @@ export function Login({ query }: { query: URLSearchParams }) {
     }
   }
 
-  // the hamster is scared of English until someone is about to come in
-  const ready = !!username.trim() && !!password;
-  const ham = error
-    ? ({ pic: 'hamster-trouble', says: 'あれ、ちがうみたい…' } as const)
-    : ready
-      ? ({ pic: 'hamster-happy', says: 'いっしょに読もう！' } as const)
-      : ({ pic: 'hamster-scared', says: '英語、こわい…' } as const);
-
   return (
     <main class="login-page">
+      <header class="login-top">
+        <h1>
+          <Wordmark />
+        </h1>
+        <LangSwitch login />
+      </header>
       <div class="login-in">
         <div class="login-hello">
-          <h1>
-            <Wordmark />
-          </h1>
-          <p class="login-catch" lang="ja">
-            {jp(T.loginCatch.ja)}
-          </p>
-          <p class="login-lead" lang="ja">
-            {jp(T.loginLead.ja)}
-          </p>
-          <p class="en">
-            {T.loginCatch.en} {T.loginLead.en}
+          <Headline />
+          <p class="login-lead">
+            <L k="loginLead" />
           </p>
         </div>
         <form onSubmit={submit} class="login-form form">
@@ -96,10 +86,6 @@ export function Login({ query }: { query: URLSearchParams }) {
       <div class="classroom">
         <div class="classroom-in">
           <div class="classroom-row">
-            <div class="classroom-ham">
-              <Bubble ja={ham.says} side="bottom" />
-              <Pic name={ham.pic} h={170} />
-            </div>
             <Pic name="cat" h={176} class="mate mate-1" />
             <Pic name="bear" h={176} class="mate mate-2" />
             <Pic name="rabbit" h={196} class="mate mate-3" />
@@ -107,8 +93,8 @@ export function Login({ query }: { query: URLSearchParams }) {
           </div>
         </div>
         <p class="classroom-foot">
-          <a href="/credits" lang="ja">
-            このサイトについて
+          <a href="/credits">
+            <J k="about" />
           </a>
         </p>
       </div>

@@ -99,7 +99,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: min(390px, calc(100vw - 24px));
+  width: min(472px, calc(100vw - 24px));
   max-height: calc(100vh - 150px);
   padding: 20px;
   overflow-y: auto;
@@ -155,7 +155,6 @@
 }
 .level-panel {
   margin-bottom: 30px;
-  padding: 0 20px;
 }
 .level-panel-brief {
   margin-left: 12px;
@@ -278,8 +277,11 @@
 .the-end .bubble {
   margin-bottom: 32px;
 }
+.the-end-words > span {
+  margin-right: 10px;
+}
 .the-end-words .bubble-link {
-  margin: 0 0 0 10px;
+  margin: 0;
 }
 
 /* ---------- dictionary popup ---------- */
@@ -536,6 +538,7 @@
 }
 .panel-close {
   display: none;
+  color: var(--text);
 }
 .panel-status {
   padding: 8px 18px;
@@ -554,6 +557,9 @@
   border-bottom: 2px dotted var(--border);
 }
 .card.active {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
   background: var(--bg-soft);
 }
 .card-head {
@@ -566,7 +572,7 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
-  padding: 11px 0 11px 6px;
+  padding: 11px 0;
   border: 0;
   background: none;
   text-align: left;
@@ -585,10 +591,11 @@
   white-space: nowrap;
 }
 .unpin {
+  margin: 0 -8px 0 0;
   color: var(--muted);
 }
 .card-body {
-  padding: 0 6px 14px;
+  padding: 0 0 14px;
   font-size: 15px;
   line-height: 1.6;
 }
@@ -610,7 +617,8 @@
   font-size: 14px;
 }
 .comment-card {
-  padding: 14px 6px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 .comment-card-quote {
   display: block;
@@ -651,7 +659,7 @@
 .comment-draft {
   position: absolute;
   z-index: 56;
-  width: min(370px, calc(100vw - 16px));
+  width: min(410px, calc(100vw - 16px));
   padding: 18px;
   border: 2px solid var(--border-strong);
   border-radius: 12px;
@@ -756,6 +764,16 @@
   }
 }
 @media (max-width: 600px) {
+  .support-pop {
+    right: 12px;
+    gap: 12px;
+    max-height: calc(100vh - 170px);
+    max-height: calc(100dvh - 170px);
+    padding: 16px 18px;
+  }
+  .support-pop .reading-support {
+    gap: 10px;
+  }
   .reader-toolbar {
     gap: 6px;
     padding: 0 12px;
@@ -766,14 +784,15 @@
   .reader-title {
     font-size: 15px;
   }
+  /* the English buttons are longer, and only "Why Do…" would be left */
+  html[lang='en'] .reader-title {
+    visibility: hidden;
+  }
   .reader-tools > .font-btns {
     display: none;
   }
   .notes-ja {
     padding: 10px 16px 12px;
-  }
-  .level-panel {
-    padding: 0 16px;
   }
   .level-panel summary .en {
     display: none;

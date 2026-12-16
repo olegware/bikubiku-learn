@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LookupResult } from '../dict/lookup';
 import { DictLinks, EntryView, SpeakerIcon } from './EntryView';
 import { canSpeak } from './speech';
+import { t } from '../i18n';
+import { tx } from '../lang';
 import type { Comment } from './types';
-import { TAG_LABEL } from './tags';
+import { tagLabel } from './tags';
 
 export interface PopupState {
   result: LookupResult | null; // null while loading
@@ -64,7 +66,7 @@ export function Popup({
       ref={ref}
       class={`popup${pos?.above ? ' popup-above' : ''}`}
       role="dialog"
-      aria-label="辞書"
+      aria-label={t('hoverDict')}
       style={pos ? { left: `${pos.left}px`, top: `${pos.top}px`, maxHeight: pos.maxHeight ? `${pos.maxHeight}px` : undefined } : { left: '-9999px', top: '0px' }}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
@@ -72,31 +74,32 @@ export function Popup({
       {state.comments.map((c) => (
         <button type="button" key={c.id} class={`popup-comment tag-${c.tag || 'none'}`} onClick={() => onOpenComment(c.id)}>
           <span class="popup-comment-label">
-            {TAG_LABEL[c.tag] ?? 'コメント'}
+            {tagLabel(c.tag)}
           </span>
           <span class="popup-comment-body">{c.body}</span>
           {c.replies && c.replies.length > 0 && (
             <span class="popup-comment-reply">
-              先生より：{c.replies[c.replies.length - 1].body}
+              {tx('先生より：', 'Your teacher: ')}
+              {c.replies[c.replies.length - 1].body}
             </span>
           )}
         </button>
       ))}
-      {!res && <div class="popup-loading">読み込んでいます…</div>}
+      {!res && <div class="popup-loading">{t('loading')}</div>}
       {res?.note && (
-        <div class="popup-note" lang="ja">
+        <div class="popup-note">
           {res.note.surface} = {res.note.expansion}
-          {!res.note.possessive && ' の短縮形'}
+          {!res.note.possessive && tx(' の短縮形', ' (short form)')}
         </div>
       )}
       {res?.hint === 'proper' && (
-        <div class="popup-hint" lang="ja">
-          人や場所の名前かもしれません
+        <div class="popup-hint">
+          {tx('人や場所の名前かもしれません', 'This may be the name of a person or place')}
         </div>
       )}
       {res?.hint === 'notfound' && (
-        <div class="popup-hint" lang="ja">
-          この辞書にはのっていません
+        <div class="popup-hint">
+          {tx('この辞書にはのっていません', 'Not in this dictionary')}
         </div>
       )}
       {res && res.entries.length === 0 && <DictLinks word={res.surface} />}
@@ -106,8 +109,8 @@ export function Popup({
         </div>
       ))}
       {res && (res.entries.length > 0 || (onSpeakSentence && canSpeak())) && (
-        <div class="popup-foot" lang="ja">
-          {res.entries.length > 0 && <span>{pinned ? '保存済み' : state.touch ? 'ダブルタップで保存' : 'ダブルクリックで保存'}</span>}
+        <div class="popup-foot">
+          {res.entries.length > 0 && <span>{pinned ? tx('保存済み', 'Saved') : state.touch ? tx('ダブルタップで保存', 'Double-tap to save') : tx('ダブルクリックで保存', 'Double-click to save')}</span>}
           {onSpeakSentence && canSpeak() && (
             <button
               type="button"
@@ -118,7 +121,7 @@ export function Popup({
                 onSpeakSentence();
               }}
             >
-              <SpeakerIcon /> 文を聞く
+              <SpeakerIcon /> {tx('文を聞く', 'Hear the sentence')}
             </button>
           )}
         </div>

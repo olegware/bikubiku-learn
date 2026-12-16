@@ -3,9 +3,12 @@ import { get } from '../api';
 import { J, jp, L } from '../components/Bi';
 import { Icon } from '../components/Icon';
 import { Pic, type PicName } from '../components/Pic';
+import { RingCard } from '../components/RingCard';
 import { Bubble, ErrorBox, Loading } from '../components/Status';
 import { isTouch } from '../device';
-import { T, type Key } from '../i18n';
+import { formatDay } from '../format';
+import { t, tip, type Key } from '../i18n';
+import { tx, english } from '../lang';
 import { useSession } from '../session';
 import { getSettings, updateSettings } from '../settings';
 import { useStudentMode } from '../studentMode';
@@ -137,7 +140,7 @@ function Sky({ texts, review }: { texts: TextItem[] | null; review: ReviewSummar
   let says: Key = 'hamIdle';
   let pic: PicName = 'hamster';
   if (unread > 0) [says, pic] = ['hamReply', 'hamster-happy'];
-  else if (texts && !texts.some((t) => t.first_opened_at)) [says, pic] = ['hamNew', 'hamster-scared'];
+  else if (texts && !texts.some((t) => t.first_opened_at)) [says, pic] = ['hamNew', 'hamster-happy'];
   else if (waiting > 0) says = 'hamReview';
   else if (review && review.done_today > 0) [says, pic] = ['hamDone', 'hamster-sleep'];
   return (
@@ -145,7 +148,7 @@ function Sky({ texts, review }: { texts: TextItem[] | null; review: ReviewSummar
       <div class="sky-in">
         <Pic name={pic} h={150} class="sky-ham" />
         {texts && (
-          <Bubble ja={T[says].ja} en={T[says].en}>
+          <Bubble k={says}>
             {says === 'hamReply' && (
               <a class="bubble-link" href="/comments">
                 <J k="seeReply" />
@@ -164,8 +167,8 @@ function Sky({ texts, review }: { texts: TextItem[] | null; review: ReviewSummar
 function NextText({ texts }: { texts: TextItem[] }) {
   const opened = texts.filter((t) => t.last_opened_at).sort((a, b) => (b.last_opened_at ?? 0) - (a.last_opened_at ?? 0));
   const assigned = texts.filter((t) => !t.personal);
-  const t = opened[0] ?? assigned.find((x) => !x.first_opened_at) ?? assigned[0] ?? texts[0];
-  if (!t) return null;
+  const text = opened[0] ?? assigned.find((x) => !x.first_opened_at) ?? assigned[0] ?? texts[0];
+  if (!text) return null;
   const resume = !!opened[0];
   return (
     <section class="now">
@@ -173,27 +176,27 @@ function NextText({ texts }: { texts: TextItem[] }) {
         <L k={resume ? 'nowReading' : 'firstText'} inline />
       </h2>
       <p class="now-title" lang="en">
-        {t.title}
+        {text.title}
       </p>
-      {t.notes_ja && (
+      {text.notes_ja && (
         <p class="now-note" lang="ja">
-          {jp(t.notes_ja.split('\n')[0])}
+          {jp(text.notes_ja.split('\n')[0])}
         </p>
       )}
-      <a class="btn btn-primary btn-large" href={`/read/${t.id}`}>
+      <a class="btn btn-primary btn-large" href={`/read/${text.id}`}>
         <J k={resume ? 'continueReading' : 'startReading'} />
       </a>
     </section>
   );
 }
 
-const DAYS = ['月', '火', '水', '木', '金', '土', '日'];
+const days = () => (english() ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['月', '火', '水', '木', '金', '土', '日']);
 
 /** Today's review as a ring flashcard, and a sunflower seed for every day reviewed this week. */
 function ReviewPanel({ s }: { s: ReviewSummary }) {
   const waiting = s.due + s.new;
   return (
-    <section class={`review-panel ring-card${s.has_cards ? '' : ' review-panel-empty'}`}>
+    <RingCard class={`review-panel${s.has_cards ? '' : ' review-panel-empty'}`}>
       <h2>
         <L k="todayReview" inline />
       </h2>
@@ -209,11 +212,11 @@ function ReviewPanel({ s }: { s: ReviewSummary }) {
         <>
           <p class="review-big">
             <b>{waiting}</b>
-            <span lang="ja">語</span>
+            <span>{t('wordsUnit')}</span>
           </p>
-          <p class="review-panel-counts" lang="ja">
-            {s.due > 0 && <span>前に見た単語 {s.due}語</span>}
-            {s.new > 0 && <span>新しい単語 {s.new}語</span>}
+          <p class="review-panel-counts">
+            {s.due > 0 && <span>{tx(`前に見た単語 ${s.due}語`, `${s.due} seen before`)}</span>}
+            {s.new > 0 && <span>{tx(`新しい単語 ${s.new}語`, `${s.new} new`)}</span>}
           </p>
           <a class="btn btn-primary" href="/review">
             <J k="startReview" />
@@ -221,17 +224,18 @@ function ReviewPanel({ s }: { s: ReviewSummary }) {
         </>
       )}
       {s.has_cards && s.week && <Week week={s.week} />}
-    </section>
+    </RingCard>
   );
 }
 
 export function Week({ week }: { week: { done: boolean[]; today: number } }) {
+  const n = week.done.filter(Boolean).length;
   return (
-    <ol class="week" aria-label={`今週は${week.done.filter(Boolean).length}日復習しました`}>
+    <ol class="week" aria-label={tx(`今週は${n}日復習しました`, `You reviewed on ${n} day${n === 1 ? '' : 's'} this week`)}>
       {week.done.map((done, i) => (
         <li key={i} class={`${done ? 'done' : ''}${i === week.today ? ' today' : ''}`}>
-          <span class="week-day" lang="ja">
-            {DAYS[i]}
+          <span class="week-day">
+            {days()[i]}
           </span>
           <span class="week-seed">{done && <Pic name="seed" h={17} />}</span>
         </li>
@@ -259,7 +263,7 @@ function FirstSteps({ texts, reviewed, onHide }: { texts: TextItem[]; reviewed: 
       <h2>
         <L k="step0" inline />
       </h2>
-      <button type="button" class="memo-close" onClick={onHide} aria-label={T.close.ja} title={T.close.en}>
+      <button type="button" class="memo-close" onClick={onHide} aria-label={t('close')} title={tip('close')}>
         <Icon name="close" size={18} />
       </button>
       <ul>
@@ -270,7 +274,7 @@ function FirstSteps({ texts, reviewed, onHide }: { texts: TextItem[]; reviewed: 
             </span>
             <span>
               <L k={s.k} inline />
-              {s.done && <span class="visually-hidden">（できました）</span>}
+              {s.done && <span class="visually-hidden">{tx('（できました）', ' (done)')}</span>}
               {i === next && s.hint && (
                 <span class="step-hint">
                   <J k={s.hint} />
@@ -296,37 +300,35 @@ function RedTick() {
   );
 }
 
-const day = (ms: number) => `${new Date(ms).getMonth() + 1}月${new Date(ms).getDate()}日`;
-
 function TextList({ texts, editable = false }: { texts: TextItem[]; editable?: boolean }) {
   return (
     <ul class="text-list">
-      {texts.map((t) => (
-        <li key={t.id} class="text-row">
-          <a class="text-item" href={`/read/${t.id}`}>
+      {texts.map((x) => (
+        <li key={x.id} class="text-row">
+          <a class="text-item" href={`/read/${x.id}`}>
             <span class="text-item-title" lang="en">
-              {t.title}
-              {!t.first_opened_at && (
-                <span class="new-mark" lang="ja" title={T.unread.en}>
-                  {T.unread.ja}
+              {x.title}
+              {!x.first_opened_at && (
+                <span class="new-mark" title={tip('unread')}>
+                  {t('unread')}
                 </span>
               )}
             </span>
-            {t.notes_ja && (
+            {x.notes_ja && (
               <span class="text-item-notes" lang="ja">
-                {t.notes_ja.split('\n')[0]}
+                {x.notes_ja.split('\n')[0]}
               </span>
             )}
-            <span class="text-item-meta" lang="ja">
-              <span>{day(t.created_at)}</span>
-              {t.pin_count > 0 && <span>単語 {t.pin_count}</span>}
-              {t.comment_count > 0 && <span>コメント {t.comment_count}</span>}
-              {!!t.above_b1 && <span title="英検準1級くらいから上の単語">B2以上の単語 {t.above_b1}</span>}
+            <span class="text-item-meta">
+              <span>{formatDay(x.created_at)}</span>
+              {x.pin_count > 0 && <span>{tx(`単語 ${x.pin_count}`, `${x.pin_count} word${x.pin_count === 1 ? '' : 's'}`)}</span>}
+              {x.comment_count > 0 && <span>{tx(`コメント ${x.comment_count}`, `${x.comment_count} comment${x.comment_count === 1 ? '' : 's'}`)}</span>}
+              {!!x.above_b1 && <span title={tx('英検準1級くらいから上の単語', 'Words from about Eiken Grade Pre-1')}>{tx(`B2以上の単語 ${x.above_b1}`, `${x.above_b1} ${x.above_b1 === 1 ? 'word' : 'words'} at B2 or above`)}</span>}
             </span>
           </a>
           {editable && (
-            <a class="text-edit" href={`/readings/${t.id}`} aria-label={`${t.title} を編集`} title={T.edit.en}>
-              <span lang="ja">編集</span>
+            <a class="text-edit" href={`/readings/${x.id}`} aria-label={tx(`${x.title} を編集`, `Edit ${x.title}`)} title={tip('edit')}>
+              {tx('編集', 'Edit')}
             </a>
           )}
         </li>

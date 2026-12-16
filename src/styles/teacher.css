@@ -26,7 +26,7 @@
 .table th,
 .table td {
   padding: 10px 16px 10px 0;
-  border-bottom: 2px dotted var(--border);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: baseline;
 }
@@ -54,6 +54,19 @@
 }
 .table .mono {
   white-space: nowrap;
+}
+.page > .section-head h1 {
+  font-size: 27px;
+  font-weight: 900;
+}
+.page > .section-head + .section {
+  margin-top: 36px;
+}
+.filters + .admin-grid {
+  margin-top: 32px;
+}
+.page-wide .filters select {
+  max-width: 340px;
 }
 .filter {
   display: flex;
@@ -106,12 +119,32 @@
 .manage .inline-form {
   margin-top: 0;
 }
+.class-texts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.class-texts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.class-text-report {
+  flex-shrink: 0;
+  font-size: 15px;
+}
 .plain-list {
   margin: 10px 0 0;
   padding-left: 1.2em;
 }
 .plain-list li {
   margin: 6px 0;
+}
+.fieldset legend {
+  padding: 0;
 }
 .fieldset {
   margin: 0;
@@ -150,7 +183,7 @@
 }
 .question {
   padding: 16px 0;
-  border-bottom: 2px dotted var(--border);
+  border-bottom: 1px solid var(--border);
 }
 .question-head {
   display: flex;
@@ -186,6 +219,9 @@
 }
 
 /* before the lesson */
+.page-title + .muted {
+  margin-top: -14px;
+}
 .prep {
   margin: 28px 0 48px;
 }
@@ -268,16 +304,22 @@
   .wide-only {
     display: none;
   }
+  /* label and box side by side, boxes the same width */
+  .page-wide .filters .filter {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    width: 100%;
+  }
+  .page-wide .filters select {
+    width: 100%;
+    max-width: none;
+  }
 }
 @media (max-width: 860px) {
   .admin-grid,
   .prep-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
-  }
-  .page-wide .table {
-    display: block;
-    overflow-x: auto;
   }
 }
 

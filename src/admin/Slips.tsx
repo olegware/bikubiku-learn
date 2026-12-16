@@ -88,7 +88,7 @@ export function Slips({ id, query }: { id: string; query: URLSearchParams }) {
                   </div>
                 </div>
                 <div class="slip-side">
-                  <Pic name="hamster-scared" h={58} class="slip-ham" />
+                  <Pic name="hamster-happy" h={58} class="slip-ham" />
                   <Qr text={url} />
                   <span class="slip-label">スマホで読み取る</span>
                 </div>

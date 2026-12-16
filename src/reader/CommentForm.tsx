@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { J, jp } from '../components/Bi';
-import { TAGS, T } from '../i18n';
+import { J } from '../components/Bi';
+import { tx } from '../lang';
+import { t, TAGS } from '../i18n';
 
 export function CommentForm({
   initialBody = '',
@@ -52,12 +53,12 @@ export function CommentForm({
         ref={ref}
         rows={3}
         maxLength={2000}
-        placeholder={T.commentPlaceholder.ja}
+        placeholder={t('commentPlaceholder')}
         value={body}
         onInput={(e) => setBody((e.target as HTMLTextAreaElement).value)}
-        aria-label={T.comment.ja}
+        aria-label={t('comment')}
       />
-      <div class="tag-choices" role="radiogroup" aria-label="コメントの種類">
+      <div class="tag-choices" role="radiogroup" aria-label={tx('コメントの種類', 'Kind of comment')}>
         {TAGS.map((t) => (
           <label key={t.value} class={`tag-choice tag-${t.value || 'none'}${tag === t.value ? ' selected' : ''}`}>
             <input type="radio" name="comment-tag" value={t.value} checked={tag === t.value} onChange={() => setTag(t.value)} />
@@ -65,8 +66,8 @@ export function CommentForm({
           </label>
         ))}
       </div>
-      <p class="comment-visibility" lang="ja">
-        {jp(T.teacherCanRead.ja)}
+      <p class="comment-visibility">
+        <J k="teacherCanRead" />
       </p>
       <div class="btn-group comment-actions">
         <button type="button" class="btn btn-primary btn-small" onClick={save} disabled={!body.trim()}>

@@ -3,7 +3,6 @@
 // list is also the count. See docs/design.md before adding one.
 const PICS = {
   hamster: [290, 420],
-  'hamster-scared': [328, 420],
   'hamster-happy': [359, 420],
   'hamster-sleep': [365, 420],
   'hamster-trouble': [390, 420],
@@ -15,10 +14,10 @@ const PICS = {
   seed: [118, 82],
   scan: [178, 320],
   // close-ups of the same hamsters
-  'face-ok': [132, 132],
-  'face-scared': [132, 132],
-  'face-happy': [132, 132],
-  'face-trouble': [132, 132],
+  'face-ok': [144, 144],
+  'face-scared': [144, 144],
+  'face-happy': [144, 144],
+  'face-trouble': [144, 144],
 } as const;
 
 export type PicName = keyof typeof PICS;

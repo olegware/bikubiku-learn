@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { del, patch, post } from '../api';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime, formatDay } from '../format';
 import type { Reply } from '../reader/types';
 import { J, jp } from './Bi';
 
@@ -20,7 +20,7 @@ export function StudentReplies({ replies }: { replies?: Reply[] }) {
                 <J k="newReply" />
               </span>
             )}
-            <span class="reply-date">{formatDate(r.updated_at || r.created_at)}</span>
+            <span class="reply-date">{formatDay(r.updated_at || r.created_at)}</span>
           </div>
           <p class="reply-body pen">{jp(r.body)}</p>
         </div>

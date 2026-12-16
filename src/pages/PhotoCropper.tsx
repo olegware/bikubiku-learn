@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { J, L } from '../components/Bi';
-import { ja } from '../i18n';
+import { t } from '../i18n';
 import { WHOLE, type Box, type ScanProgress } from '../ocr/scan';
+import { tx } from '../lang';
 
 type Mode = 'draw' | 'move' | 'nw' | 'ne' | 'sw' | 'se';
 
@@ -120,8 +121,8 @@ export function PhotoCropper({
           <L k="cropTitle" inline />
         </strong>
         {total > 1 && (
-          <span class="muted small" lang="ja">
-            {total}枚中 {index + 1}枚目
+          <span class="muted small">
+            {tx(`${total}枚中 ${index + 1}枚目`, `Photo ${index + 1} of ${total}`)}
           </span>
         )}
       </div>
@@ -148,7 +149,7 @@ export function PhotoCropper({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <canvas ref={preview} class="cropper-photo" aria-label={ja('cropTitle')} />
+          <canvas ref={preview} class="cropper-photo" aria-label={t('cropTitle')} />
           <div
             class="crop-box"
             style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
@@ -161,7 +162,7 @@ export function PhotoCropper({
       </div>
       {progress && (
         <div class="scan-progress" role="status" aria-live="polite">
-          <span lang="ja">{progress.stage === 'preparing' ? ja('scanPreparing') : ja('scanReading')}</span>
+          <span>{progress.stage === 'preparing' ? t('scanPreparing') : t('scanReading')}</span>
           <progress max={100} value={pct} />
         </div>
       )}

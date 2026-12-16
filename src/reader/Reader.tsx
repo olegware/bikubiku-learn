@@ -10,14 +10,15 @@ import { profileText } from '../dict/profile';
 import { profileOutdated, saveProfile } from '../dict/useProfile';
 import { StudentProfile } from '../components/LevelProfile';
 import { ReadingSupport } from '../components/ReadingSupport';
-import { J, jp, L } from '../components/Bi';
+import { J, jp, L, Say } from '../components/Bi';
+import { tx } from '../lang';
 import { Icon } from '../components/Icon';
 import { Pic } from '../components/Pic';
 import { speak } from './speech';
 import { put } from '../api';
 import { getSettings, onSettings, updateSettings, FONT_SIZES } from '../settings';
 import { Bubble, ErrorBox, Loading } from '../components/Status';
-import { T } from '../i18n';
+import { t, tip } from '../i18n';
 import { TextView, type Deco } from './TextView';
 import { Popup, type PopupState } from './Popup';
 import { SidePanel, type Tab } from './SidePanel';
@@ -200,7 +201,7 @@ function ReaderView({
         setEditingComment((a) => (a === temp ? c.id : a));
       },
       failed: (m) => showToast(m),
-      pending: (n, offline) => setStatus(n > 0 && offline ? 'インターネットにつながっていません。つながったら自動で保存します。' : ''),
+      pending: (n, offline) => setStatus(n > 0 && offline ? tx('インターネットにつながっていません。つながったら自動で保存します。', 'You are offline. Everything will be saved when you are back online.') : ''),
     });
     return () => setSyncEvents({});
   }, []);
@@ -217,7 +218,7 @@ function ReaderView({
     const words = tokens.filter((t) => t.word).map((t) => t.text);
     prefetchText(words)
       .then(() => !cancelled && setDictReady(true))
-      .catch(() => !cancelled && showToast('辞書を読み込めませんでした。ページを開き直してみてください。'));
+      .catch(() => !cancelled && showToast(tx('辞書を読み込めませんでした。ページを開き直してみてください。', 'The dictionary did not load. Try opening the page again.')));
     return () => {
       cancelled = true;
     };
@@ -397,7 +398,7 @@ function ReaderView({
     });
     setTab('words');
     setActivePin(pin.id);
-    if (window.matchMedia('(max-width: 899px)').matches) showToast(`${pin.lemma} を保存しました`);
+    if (window.matchMedia('(max-width: 899px)').matches) showToast(tx(`${pin.lemma} を保存しました`, `Saved ${pin.lemma}`));
   }
 
   function unpin(pin: Pin) {
@@ -429,7 +430,7 @@ function ReaderView({
     const vw = document.documentElement.clientWidth;
     const left = Math.min(Math.max(8, r.right - 40), vw - 140) + window.scrollX;
     // Touch: put the button below the selection, clear of the OS menu (shown above) and the handles.
-    const top = touch ? r.bottom + 30 + window.scrollY : r.top - 44 + window.scrollY;
+    const top = touch ? r.bottom + 30 + window.scrollY : r.top - 52 + window.scrollY;
     setCommentBtn({ left, top: Math.max(window.scrollY + 8, top), start, end, tooLong: end - start > MAX_COMMENT });
     closePopup();
   }
@@ -439,7 +440,7 @@ function ReaderView({
     const sel = window.getSelection();
     const rect = sel && sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
     const vw = document.documentElement.clientWidth;
-    const width = Math.min(360, vw - 16);
+    const width = Math.min(410, vw - 16);
     const left = rect ? Math.min(Math.max(8, rect.left), vw - width - 8) + window.scrollX : commentBtn.left;
     const top = rect ? rect.bottom + 10 + window.scrollY : commentBtn.top + 40;
     setDraft({ start: commentBtn.start, end: commentBtn.end, left, top });
@@ -721,7 +722,7 @@ function ReaderView({
   return (
     <div class={`reader${panelOpen ? ' sheet-open' : ''}`}>
       <div class="reader-toolbar">
-        <a class="reader-back" href={backHref} aria-label={T.back.ja} title={T.back.en}>
+        <a class="reader-back" href={backHref} aria-label={t('back')} title={tip('back')}>
           <Icon name="back" size={22} />
         </a>
         <h1 class="reader-title">{text.title}</h1>
@@ -731,7 +732,7 @@ function ReaderView({
             type="button"
             class={`toggle${hoverOn ? ' on' : ''}`}
             aria-pressed={hoverOn}
-            title="単語の意味を出す・出さない（Hキー）"
+            title={tx('単語の意味を出す・出さない（Hキー）', 'Show or hide word meanings (H key)')}
             onClick={() => {
               if (hoverOn) closePopup();
               setHoverOn(!hoverOn);
@@ -740,11 +741,11 @@ function ReaderView({
             <J k="hoverDict" />
             <span class="toggle-state" aria-hidden="true" />
           </button>
-          <span class="font-btns" role="group" aria-label={T.fontSize.ja}>
+          <span class="font-btns" role="group" aria-label={t('fontSize')}>
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を小さく"
+              aria-label={tx('文字を小さく', 'Smaller text')}
               title="Smaller text"
               disabled={settings.fontSize <= 0}
               onClick={() => updateSettings({ fontSize: settings.fontSize - 1 })}
@@ -754,7 +755,7 @@ function ReaderView({
             <button
               type="button"
               class="btn btn-small font-btn"
-              aria-label="文字を大きく"
+              aria-label={tx('文字を大きく', 'Larger text')}
               title="Larger text"
               disabled={settings.fontSize >= FONT_SIZES.length - 1}
               onClick={() => updateSettings({ fontSize: settings.fontSize + 1 })}
@@ -772,7 +773,7 @@ function ReaderView({
           </button>
         </div>
         {supportOpen && (
-          <div class="support-pop" role="dialog" aria-label={T.readingSupport.ja}>
+          <div class="support-pop" role="dialog" aria-label={t('readingSupport')}>
             <ReadingSupport compact />
             <button type="button" class="btn btn-small" onClick={() => setSupportOpen(false)}>
               <J k="close" />
@@ -798,8 +799,12 @@ function ReaderView({
             <details class="level-panel">
               <summary>
                 <L k="wordLevels" inline />
-                <span class="level-panel-brief" lang="ja">
-                  {!profile ? '…' : profile.above.length > 0 ? `B2以上が${profile.above.length}語` : 'A1からB1まで'}
+                <span class="level-panel-brief">
+                  {!profile
+                    ? '…'
+                    : profile.above.length > 0
+                      ? tx(`B2以上が${profile.above.length}語`, `${profile.above.length} ${profile.above.length === 1 ? 'word' : 'words'} at B2 or above`)
+                      : tx('A1からB1まで', 'A1 to B1')}
                 </span>
               </summary>
               {profile ? (
@@ -884,7 +889,7 @@ function ReaderView({
           disabled={commentBtn.tooLong}
         >
           {commentBtn.tooLong ? (
-            <span lang="ja">一度に選べるのは500文字までです</span>
+            <span>{tx('一度に選べるのは500文字までです', 'You can select up to 500 characters')}</span>
           ) : (
             <J k="comment" />
           )}
@@ -920,10 +925,10 @@ function TheEnd({ saved }: { saved: number }) {
   return (
     <div class="the-end">
       <Pic name="hamster-happy" h={118} lazy />
-      <Bubble ja={T.hamEnd.ja}>
+      <Bubble k="hamEnd" sub={false}>
         {saved > 0 && (
-          <p class="the-end-words" lang="ja">
-            {jp(`この英文で${saved}語保存しました。`)}
+          <p class="the-end-words">
+            <Say ja={`${saved}語保存しました。`} en={`You saved ${saved} word${saved === 1 ? '' : 's'}.`} />
             <a class="bubble-link" href="/review">
               <J k="startReview" />
             </a>

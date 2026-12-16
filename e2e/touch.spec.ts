@@ -12,7 +12,7 @@ test.describe('reader on phones and tablets', () => {
   test('tap shows the popup; tapping elsewhere closes it', async ({ page }) => {
     await word(page, 'woke').tap();
     await expect(page.locator('.popup .hw').first()).toHaveText('wake up');
-    await expect(page.locator('.popup .form-note').first()).toHaveText('woke → wake の過去形');
+    await expect(page.locator('.popup .form-note').first()).toHaveText('woke は wake の過去形');
     await page.locator('.reader-title').tap();
     await expect(page.locator('.popup')).toHaveCount(0);
   });

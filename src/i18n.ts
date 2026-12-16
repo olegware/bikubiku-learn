@@ -2,8 +2,13 @@
 // small English label too; buttons and hints are Japanese only, with the
 // English as a tooltip. The instructor area (/admin) is in English only.
 //
+// In all-English mode (src/lang.ts) only the English is shown, so it has to
+// read naturally on its own.
+//
 // Voice: short and plain, です・ます. Only the hamster talks casually.
 // No dashes, arrows or brackets to glue sentences together; just write two sentences.
+
+import { english, lang } from './lang';
 
 export interface Bi {
   ja: string;
@@ -24,7 +29,6 @@ export const T = {
   back: { ja: '戻る', en: 'Back' },
 
   // login
-  loginCatch: { ja: '英語、もう\nびくびくしない。', en: 'No need to be scared of English.' },
   loginLead: { ja: '単語に触れるだけで、日本語の意味がわかります。', en: 'Touch any word to see what it means in Japanese.' },
   username: { ja: 'ユーザー名', en: 'Username' },
   password: { ja: 'パスワード', en: 'Password' },
@@ -32,7 +36,7 @@ export const T = {
   loginHint: { ja: 'どちらも先生からもらった紙に書いてあります。', en: 'Both are on the slip from your teacher.' },
 
   // the hamster on Home
-  hamNew: { ja: 'え、英語…？\n意味が出るなら、読めるかも。', en: "English...? Maybe I can read it if I can see what the words mean." },
+  hamNew: { ja: 'ようこそ！\nまずは1つ、いっしょに読もう。', en: "Welcome! Let's read one together." },
   hamReply: { ja: '先生から返事が来てるよ。', en: 'Your teacher wrote back.' },
   hamReview: { ja: '今日の復習、\nいっしょにやろう。', en: "Let's do today's review together." },
   hamDone: { ja: '今日の分はおしまい。\nおやすみ…', en: "That's all for today. Good night..." },
@@ -41,9 +45,9 @@ export const T = {
   seeReply: { ja: '返事を読む', en: 'Read the reply' },
 
   // home
-  nowReading: { ja: '読みかけの英文', en: 'Carry on reading' },
+  nowReading: { ja: '読みかけの英文', en: 'You were reading' },
   firstText: { ja: '最初に読む英文', en: 'Start with this one' },
-  continueReading: { ja: 'つづきを読む', en: 'Carry on' },
+  continueReading: { ja: 'つづきを読む', en: 'Keep reading' },
   startReading: { ja: '読んでみる', en: 'Read it' },
   fromTeacher: { ja: '先生からの英文', en: 'From your teacher' },
   noTexts: { ja: '先生からの英文は、まだ届いていません。', en: 'Nothing from your teacher yet.' },
@@ -136,7 +140,7 @@ export const T = {
 
   // comments
   comment: { ja: 'コメント', en: 'Comment' },
-  commentPlaceholder: { ja: 'わからないところや、気づいたことを書きます', en: 'What are you not sure about?' },
+  commentPlaceholder: { ja: 'わからないところや気づいたこと', en: 'What are you not sure about?' },
   tagNone: { ja: 'コメント', en: 'Comment' },
   tagUnclear: { ja: 'わからない', en: "I don't get this" },
   tagQuestion: { ja: '先生に質問', en: 'Ask the teacher' },
@@ -168,7 +172,7 @@ export const T = {
   // reading support (learning differences)
   readingSupport: { ja: '読みやすさ', en: 'Reading support' },
   readingSupportHelp: { ja: '自分が読みやすい見た目を選べます。いつでも元に戻せます。', en: 'Pick whatever is easiest for you to read. You can always change it back.' },
-  bionic: { ja: '単語のはじめを太くする', en: 'Bold the start of each word (bionic reading)' },
+  bionic: { ja: '単語のはじめを太くする', en: 'Bold word starts (bionic reading)' },
   readFont: { ja: '英語の文字', en: 'English font' },
   fontSerif: { ja: 'ふつう', en: 'Standard' },
   fontSans: { ja: 'すっきり', en: 'Plain' },
@@ -198,10 +202,10 @@ export const T = {
   tourTitle3: { ja: 'コメントを書く', en: 'Write a comment' },
   tour1: { ja: '単語にマウスを合わせると、日本語の意味が出ます。', en: 'Point at a word to see it in Japanese.' },
   tour2: { ja: 'ダブルクリックで保存できます。保存した単語は、あとで復習に出てきます。', en: 'Double-click to save it. Saved words come up later in Review.' },
-  tour3: { ja: 'わからない文をなぞって「コメント」を押します。先生に質問もできます。', en: 'Select a sentence and press コメント. You can ask your teacher a question too.' },
+  tour3: { ja: 'わからない文をなぞって「コメント」を押します。先生に質問もできます。', en: 'Select a sentence and press “Comment”. You can ask your teacher a question too.' },
   tour1Touch: { ja: '単語をタップすると、日本語の意味が出ます。', en: 'Tap a word to see it in Japanese.' },
   tour2Touch: { ja: 'ダブルタップで保存できます。保存した単語は、あとで復習に出てきます。', en: 'Double-tap to save it. Saved words come up later in Review.' },
-  tour3Touch: { ja: 'わからない文を長押しして「コメント」を押します。先生に質問もできます。', en: 'Long-press a sentence and press コメント. You can ask your teacher a question too.' },
+  tour3Touch: { ja: 'わからない文を長押しして「コメント」を押します。先生に質問もできます。', en: 'Long-press a sentence and press “Comment”. You can ask your teacher a question too.' },
   next: { ja: '次へ', en: 'Next' },
   done: { ja: '読みはじめる', en: 'Start reading' },
   skip: { ja: 'とばす', en: 'Skip' },
@@ -218,7 +222,7 @@ export const T = {
   gradeHard: { ja: '難しい', en: 'Hard' },
   gradeGood: { ja: '正解', en: 'Good' },
   gradeEasy: { ja: '簡単', en: 'Easy' },
-  gradeHelp: { ja: '思い出せなかったら「もう一度」、すぐにわかったら「簡単」を選びます。', en: "Choose もう一度 if you couldn't remember it, 簡単 if you knew it straight away." },
+  howWell: { ja: 'どのくらい覚えていましたか？', en: 'How well did you know it?' },
   iKnowThis: { ja: 'もう覚えたので出さない', en: "I know this one. Don't show it again." },
   removedFromReview: { ja: '復習に出ないようにしました', en: 'This word will not come up again' },
   undo: { ja: '元に戻す', en: 'Undo' },
@@ -233,10 +237,18 @@ export const T = {
 
   // word levels
   wordLevels: { ja: 'この英文の単語レベル', en: 'Word levels' },
-  withinRange: { ja: '共通テストの範囲の単語', en: 'Within the 共通テスト range' },
+  withinRange: { ja: '共通テストの範囲の単語', en: 'Within the Common Test range' },
   aboveB1Words: { ja: 'むずかしめの単語', en: 'Harder words' },
   unlistedWords: { ja: 'レベル表にない単語', en: 'Not in the level lists' },
   levelSource: { ja: 'レベルの見方は「使い方」にあります。', en: 'See Help for what the levels mean.' },
+
+  // written together with numbers or names in the pages: see tx() in lang.ts
+
+  // credits
+  creditsTitle: { ja: '使っている辞書とイラスト', en: 'Credits' },
+  creditsLead: { ja: 'このサイトの辞書は、次のデータを組み合わせて作っています。', en: 'The dictionary is put together from the sources below.' },
+  about: { ja: 'このサイトについて', en: 'About this site' },
+  language: { ja: '表示する言葉', en: 'Language' },
 
   // errors
   loading: { ja: '読み込んでいます…', en: 'Loading...' },
@@ -247,14 +259,19 @@ export const T = {
 
 export type Key = keyof typeof T;
 
-/** Plain Japanese string (for attributes like title/placeholder). */
-export function ja(key: Key): string {
-  return T[key].ja;
+/** The text in the current language (for attributes and plain strings). */
+export function t(key: Key): string {
+  return T[key][lang()];
 }
 
-/** Japanese, then English on the next line: for browser dialogs and tooltips. */
+/** A tooltip with the English, for controls that only show Japanese. */
+export function tip(key: Key): string | undefined {
+  return english() ? undefined : T[key].en;
+}
+
+/** For browser dialogs: Japanese with the English under it, or just English. */
 export function both(key: Key): string {
-  return `${T[key].ja}\n${T[key].en}`;
+  return english() ? T[key].en : `${T[key].ja}\n${T[key].en}`;
 }
 
 export const TAGS: { value: string; key: Key }[] = [
@@ -264,30 +281,38 @@ export const TAGS: { value: string; key: Key }[] = [
   { value: 'memo', key: 'tagMemo' },
 ];
 
-export const POS_JA: Record<string, string> = {
-  n: '名詞',
-  v: '動詞',
-  a: '形容詞',
-  r: '副詞',
-  p: '前置詞',
-  c: '接続詞',
-  o: '代名詞',
-  d: '限定詞',
-  i: '間投詞',
-  x: '助動詞',
-  h: '熟語',
-  pv: '句動詞',
+const POS: Record<string, Bi> = {
+  n: { ja: '名詞', en: 'noun' },
+  v: { ja: '動詞', en: 'verb' },
+  a: { ja: '形容詞', en: 'adjective' },
+  r: { ja: '副詞', en: 'adverb' },
+  p: { ja: '前置詞', en: 'preposition' },
+  c: { ja: '接続詞', en: 'conjunction' },
+  o: { ja: '代名詞', en: 'pronoun' },
+  d: { ja: '限定詞', en: 'determiner' },
+  i: { ja: '間投詞', en: 'interjection' },
+  x: { ja: '助動詞', en: 'auxiliary' },
+  h: { ja: '熟語', en: 'phrase' },
+  pv: { ja: '句動詞', en: 'phrasal verb' },
 };
 
-export const FORM_JA: Record<string, string> = {
-  past: '過去形',
-  pp: '過去分詞',
-  pastpp: '過去形・過去分詞',
-  ing: '現在分詞・動名詞',
-  pl: '複数形',
-  s3: '三人称単数現在',
-  pls3: '複数形・三人称単数現在',
-  pres: '現在形',
-  comp: '比較級',
-  sup: '最上級',
+export const posName = (pos: string): string | undefined => POS[pos]?.[lang()];
+
+const FORM: Record<string, Bi> = {
+  past: { ja: '過去形', en: 'past tense' },
+  pp: { ja: '過去分詞', en: 'past participle' },
+  pastpp: { ja: '過去形・過去分詞', en: 'past tense or past participle' },
+  ing: { ja: '現在分詞・動名詞', en: '-ing form' },
+  pl: { ja: '複数形', en: 'plural' },
+  s3: { ja: '三人称単数現在', en: 'he/she/it form' },
+  pls3: { ja: '複数形・三人称単数現在', en: 'plural or he/she/it form' },
+  pres: { ja: '現在形', en: 'present tense' },
+  comp: { ja: '比較級', en: 'comparative' },
+  sup: { ja: '最上級', en: 'superlative' },
 };
+
+/** "went は go の過去形" or "went: past tense of go". */
+export function formNote(surface: string, lemma: string, form: string): string {
+  const f = FORM[form] ?? { ja: '変化形', en: 'form' };
+  return english() ? `${surface}: ${f.en} of ${lemma}` : `${surface} は ${lemma} の${f.ja}`;
+}

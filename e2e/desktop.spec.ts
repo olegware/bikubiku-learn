@@ -14,7 +14,7 @@ test.describe('reader on desktop', () => {
     await word(page, 'went').hover();
     const popup = page.locator('.popup');
     await expect(popup.locator('.hw').first()).toHaveText('go');
-    await expect(popup.locator('.form-note').first()).toHaveText('went → go の過去形');
+    await expect(popup.locator('.form-note').first()).toHaveText('went は go の過去形');
     await expect(popup.locator('.senses').first()).toContainText('行く');
     // move away, then hover again: the shard is cached now
     await page.mouse.move(2, 400);

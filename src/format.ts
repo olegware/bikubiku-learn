@@ -1,3 +1,5 @@
+import { english } from './lang';
+
 export function formatDate(ms: number | null | undefined): string {
   if (!ms) return '';
   const d = new Date(ms);
@@ -30,4 +32,10 @@ export function downloadCsv(filename: string, rows: unknown[][]): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** For students: "12月15日" or "15 Dec". */
+export function formatDay(ms: number): string {
+  const d = new Date(ms);
+  return english() ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : `${d.getMonth() + 1}月${d.getDate()}日`;
 }

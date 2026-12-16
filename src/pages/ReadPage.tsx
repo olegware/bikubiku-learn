@@ -3,6 +3,7 @@ import { Reader, type ReaderData } from '../reader/Reader';
 import { useSession } from '../session';
 import { useStudentMode } from '../studentMode';
 import { refreshUnread } from '../unread';
+import { tx } from '../lang';
 
 export function ReadPage({ id, focus }: { id: string; focus?: number }) {
   const { me } = useSession();
@@ -24,7 +25,7 @@ export function ReadPage({ id, focus }: { id: string; focus?: number }) {
       tools={(text) =>
         me && text.owner_id === me.id ? (
           <a class="btn btn-small" href={`/readings/${text.id}`} title="Edit this text">
-            <span lang="ja">編集</span>
+            {tx('編集', 'Edit')}
           </a>
         ) : null
       }

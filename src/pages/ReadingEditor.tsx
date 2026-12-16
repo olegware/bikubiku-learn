@@ -3,11 +3,12 @@ import { del, get, post, put } from '../api';
 import { J, L } from '../components/Bi';
 import { Pic } from '../components/Pic';
 import { ErrorBox, Loading, PageHead } from '../components/Status';
-import { both, ja } from '../i18n';
+import { t, both } from '../i18n';
 import { navigate } from '../router';
 import { MAX_TEXT_CHARS, parseText } from '../../shared/textformat';
 import { crop, loadPhoto, rotate, Scanner, type Box, type ScanProgress } from '../ocr/scan';
 import { PhotoCropper } from './PhotoCropper';
+import { tx } from '../lang';
 
 type ScanResult = '' | 'done' | 'nothing' | 'failed';
 
@@ -138,7 +139,7 @@ export function ReadingEditor({ id }: { id?: string }) {
     input.value = '';
     if (!file) return;
     if (!/\.(txt|md|markdown)$/i.test(file.name) && file.type !== 'text/plain') {
-      setError('テキストファイル（.txt）を選んでください。');
+      setError(tx('テキストファイル（.txt）を選んでください。', 'Please choose a .txt file.'));
       return;
     }
     addText((await file.text()).replace(/^﻿/, ''));
@@ -196,7 +197,7 @@ export function ReadingEditor({ id }: { id?: string }) {
             value={title}
             maxLength={200}
             required
-            placeholder={ja('titlePlaceholder')}
+            placeholder={t('titlePlaceholder')}
             onInput={(e) => {
               setTitle((e.target as HTMLInputElement).value);
               setDirty(true);
@@ -215,11 +216,11 @@ export function ReadingEditor({ id }: { id?: string }) {
                 <div class="btn-group">
                   <label class="btn btn-primary upload">
                     <J k="scanPhoto" />
-                    <input type="file" accept="image/*" multiple onChange={onPhotos} aria-label={ja('scanPhoto')} />
+                    <input type="file" accept="image/*" multiple onChange={onPhotos} aria-label={t('scanPhoto')} />
                   </label>
                   <label class="link-btn upload">
                     <J k="openFile" />
-                    <input type="file" accept=".txt,.md,text/plain" onChange={onFile} aria-label={ja('openFile')} />
+                    <input type="file" accept=".txt,.md,text/plain" onChange={onFile} aria-label={t('openFile')} />
                   </label>
                 </div>
               </div>

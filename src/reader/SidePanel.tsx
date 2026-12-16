@@ -3,11 +3,12 @@ import { J, jp, L } from '../components/Bi';
 import { Icon } from '../components/Icon';
 import { isTouch } from '../device';
 import type { ResultEntry } from '../dict/lookup';
-import { both } from '../i18n';
+import { t, tip, both } from '../i18n';
+import { tx } from '../lang';
 import { CommentForm } from './CommentForm';
 import { smooth } from './dom';
 import { EntryView, Level } from './EntryView';
-import { TAG_LABEL } from './tags';
+import { tagLabel } from './tags';
 import type { Comment, Pin, Reply } from './types';
 import { StudentReplies, TeacherReplies } from '../components/Replies';
 import { TourDemo } from './Tour';
@@ -45,7 +46,7 @@ export function SidePanel(p: PanelProps) {
   const detachedC = p.comments.filter((x) => x.detached);
 
   return (
-    <aside class={`panel${p.open ? ' panel-open' : ''}`} aria-label="単語とコメント">
+    <aside class={`panel${p.open ? ' panel-open' : ''}`} aria-label={tx('単語とコメント', 'Words and comments')}>
       <div class="panel-tabs" role="tablist">
         <button
           type="button"
@@ -71,7 +72,7 @@ export function SidePanel(p: PanelProps) {
         >
           <L k="tabComments" inline /> <span class="count">{attachedC.length}</span>
         </button>
-        <button type="button" class="panel-close icon-btn" aria-label="閉じる" title="Close" onClick={() => p.setOpen(false)}>
+        <button type="button" class="panel-close icon-btn" aria-label={t('close')} title={tip('close')} onClick={() => p.setOpen(false)}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -171,7 +172,7 @@ function PinCard({ pin, ...p }: { pin: Pin } & PanelProps) {
           )}
         </button>
         {!p.readOnly && (
-          <button type="button" class="icon-btn unpin" title="Remove" aria-label={`${pin.lemma} を削除`} onClick={() => p.onUnpin(pin)}>
+          <button type="button" class="icon-btn unpin" title={tip('unpin')} aria-label={tx(`${pin.lemma} を削除`, `Remove ${pin.lemma}`)} onClick={() => p.onUnpin(pin)}>
             <Icon name="close" size={16} />
           </button>
         )}
@@ -212,7 +213,7 @@ function CommentCard({ c, ...p }: { c: Comment } & PanelProps) {
       ) : (
         <>
           <p class="comment-body" lang="ja">
-            {c.tag && <span class={`tag-badge tag-${c.tag}`}>{TAG_LABEL[c.tag]}</span>}
+            {c.tag && <span class={`tag-badge tag-${c.tag}`}>{tagLabel(c.tag)}</span>}
             {jp(c.body)}
           </p>
           {p.canReply ? (

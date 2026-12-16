@@ -1,13 +1,6 @@
-export const TAG_LABEL: Record<string, string> = {
-  '': 'コメント',
-  unclear: 'わからない',
-  question: '先生に質問',
-  memo: 'メモ',
-};
+import { t, type Key } from '../i18n';
 
-export const TAG_EN: Record<string, string> = {
-  '': 'Comment',
-  unclear: "Don't understand",
-  question: 'Question',
-  memo: 'Note',
-};
+const KEYS: Record<string, Key> = { '': 'tagNone', unclear: 'tagUnclear', question: 'tagQuestion', memo: 'tagMemo' };
+
+/** "先生に質問", or "Ask the teacher" in all-English mode. */
+export const tagLabel = (tag: string): string => t(KEYS[tag] ?? 'tagNone');

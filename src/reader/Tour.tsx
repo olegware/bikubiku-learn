@@ -2,21 +2,22 @@ import { useState } from 'preact/hooks';
 import { J, jp, L } from '../components/Bi';
 import { Pic, type PicName } from '../components/Pic';
 import { isTouch } from '../device';
-import { T, type Key } from '../i18n';
+import { t, formNote, posName, type Key } from '../i18n';
+import { tx } from '../lang';
 
 const STEPS: { title: Key; mouse: Key; touch: Key; demo: 'hover' | 'pin' | 'comment'; pic: PicName }[] = [
-  { title: 'tourTitle1', mouse: 'tour1', touch: 'tour1Touch', demo: 'hover', pic: 'hamster-scared' },
+  { title: 'tourTitle1', mouse: 'tour1', touch: 'tour1Touch', demo: 'hover', pic: 'hamster' },
   { title: 'tourTitle2', mouse: 'tour2', touch: 'tour2Touch', demo: 'pin', pic: 'hamster' },
   { title: 'tourTitle3', mouse: 'tour3', touch: 'tour3Touch', demo: 'comment', pic: 'hamster-happy' },
 ];
 
-/** Shown the first time a student opens a text. The hamster peeks over the card and gets braver. */
+/** Shown the first time a student opens a text, with the hamster looking over the card. */
 export function Tour({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
   const s = STEPS[step];
   const last = step + 1 === STEPS.length;
   return (
-    <div class="tour" role="dialog" aria-label={T.help.ja}>
+    <div class="tour" role="dialog" aria-label={t('help')}>
       <div class="tour-box">
         <Pic name={s.pic} h={170} class="tour-ham" />
         <div class="tour-card">
@@ -28,7 +29,7 @@ export function Tour({ onDone }: { onDone: () => void }) {
             <L k={isTouch() ? s.touch : s.mouse} />
           </p>
           <div class="tour-actions">
-            <span class="tour-count" aria-label={`3つのうち${step + 1}つ目`}>
+            <span class="tour-count" aria-label={tx(`3つのうち${step + 1}つ目`, `${step + 1} of ${STEPS.length}`)}>
               {step + 1}/{STEPS.length}
             </span>
             {!last && (
@@ -56,9 +57,9 @@ export function TourDemo({ kind }: { kind: 'hover' | 'pin' | 'comment' }) {
         </p>
         <div class="demo-popup">
           <span class="demo-hw">go</span> <span class="demo-ipa">/ɡoʊ/</span>
-          <div class="demo-form">went → go の過去形</div>
+          <div class="demo-form">{formNote('went', 'go', 'past')}</div>
           <div>
-            <span class="demo-pos">動詞</span> <b>行く</b>
+            <span class="demo-pos">{posName('v')}</span> <b>行く</b>
           </div>
         </div>
       </div>
@@ -81,7 +82,7 @@ export function TourDemo({ kind }: { kind: 'hover' | 'pin' | 'comment' }) {
       <p class="demo-text">
         <span class="demo-sel">She went to the library.</span>
       </p>
-      <span class="demo-btn">コメント</span>
+      <span class="demo-btn">{t('comment')}</span>
     </div>
   );
 }

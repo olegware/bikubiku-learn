@@ -3,11 +3,12 @@ import { J, L } from './Bi';
 import { Level } from '../reader/EntryView';
 import { percents, type LevelKey, type TextProfile, type WordUse } from '../dict/profile';
 import { eikenLabel, LEVELS } from '../levels';
+import { tx } from '../lang';
 
 const KEYS = [...LEVELS, 'none'] as LevelKey[];
 
 /** A bar split by the share of running words at each level, with a legend. */
-export function LevelBar({ counts, other = 'その他' }: { counts: Record<LevelKey, number>; other?: string }) {
+export function LevelBar({ counts, other = tx('その他', 'Other') }: { counts: Record<LevelKey, number>; other?: string }) {
   const pc = percents(counts);
   return (
     <div class="level-bar-wrap">
@@ -87,9 +88,7 @@ function WordList({ words, saved, onJump }: { words: WordUse[]; saved: Set<strin
             </span>
             {w.count > 1 && <span class="muted small">×{w.count}</span>}
             {saved.has(w.lemma) && (
-              <span class="profile-saved" lang="ja">
-                保存済み
-              </span>
+              <span class="profile-saved">{tx('保存済み', 'saved')}</span>
             )}
           </button>
         </li>
@@ -132,7 +131,7 @@ export function TeacherProfile({ profile, loading }: { profile: TextProfile | nu
                     <Level level={w.level} />
                   </td>
                   <td lang="ja" class="small">
-                    {eikenLabel(w.level).replace('英検', '')}
+                    {eikenLabel(w.level)}
                   </td>
                   <td lang="ja" class="small">
                     {w.meaning}

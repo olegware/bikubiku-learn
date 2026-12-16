@@ -249,7 +249,7 @@ export function ClassPage({ id }: { id: string }) {
                       <td class="num">{s.reading_count}</td>
                       <td class="num">{s.pin_count}</td>
                       <td class="num">{s.comment_count}</td>
-                      <td>
+                      <td class="quick">
                         <button class="btn btn-small" type="button" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>
                           {open === s.id ? 'Close' : 'Manage'}
                         </button>
@@ -327,11 +327,13 @@ export function ClassPage({ id }: { id: string }) {
             No texts yet. <a href="/admin/texts/new">Add one</a> and tick this class.
           </p>
         ) : (
-          <ul class="plain-list">
+          <ul class="class-texts">
             {data.texts.map((t) => (
               <li key={t.id}>
-                <a href={`/admin/texts/${t.id}`}>{t.title}</a> {t.published ? null : <span class="tag">Draft</span>}{' '}
-                <a class="small" href={`/admin/reports?text=${t.id}&class=${c.id}`}>
+                <span>
+                  <a href={`/admin/texts/${t.id}`}>{t.title}</a> {t.published ? null : <span class="tag">Draft</span>}
+                </span>
+                <a class="class-text-report" href={`/admin/reports?text=${t.id}&class=${c.id}`}>
                   See report
                 </a>
               </li>

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { J, L } from './Bi';
+import { LangLink } from './LangSwitch';
 import { get } from '../api';
 import { useSession } from '../session';
 import { navigate } from '../router';
 import { setStudentMode, setStudentModeClass, useStudentMode } from '../studentMode';
 import { useUnreadReplies } from '../unread';
-import { both, T, type Key } from '../i18n';
+import { t, both, type Key } from '../i18n';
 import { Icon, type IconName } from './Icon';
 import { Pic } from './Pic';
+import { tx } from '../lang';
 
 const STUDENT_LINKS: { href: string; k: Key; icon?: IconName }[] = [
   { href: '/', k: 'home', icon: 'home' },
@@ -77,7 +79,7 @@ export function StudentNav({ path }: { path: string }) {
     <>
       <header class="topbar topbar-student">
         <Brand href="/" />
-        <nav class="topnav" aria-label="メニュー">
+        <nav class="topnav" aria-label={tx('メニュー', 'Menu')}>
           {STUDENT_LINKS.map((l) => (
             <a href={l.href} class={isActive(l.href, path) ? 'active' : ''} aria-current={isActive(l.href, path) ? 'page' : undefined}>
               <L k={l.k} />
@@ -94,6 +96,7 @@ export function StudentNav({ path }: { path: string }) {
           <span class="whoami" title={me?.username}>
             {me?.display_name || me?.username}
           </span>
+          <LangLink />
           <a class="help-link" href="/help">
             <J k="help" />
           </a>
@@ -104,7 +107,7 @@ export function StudentNav({ path }: { path: string }) {
       </header>
       {instructor && mode.on && <StudentModeBar />}
       {tabBar && (
-        <nav class="tabbar" aria-label="メニュー">
+        <nav class="tabbar" aria-label={tx('メニュー', 'Menu')}>
           {TAB_BAR.map((l) => (
             <a href={l.href} class={isActive(l.href, path) ? 'active' : ''} aria-current={isActive(l.href, path) ? 'page' : undefined}>
               <span class="tabbar-icon">
@@ -112,7 +115,7 @@ export function StudentNav({ path }: { path: string }) {
                 {badge(l.k)}
               </span>
               <span class="tabbar-label" lang="ja">
-                {T[l.k].ja}
+                {t(l.k)}
               </span>
             </a>
           ))}

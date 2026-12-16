@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { ResultEntry } from '../dict/lookup';
-import { FORM_JA, POS_JA } from '../i18n';
+import { t, formNote, posName } from '../i18n';
+import { tx } from '../lang';
 import { canSpeak, speak } from './speech';
 import { eikenLabel, levelTitle } from '../levels';
 
@@ -67,7 +68,7 @@ export function Sense({ text }: { text: string }) {
             return <b key={i}>{seg.v}</b>;
           case 'cu':
             return (
-              <span key={i} class="cu" title={seg.v === 'C' ? '数えられる名詞' : '数えられない名詞'}>
+              <span key={i} class="cu" title={seg.v === 'C' ? tx('数えられる名詞', 'countable') : tx('数えられない名詞', 'uncountable')}>
                 {seg.v}
               </span>
             );
@@ -109,9 +110,7 @@ export const SENSE_LIMIT = 5;
 export function FormNote({ e }: { e: ResultEntry }) {
   if (!e.form) return null;
   return (
-    <div class="form-note" lang="ja">
-      {e.form.surface} → {e.form.lemma} の{FORM_JA[e.form.form] ?? '変化形'}
-    </div>
+    <div class="form-note">{formNote(e.form.surface, e.form.lemma, e.form.form)}</div>
   );
 }
 
@@ -125,7 +124,7 @@ export function Level({ level, eiken = false }: { level?: string; eiken?: boolea
         {level}
       </span>
       {grade && (
-        <span class="lvl-eiken" lang="ja" title={levelTitle(level)}>
+        <span class="lvl-eiken" title={levelTitle(level)}>
           {grade}
         </span>
       )}
@@ -165,7 +164,7 @@ export function EntryView({
             type="button"
             class="icon-btn speak"
             title="Listen"
-            aria-label="発音を聞く"
+            aria-label={t('listenWord')}
             onClick={(ev) => {
               ev.stopPropagation();
               speak(e.headword);
@@ -190,7 +189,7 @@ export function EntryView({
             shown += visible.length;
             return (
               <div class="pos-group" key={gi}>
-                {pos && POS_JA[pos] && <span class="pos">{POS_JA[pos]}</span>}
+                {pos && posName(pos) && <span class="pos">{posName(pos)}</span>}
                 <ol class="senses" lang="ja">
                   {visible.map((s, si) => (
                     <li key={si}>
@@ -201,7 +200,7 @@ export function EntryView({
               </div>
             );
           })}
-          {vi === 0 && variant?.j && <div class="source-note">JMdict より</div>}
+          {vi === 0 && variant?.j && <div class="source-note">{tx('JMdict より', 'from JMdict')}</div>}
         </div>
       ))}
       {total > limit && !more && (
@@ -213,12 +212,12 @@ export function EntryView({
             setMore(true);
           }}
         >
-          もっと見る
+          {tx('もっと見る', 'More')}
         </button>
       )}
       {!compact && e.entry.r && e.entry.r.length > 0 && (
         <div class="related" lang="ja">
-          <span class="related-label">関連</span>
+          <span class="related-label">{tx('関連', 'Related')}</span>
           {e.entry.r.map(([k, r], i) => (
             <span class="rel" key={i}>
               {k ? (

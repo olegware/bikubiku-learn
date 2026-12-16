@@ -2,7 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { get, post, setApiHandlers } from './api';
 import { Session, type Me } from './session';
-import { loadSettings } from './settings';
+import { loadSettings, saveSettings, updateSettings } from './settings';
+import { applyLang, forgetLang, langAfterLogin, useLang } from './lang';
 import { match, navigate, useLocation } from './router';
 import { AdminNav, StudentNav } from './components/Nav';
 import { Loading } from './components/Status';
@@ -64,6 +65,7 @@ function resolve(routes: [string, Page][], path: string, query: URLSearchParams)
 export function App() {
   const { path, query } = useLocation();
   const studentMode = useStudentMode();
+  useLang(); // the whole page is drawn again when the language changes
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [limitMessage, setLimitMessage] = useState('');
@@ -81,6 +83,9 @@ export function App() {
       .then((r) => {
         setMe(r.user);
         loadSettings(r.settings);
+        const choice = langAfterLogin(r.settings?.lang);
+        applyLang(choice.lang);
+        if (choice.save) updateSettings({ lang: choice.lang });
       })
       .catch(() => {
         loadSettings(undefined);
@@ -89,12 +94,14 @@ export function App() {
   }, []);
 
   async function logout() {
+    await saveSettings();
     try {
       await post('/auth/logout');
     } catch {
       /* ignore */
     }
     setStudentMode(false);
+    forgetLang();
     location.replace('/login');
   }
 
