@@ -7,7 +7,7 @@ import { Pic } from '../components/Pic';
 
 interface SlipData {
   class: { id: number; name: string };
-  students: { id: number; username: string; display_name: string }[];
+  students: { id: number; username: string; display_name: string; own_password: number }[];
   shared_password: string;
 }
 
@@ -84,7 +84,11 @@ export function Slips({ id, query }: { id: string; query: URLSearchParams }) {
                   </div>
                   <div class="slip-cred">
                     <span class="slip-label">パスワード</span>
-                    <span class="slip-value">{data.shared_password}</span>
+                    {s.own_password ? (
+                      <span class="slip-own">先生から聞いたパスワード</span>
+                    ) : (
+                      <span class="slip-value">{data.shared_password}</span>
+                    )}
                   </div>
                 </div>
                 <div class="slip-side">

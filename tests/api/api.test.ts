@@ -144,6 +144,31 @@ describe('classes and students', () => {
     await login(`  ${studentA.username.toUpperCase()} `, 'shared-test-pw');
   });
 
+  it('a student can have their own password; the shared one then stops working for them only', async () => {
+    const path = `/admin/students/${studentA2.id}/password`;
+    const before = await login(studentA2.username, 'shared-test-pw');
+    expect((await call('PUT', path, { password: 'short' }, { cookie: teacher })).status).toBe(400);
+    expect((await call('PUT', path, { password: 'Own-test-pw1' }, { cookie: before })).status).toBe(403);
+    expect((await call('PUT', path, { password: 'Own-test-pw1' }, { cookie: teacher })).body).toEqual({ ok: true, own_password: 1 });
+
+    // logged out everywhere, and only the new password works (capitals matter)
+    expect((await call('GET', '/auth/me', undefined, { cookie: before })).status).toBe(401);
+    for (const password of ['shared-test-pw', 'own-test-pw1']) {
+      expect((await call('POST', '/auth/login', { username: studentA2.username, password }, { ip: '10.9.9.8' })).status).toBe(401);
+    }
+    await login(studentA2.username, 'Own-test-pw1');
+    await login(studentA.username, 'shared-test-pw');
+
+    // the teacher sees that there is one, never what it is
+    const cls = await call('GET', `/admin/classes/${classA}`, undefined, { cookie: teacher });
+    const row = cls.body.students.find((s: { id: number }) => s.id === studentA2.id);
+    expect(row.own_password).toBe(1);
+    expect(JSON.stringify(cls.body)).not.toMatch(/pbkdf2|Own-test-pw1/);
+
+    expect((await call('PUT', path, { password: null }, { cookie: teacher })).body.own_password).toBe(0);
+    await login(studentA2.username, 'shared-test-pw');
+  });
+
   it('students cannot use the admin API', async () => {
     const s = await login(studentA.username, 'shared-test-pw');
     expect((await call('GET', '/admin/overview', undefined, { cookie: s })).status).toBe(403);

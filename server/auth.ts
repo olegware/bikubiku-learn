@@ -151,8 +151,12 @@ async function pbkdf2(password: string, salt: Uint8Array, iterations: number): P
   return new Uint8Array(bits);
 }
 
-/** Hash format for future per-student passwords: "pbkdf2:<iterations>:<salt b64>:<hash b64>". */
-export async function hashPassword(password: string, iterations = 100_000): Promise<string> {
+/**
+ * A student's own password, stored as "pbkdf2:<iterations>:<salt b64>:<hash b64>".
+ * 10,000 rounds take about 4 ms; Cloudflare's free plan allows 10 ms of work per
+ * request. The number is stored with the hash, so it can be raised later.
+ */
+export async function hashPassword(password: string, iterations = 10_000): Promise<string> {
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   return `pbkdf2:${iterations}:${b64(salt)}:${b64(await pbkdf2(password, salt, iterations))}`;
@@ -201,7 +205,7 @@ export async function checkCredentials(env: Env, db: D1Database, rawUser: string
   if (!user) return { ok: false, reason: 'bad_credentials' };
   let good: boolean;
   if (user.password_hash) {
-    // Reserved for per-student passwords (not used in v1).
+    // the teacher gave this student their own password: the shared one no longer works for them
     good = await verifyPasswordHash(password, user.password_hash);
   } else {
     good = await safeEqual(password, env.SHARED_PASSWORD || DEFAULT_SHARED_PASSWORD);

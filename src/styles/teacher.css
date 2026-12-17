@@ -119,6 +119,23 @@
 .manage .inline-form {
   margin-top: 0;
 }
+/* the table scrolls sideways on phones; this panel stays in view */
+@media (max-width: 760px) {
+  .manage {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 36px);
+  }
+  .manage .inline-form {
+    flex-wrap: wrap;
+  }
+  .manage .inline-form > input {
+    flex: 1 1 100%;
+  }
+  .manage .btn-group {
+    flex-wrap: wrap;
+  }
+}
 .class-texts {
   list-style: none;
   margin: 6px 0 0;
@@ -394,6 +411,10 @@
   font-size: 12.5pt;
   font-weight: 700;
   white-space: nowrap;
+}
+.slip-own {
+  font-size: 10pt;
+  font-weight: 500;
 }
 .slip-side {
   flex-shrink: 0;

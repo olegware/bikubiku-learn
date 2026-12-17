@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { del, get, patch, post } from '../api';
+import { del, get, patch, post, put } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { downloadCsv, formatDateTime } from '../format';
 
@@ -8,6 +8,7 @@ interface Student {
   username: string;
   display_name: string;
   disabled: number;
+  own_password: number;
   last_login_at: number | null;
   texts_opened: number;
   reading_count: number;
@@ -173,7 +174,7 @@ export function ClassPage({ id }: { id: string }) {
             <h2>Added {created.length} student{created.length === 1 ? '' : 's'}</h2>
             <div class="btn-group">
               <a class="btn btn-primary" href={`/admin/classes/${id}/slips?ids=${created.map((s) => s.id).join(',')}`}>
-                Print slips for these {created.length}
+                {created.length === 1 ? 'Print the slip' : `Print slips for these ${created.length}`}
               </a>
               <button class="btn" type="button" onClick={() => setCreated([])}>
                 Done
@@ -360,6 +361,7 @@ function ManageStudent({
 }) {
   const [name, setName] = useState(s.display_name);
   const [target, setTarget] = useState(others[0]?.id ?? 0);
+  const [password, setPassword] = useState('');
 
   async function remove() {
     const impact = await get<{ pins: number; comments: number; texts_opened: number; readings: number }>(`/admin/students/${s.id}/impact`);
@@ -384,6 +386,33 @@ function ManageStudent({
         <button class="btn" type="submit" disabled={!name.trim() || name === s.display_name}>
           Save name
         </button>
+      </form>
+      <form
+        class="inline-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() => put(`/admin/students/${s.id}/password`, { password }), `${s.display_name} has their own password now. If they were logged in, they need to log in again.`).then(() => setPassword(''));
+        }}
+      >
+        <input
+          value={password}
+          minLength={6}
+          maxLength={100}
+          placeholder={s.own_password ? 'New password (6 characters or more)' : 'Their own password (6 characters or more)'}
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck={false}
+          onInput={(e) => setPassword((e.target as HTMLInputElement).value)}
+          aria-label="Their own password"
+        />
+        <button class="btn" type="submit" disabled={password.trim().length < 6}>
+          Set password
+        </button>
+        {!!s.own_password && (
+          <button class="btn" type="button" onClick={() => run(() => put(`/admin/students/${s.id}/password`, { password: null }), 'Back to the password everyone uses.')}>
+            Use the shared password
+          </button>
+        )}
       </form>
       {others.length > 0 && (
         <div class="inline-form">

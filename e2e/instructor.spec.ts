@@ -33,6 +33,49 @@ test.describe('instructor', () => {
     await expect(page.locator('.topbar')).toBeHidden();
   });
 
+  test('one student can have their own password: set it, log in with it, go back to the shared one', async ({ page, browser }) => {
+    await loginTeacher(page);
+    await page.fill('input[aria-label="New class name"]', 'Own password');
+    await page.getByRole('button', { name: 'Create class' }).click();
+    await page.waitForURL(/\/admin\/classes\/\d+$/);
+    await page.locator('input[placeholder="e.g. Sato Aiko"]').fill('Own Password');
+    await page.getByRole('button', { name: 'Add student', exact: true }).click();
+    const username = await page.locator('.roster td.mono').innerText();
+
+    await page.getByRole('button', { name: 'Manage' }).click();
+    const box = page.getByLabel('Their own password');
+    await box.fill('12345');
+    await expect(page.getByRole('button', { name: 'Set password' })).toBeDisabled();
+    await box.fill('Own-e2e-pw1');
+    await page.getByRole('button', { name: 'Set password' }).click();
+    await expect(page.locator('.notice')).toContainText('has their own password now');
+    await expect(box).toHaveValue('');
+
+    const tryLogin = async (password: string) => {
+      const other = await browser.newContext({ baseURL: 'http://localhost:8799' });
+      const p = await other.newPage();
+      await p.goto(`/login?u=${username}`);
+      await p.fill('input[name=password]', password);
+      await p.locator('button[type=submit]').click();
+      const ok = await Promise.race([p.waitForURL('/').then(() => true), p.locator('.form-error').waitFor().then(() => false)]);
+      await other.close();
+      return ok;
+    };
+    expect(await tryLogin('e2e-shared-pw')).toBe(false);
+    expect(await tryLogin('Own-e2e-pw1')).toBe(true);
+
+    // the slip does not print a password that would not work
+    const slips = await page.context().newPage();
+    await slips.goto(page.url() + '/slips');
+    await expect(slips.locator('.slip')).toContainText('先生から聞いたパスワード');
+    await expect(slips.locator('.slip')).not.toContainText('e2e-shared-pw');
+    await slips.close();
+
+    await page.getByRole('button', { name: 'Use the shared password' }).click();
+    await expect(page.locator('.notice')).toContainText('Back to the password everyone uses');
+    expect(await tryLogin('e2e-shared-pw')).toBe(true);
+  });
+
   test('after a text edit, comments stay on their words; unmatched ones show as detached', async ({ page, browser }) => {
     await loginTeacher(page);
     await page.goto('/admin/texts/new');

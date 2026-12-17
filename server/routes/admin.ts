@@ -3,7 +3,7 @@ import type { AppEnv } from '../env';
 import { DEFAULT_SHARED_PASSWORD } from '../env';
 import { bad, bool, idParam, int, intArray, notFound, readJson, str } from '../util';
 import { generateUniqueUsernames } from '../usernames';
-import { instructorUsername } from '../auth';
+import { hashPassword, instructorUsername } from '../auth';
 import { parseText } from '../../shared/textformat';
 import { COMMENT_COLUMNS, PIN_COLUMNS } from './student';
 import { deleteTextsStatements, NOT_PERSONAL, reanchorStatements, textBody, textTitle } from '../texts';
@@ -17,6 +17,7 @@ const DAY_OFFSET_SQL = (9 - 4) * 3_600_000;
 export const adminRoutes = new Hono<AppEnv>();
 
 const MAX_BULK = 200;
+const MIN_PASSWORD = 6;
 
 // ---------- overview ----------
 
@@ -72,6 +73,7 @@ adminRoutes.get('/classes/:id', async (c) => {
     db
       .prepare(
         `SELECT u.id, u.username, u.display_name, u.disabled, u.last_login_at, u.created_at,
+                (u.password_hash IS NOT NULL) AS own_password,
                 (SELECT COUNT(*) FROM reading_state r WHERE r.user_id = u.id) AS texts_opened,
                 (SELECT COUNT(*) FROM text_owners o WHERE o.user_id = u.id) AS reading_count,
                 (SELECT COUNT(*) FROM pins p WHERE p.user_id = u.id) AS pin_count,
@@ -199,7 +201,8 @@ adminRoutes.get('/classes/:id/slips', async (c) => {
   if (!cls) throw notFound('Class not found');
   const { results } = await db
     .prepare(
-      `SELECT u.id, u.username, u.display_name FROM class_members cm JOIN users u ON u.id = cm.user_id
+      `SELECT u.id, u.username, u.display_name, (u.password_hash IS NOT NULL) AS own_password
+         FROM class_members cm JOIN users u ON u.id = cm.user_id
         WHERE cm.class_id = ? AND u.disabled = 0 ORDER BY u.display_name COLLATE NOCASE, u.username`,
     )
     .bind(id)
@@ -255,6 +258,27 @@ adminRoutes.patch('/students/:id', async (c) => {
   if (disabled) stmts.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id));
   await db.batch(stmts);
   return c.json({ ok: true, display_name: name, disabled });
+});
+
+/** Give a student their own password, or (password: null) go back to the shared one. It is never sent back. */
+adminRoutes.put('/students/:id/password', async (c) => {
+  const id = idParam(c);
+  const body = await readJson(c);
+  const db = c.env.DB;
+  const exists = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(id).first();
+  if (!exists) throw notFound('Student not found');
+  let hash: string | null = null;
+  if (body.password !== null) {
+    const password = str(body.password, 'password', { max: 100 });
+    if (password !== password.trim()) throw bad('The password cannot start or end with a space');
+    if (password.length < MIN_PASSWORD) throw bad(`The password needs at least ${MIN_PASSWORD} characters`);
+    hash = await hashPassword(password);
+  }
+  await db.batch([
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(hash, id),
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+  ]);
+  return c.json({ ok: true, own_password: hash ? 1 : 0 });
 });
 
 adminRoutes.post('/students/:id/new-username', async (c) => {

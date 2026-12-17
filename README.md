@@ -119,6 +119,7 @@ You can read the texts they add on their student page, and the site tells them s
 
 - **The students' shared password:** change `SHARED_PASSWORD` in **Settings > Variables and Secrets**, then **Retry deployment**. Print new slips afterwards. Students who are already logged in stay logged in.
 - **Your password:** change `INSTRUCTOR_PASSWORD` the same way. The students' password never opens your pages.
+- **One student's own password:** on the class page click **Manage**, type a password (6 characters or more) and click **Set password**. The shared password stops working for that student. Nobody can look the password up later, so tell the student; if it is forgotten, set a new one or click **Use the shared password**.
 - **A student lost their slip, or someone else knows their username:** on the class page click **Manage**, then **New username**. The old one stops working straight away. Their words and comments stay.
 
 ### Good to know
@@ -231,4 +232,3 @@ The pictures are by [いらすとや](https://www.irasutoya.com/) and are used u
 - A live "stuck words" screen for the projector (needs look-ups to be recorded, not only saved words).
 - Optional sentence translation per text.
 - Read-aloud with word highlighting, or teacher-recorded audio.
-- Per-student passwords (the `users.password_hash` column is already there).
