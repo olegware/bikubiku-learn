@@ -3,7 +3,6 @@ import { post, ApiError } from '../api';
 import { J, L } from '../components/Bi';
 import { Wordmark } from '../components/Nav';
 import { Pic } from '../components/Pic';
-import { Headline } from '../components/Headline';
 import { LangSwitch } from '../components/LangSwitch';
 import type { Me } from '../session';
 
@@ -31,18 +30,12 @@ export function Login({ query }: { query: URLSearchParams }) {
   return (
     <main class="login-page">
       <header class="login-top">
-        <h1>
-          <Wordmark />
-        </h1>
         <LangSwitch login />
       </header>
       <div class="login-in">
-        <div class="login-hello">
-          <Headline />
-          <p class="login-lead">
-            <L k="loginLead" />
-          </p>
-        </div>
+        <h1>
+          <Wordmark />
+        </h1>
         <form onSubmit={submit} class="login-form form">
           <label class="field">
             <L k="username" inline />

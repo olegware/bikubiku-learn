@@ -29,7 +29,6 @@ export const T = {
   back: { ja: '戻る', en: 'Back' },
 
   // login
-  loginLead: { ja: '単語に触れるだけで、日本語の意味がわかります。', en: 'Touch any word to see what it means in Japanese.' },
   username: { ja: 'ユーザー名', en: 'Username' },
   password: { ja: 'パスワード', en: 'Password' },
   loginButton: { ja: 'ログイン', en: 'Log in' },

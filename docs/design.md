@@ -7,12 +7,14 @@ the writing. Read this before changing the interface.
 
 ## The idea
 
-びくびく is the sound of being nervous, and the site is where that stops. The
-login page says so on a worksheet: the printed line 「英語、こわい」 has its い
-crossed out and くない written in with red pen. (In English, "English is
-scary." gets a red n't.) The first version had a shivering hamster saying
-「英語、こわい…」 there. The teacher rejected it: it showed the fear and not the way
-out of it, so don't bring it back.
+びくびく is the sound of being nervous. The wonky logo carries that on its own,
+so the login page is just the logo, large and in the middle, the form, and four
+animals studying. No headline and no tagline.
+
+The teacher turned down two louder versions: a shivering hamster saying
+「英語、こわい…」 and a worksheet correcting 「英語、こわい」 to こわくない. Don't bring
+either back, and don't add a slogan. The last one sounded like AI and was not
+even true ("Touch any word" only works while reading).
 
 Inside, a friendly hamster reads along with the student. Around it are things
 from a Japanese student's desk, each used where it means something:
@@ -21,7 +23,7 @@ from a Japanese student's desk, each used where it means something:
 | --- | --- |
 | Ring flashcards (単語カード) | Today's review on Home, and the review card (`.ring-card`) |
 | Red sheet (赤シート) | Covers the answer in review, and the meanings in 単語帳 |
-| Red pen | The correction on the login page, the teacher's replies, the answer on a flashcard, the ticks on the sticky note |
+| Red pen | The teacher's replies, the answer on a flashcard, the ticks on the sticky note |
 | Marker pen | Saved words, 未読, the page you are on in the menu, today's weekday |
 | Sticky note | The teacher's note on a text, まずはこの4つ |
 | Ruled notebook with a red line | 単語帳 |
@@ -62,11 +64,6 @@ answer without reading. Only the hamster speaks casually, and only in bubbles.
 
 ## Look
 
-- The worksheet headline is an SVG (`src/components/Headline.tsx`, letters in
-  `headlineLetters.ts`): printed letters are Zen Maru outlines, the red ones are
-  drawn by hand as strokes that swell and thin out like a marker. It writes
-  itself once when the page opens, and stays still for people who ask for less
-  motion.
 - The ring card (`RingCard.tsx`): the ring goes through the hole, behind the
   card on one side and in front on the other. The red sheet lies straight, in
   line with the text, with one corner peeling. Nothing sticks out of the card.

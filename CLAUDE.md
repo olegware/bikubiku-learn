@@ -44,7 +44,7 @@ Every push to `main` redeploys on Cloudflare Pages (build `npm run build`, outpu
 - `scripts/` → dictionary build, seed, migration generator; `scripts/data/` hand-written phrase list and irregular verbs.
 - `tests/` Vitest, `e2e/` Playwright.
 - `docs/` → plans and notes with verified sources: `docs/plan-review-and-levels.md` (FSRS review and word/text levels, built; the CVLA text estimate is blocked) and `docs/design.md` (the look, the pictures and the writing; read it before changing the UI).
-- `src/styles/` → base (colours, type, menus, buttons, page frame, bubbles, notes, cards), student, reader, teacher. `src/components/`: `Bi.tsx` (labels and phrase-aware line breaks), `LangSwitch.tsx`, `Headline.tsx` (the corrected worksheet on the login page), `RingCard.tsx`, `Pic.tsx` (every picture), `Status.tsx` (bubble, empty, error, page head), `Icon.tsx` (tab bar icons), `Nav.tsx` (logo, menus).
+- `src/styles/` → base (colours, type, menus, buttons, page frame, bubbles, notes, cards), student, reader, teacher. `src/components/`: `Bi.tsx` (labels and phrase-aware line breaks), `LangSwitch.tsx`, `RingCard.tsx`, `Pic.tsx` (every picture), `Status.tsx` (bubble, empty, error, page head), `Icon.tsx` (tab bar icons), `Nav.tsx` (logo, menus).
 - `public/fonts/` → copied from node_modules by `scripts/copy-fonts.mjs` on every build (git-ignored), like `public/ocr/`.
 
 ## Rules
